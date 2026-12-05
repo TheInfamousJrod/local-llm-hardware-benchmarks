@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local LLM Hardware Benchmark Hub</title>
+  <meta name="description" content="Verified best-per-endpoint local LLM inference benchmarks across 1x to 6x RTX 3090 (SM86) and 1x RTX 5090 (SM120) with interactive charts, quality gates, and launch recipes." />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to benchmark table</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.8" />
+            <rect x="13" y="2" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.8" opacity="0.55" />
+            <rect x="2" y="13" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.8" opacity="0.55" />
+            <rect x="13" y="13" width="9" height="9" rx="2" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="hub-title">Local LLM Hardware Benchmark Hub</h1>
+          <p id="hub-subtitle" class="subtitle">Verified best-per-endpoint local LLM serving configurations across 1x to 6x RTX 3090 (SM86) and 1x RTX 5090 (SM120)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="meta-updated" class="meta-chip" title="Last benchmark update">Updated: -</span>
+        <a class="btn btn-ghost" href="data/benchmarks.json" download="benchmarks.json">JSON</a>
+        <a class="btn btn-ghost" href="data/benchmarks.csv" download="benchmarks.csv">CSV</a>
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Toggle color theme" aria-pressed="false">
+          <span id="theme-label">Light Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <!-- KPI Telemetry Strip -->
+    <section class="kpi-strip" aria-label="Filtered benchmark highlights">
+      <article class="kpi-card">
+        <div class="kpi-label">Active Setups</div>
+        <div class="kpi-value mono" id="kpi-count">-</div>
+        <div class="kpi-sub" id="kpi-count-sub">Across 5 hardware tiers</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Fastest Code Decode</div>
+        <div class="kpi-value mono accent-cyan" id="kpi-code">-</div>
+        <div class="kpi-sub" id="kpi-code-sub">-</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Fastest LMX Reasoning</div>
+        <div class="kpi-value mono accent-cyan" id="kpi-r1">-</div>
+        <div class="kpi-sub" id="kpi-r1-sub">-</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Highest MMLU-1140</div>
+        <div class="kpi-value mono accent-emerald" id="kpi-mmlu">-</div>
+        <div class="kpi-sub" id="kpi-mmlu-sub">-</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Fastest Max-Ctx Prefill</div>
+        <div class="kpi-value mono accent-amber" id="kpi-prefill">-</div>
+        <div class="kpi-sub" id="kpi-prefill-sub">-</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Thermal Ceiling</div>
+        <div class="kpi-value mono" id="kpi-temp">-</div>
+        <div class="kpi-sub" id="kpi-temp-sub">Hard 80 C guard across all runs</div>
+      </article>
+    </section>
+
+    <!-- Tier Champions Strip -->
+    <section class="section-block" aria-labelledby="champions-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="champions-heading">Verified Champion per Hardware Tier</h2>
+          <p class="section-note">Select any card to inspect full telemetry, pros/cons, and its copyable launch recipe.</p>
+        </div>
+      </div>
+      <div id="tier-champions-grid" class="champions-grid"></div>
+    </section>
+
+    <!-- Multi-Facet Filter Bar -->
+    <section class="filter-panel" aria-label="Filter configurations">
+      <div class="filter-top-row">
+        <div class="search-box">
+          <label for="search-input" class="sr-only">Search benchmarks</label>
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+            <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input id="search-input" type="search" placeholder="Search model, checkpoint, kernel, pros/cons (e.g. NVFP4, 1M, Strata, EP=4)..." />
+        </div>
+
+        <div class="filter-controls-inline">
+          <label class="select-group" for="min-ctx-select">
+            <span>Min Context</span>
+            <select id="min-ctx-select">
+              <option value="0">All Contexts</option>
+              <option value="262144">&gt;= 256K</option>
+              <option value="491520">&gt;= 480K</option>
+              <option value="1048576">1M Native</option>
+            </select>
+          </label>
+
+          <label class="toggle-chip" for="vision-only-toggle">
+            <input id="vision-only-toggle" type="checkbox" />
+            <span>Vision Only</span>
+          </label>
+
+          <label class="toggle-chip" for="champions-only-toggle">
+            <input id="champions-only-toggle" type="checkbox" />
+            <span>Tier Champions</span>
+          </label>
+
+          <button id="reset-filters-btn" class="btn btn-subtle" type="button">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="filter-facets">
+        <div class="facet-row">
+          <span class="facet-label">Hardware</span>
+          <div id="facet-hardware" class="pill-group" role="group" aria-label="Filter by hardware tier"></div>
+        </div>
+        <div class="facet-row">
+          <span class="facet-label">Model</span>
+          <div id="facet-model" class="pill-group" role="group" aria-label="Filter by model family"></div>
+        </div>
+        <div class="facet-row">
+          <span class="facet-label">Precision</span>
+          <div id="facet-precision" class="pill-group" role="group" aria-label="Filter by precision"></div>
+          <span class="facet-divider" aria-hidden="true"></span>
+          <span class="facet-label">Engine</span>
+          <div id="facet-engine" class="pill-group" role="group" aria-label="Filter by inference engine"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Interactive SVG Charts -->
+    <section class="charts-grid" aria-label="Interactive performance charts">
+      <article class="panel chart-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Multi-Tier Throughput Leaderboard</h2>
+            <p class="panel-sub" id="bar-chart-sub">Click any bar to open full setup details and launch command.</p>
+          </div>
+          <label class="compact-select">
+            <span class="sr-only">Bar chart metric</span>
+            <select id="bar-metric-select">
+              <option value="archetype_code_tps">Archetype Code (tok/s)</option>
+              <option value="lmx_r1_tps">LMX reasoning-v1 (tok/s)</option>
+              <option value="lmx_c1_tps">LMX code-v1 (tok/s)</option>
+              <option value="sb_1k_c4_tps">SPEED-Bench 1k c4 (tok/s)</option>
+              <option value="sb_1k_c1_tps">SPEED-Bench 1k c1 (tok/s)</option>
+              <option value="prefill_10k_tps">10K Cold Prefill (tok/s)</option>
+              <option value="max_ctx_prefill_tps">Max-Ctx Prefill (tok/s)</option>
+            </select>
+          </label>
+        </div>
+        <div id="bar-chart-wrap" class="chart-wrap"></div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Speed vs. Quality Pareto Frontier</h2>
+            <p class="panel-sub" id="scatter-chart-sub">Bubble size scales with max context (200K to 1M). Dashed line marks Pareto frontier.</p>
+          </div>
+          <div class="dual-selects">
+            <label class="compact-select">
+              <span class="sr-only">Scatter X metric</span>
+              <select id="scatter-x-select">
+                <option value="lmx_r1_tps">X: LMX R1 (tok/s)</option>
+                <option value="archetype_code_tps">X: Code (tok/s)</option>
+                <option value="sb_1k_c4_tps">X: SB 1k c4 (tok/s)</option>
+              </select>
+            </label>
+            <label class="compact-select">
+              <span class="sr-only">Scatter Y metric</span>
+              <select id="scatter-y-select">
+                <option value="mmlu_1140_pct">Y: MMLU-1140 (%)</option>
+                <option value="humaneval_plus_pct">Y: HumanEval+ (%)</option>
+                <option value="gsm8k_pct">Y: GSM8K (%)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="scatter-chart-wrap" class="chart-wrap"></div>
+        <div id="tier-legend" class="chart-legend"></div>
+      </article>
+    </section>
+
+    <!-- Sortable Master Metrics Table -->
+    <section class="panel table-panel" aria-labelledby="table-heading">
+      <div class="panel-head table-head">
+        <div>
+          <h2 id="table-heading">Master Metrics Matrix</h2>
+          <p class="panel-sub" id="table-status">Click column headers to sort. Check 2 to 4 rows to compare side-by-side.</p>
+        </div>
+        <div id="preset-tabs" class="preset-tabs" role="tablist" aria-label="Table column presets">
+          <button class="preset-tab active" role="tab" aria-selected="true" data-preset="overview" type="button">Overview</button>
+          <button class="preset-tab" role="tab" aria-selected="false" data-preset="speed" type="button">Speed &amp; Concurrency</button>
+          <button class="preset-tab" role="tab" aria-selected="false" data-preset="context" type="button">Long Context</button>
+          <button class="preset-tab" role="tab" aria-selected="false" data-preset="quality" type="button">Quality Gate</button>
+          <button class="preset-tab" role="tab" aria-selected="false" data-preset="all" type="button">All Metrics</button>
+        </div>
+      </div>
+
+      <div class="table-scroll" id="table-scroll">
+        <table class="metrics-table" id="metrics-table">
+          <thead id="table-thead"></thead>
+          <tbody id="table-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="table-empty" class="empty-state hidden" role="status">
+        <h3>No matching benchmark setups</h3>
+        <p>Adjust or clear active filters to inspect verified hardware configurations.</p>
+        <button id="empty-reset-btn" class="btn btn-primary" type="button">Reset All Filters</button>
+      </div>
+
+      <div class="table-footnote">
+        <span>All unmeasured cells show <code>-</code> (never estimated). <code>*</code> Strata reports effective per-token interval including native MTP rather than raw verifier step latency.</span>
+      </div>
+    </section>
+
+    <!-- Methodology Footer -->
+    <section class="panel methodology-panel" aria-labelledby="methodology-heading">
+      <h2 id="methodology-heading">Benchmark Methodology &amp; Reproducibility</h2>
+      <div class="methodology-grid" id="methodology-grid"></div>
+    </section>
+  </main>
+
+  <!-- Floating Tooltip for SVG Charts -->
+  <div id="chart-tooltip" class="chart-tooltip hidden" role="tooltip"></div>
+
+  <!-- Floating Compare Dock -->
+  <div id="compare-dock" class="compare-dock hidden" aria-live="polite">
+    <div class="compare-dock-inner">
+      <div class="compare-dock-left">
+        <span class="compare-dock-title">Compare Queue (<span id="compare-count">0</span>/4)</span>
+        <div id="compare-chips" class="compare-chips"></div>
+      </div>
+      <div class="compare-dock-actions">
+        <button id="compare-clear-btn" class="btn btn-ghost" type="button">Clear</button>
+        <button id="compare-open-btn" class="btn btn-primary" type="button" disabled>Compare Side-by-Side</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Setup Detail Drawer -->
+  <div id="drawer-backdrop" class="backdrop hidden" aria-hidden="true"></div>
+  <aside id="detail-drawer" class="detail-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-badges" id="drawer-badges"></div>
+        <h2 id="drawer-title">Setup Details</h2>
+        <p class="drawer-checkpoint mono" id="drawer-checkpoint"></p>
+      </div>
+      <div class="drawer-header-actions">
+        <button id="drawer-compare-btn" class="btn btn-subtle" type="button">+ Compare</button>
+        <button id="drawer-close-btn" class="btn btn-ghost" type="button" aria-label="Close setup details">Close</button>
+      </div>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Side-by-Side Compare Modal -->
+  <div id="compare-backdrop" class="backdrop hidden" aria-hidden="true"></div>
+  <section id="compare-modal" class="compare-modal hidden" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title" tabindex="-1">
+    <div class="modal-header">
+      <div>
+        <h2 id="compare-modal-title">Side-by-Side Setup Comparison</h2>
+        <p class="panel-sub">Green highlights mark the best verified value in each metric row.</p>
+      </div>
+      <button id="compare-close-btn" class="btn btn-ghost" type="button" aria-label="Close comparison">Close</button>
+    </div>
+    <div id="compare-modal-body" class="modal-body"></div>
+  </section>
+
+  <!-- Offline-safe JS bundle generated from data/benchmarks.json -->
+  <script src="data/benchmarks.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
