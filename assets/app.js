@@ -285,7 +285,14 @@
     });
 
     // Model families
-    const families = Array.from(new Set(entries.map((e) => e.model.family)));
+    const famOrder = ["Qwen4-35B-A3B", "Inkling-2-Mini", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
+    const famIdx = (x) => {
+      const i = famOrder.indexOf(x);
+      return i === -1 ? 99 : i;
+    };
+    const families = Array.from(new Set(entries.map((e) => e.model.family))).sort(
+      (a, b) => famIdx(a) - famIdx(b) || a.localeCompare(b)
+    );
     const modelOptions = [{ id: "all", label: "All Models", count: entries.length }].concat(
       families.map((f) => ({
         id: f,
