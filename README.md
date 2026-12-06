@@ -2,10 +2,10 @@
 
 **Verified best-per-endpoint local LLM serving configurations across 1x to 6x RTX 3090 (SM86 Ampere) and 1x RTX 5090 (SM120 Blackwell)**
 
-- **Last Updated:** `2026-12-05`
-- **Verified Configurations:** `16` setups across `5` hardware tiers
-- **Interactive Dashboard:** [Live GitHub Pages](https://theinfamousjrod.github.io/local-llm-hardware-benchmarks/) | [Live Hugging Face Space](https://huggingface.co/spaces/ronburgundyswanson/local-llm-hardware-benchmarks) | Open [`index.html`](index.html) offline (`file://`, zero server required).
-- **Machine-Readable Data & Mirrors:** [`data/benchmarks.json`](data/benchmarks.json) | [`data/benchmarks.csv`](data/benchmarks.csv) | [HF Benchmark Dataset](https://huggingface.co/datasets/ronburgundyswanson/local-llm-hardware-benchmarks-data) | [Full HF Toolkit Collection](https://huggingface.co/collections/ronburgundyswanson/local-llm-hardware-benchmarks-and-vllm-tuning-toolkits-6b1474aa4df96aab3c8ed7f6)
+- **Last Updated:** `2026-12-06`
+- **Verified Configurations:** `17` setups across `5` hardware tiers
+- **Interactive Dashboard:** Open [`index.html`](index.html) directly in any browser (works offline via `file://`, on GitHub Pages, and on Hugging Face Static Spaces with zero server required).
+- **Machine-Readable Data:** [`data/benchmarks.json`](data/benchmarks.json) (canonical schema) and [`data/benchmarks.csv`](data/benchmarks.csv) (auto-generated flat table).
 
 > All tables, CSV exports, and interactive UI bundles in this repository are generated from `data/benchmarks.json` via `python scripts/build_views.py`. Missing or unmeasured cells are explicitly marked `-` (`null` in JSON) and are never estimated.
 
@@ -17,7 +17,7 @@
 | **2x RTX 3090** | SM86 Ampere | 48 GB | 1x Direct NVLink4 Pair | <= 660 W | 4 |
 | **4x RTX 3090** | SM86 Ampere | 96 GB | 2x NVLink4 Pairs over PCIe Gen4 | <= 1,320 W | 6 |
 | **6x RTX 3090** | SM86 Ampere | 144 GB | 3x NVLink4 Pairs (TP2 x PP3) | <= 1,840 W | 2 |
-| **1x RTX 5090** | SM120 Blackwell | 32 GB | Single GPU (Water-Cooled GDDR7) | <= 575 W | 3 |
+| **1x RTX 5090** | SM120 Blackwell | 32 GB | Single GPU (Water-Cooled GDDR7) | <= 575 W | 4 |
 
 ## Master Speed, Concurrency & Long-Context Matrix
 
@@ -36,9 +36,10 @@
 | **Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 EP=4 Turbo v4, 64K BF16 KV + Vision)** | 4x RTX 3090 | BF16 / BF16 | 64K (73,777) +V | 475.4 / 194.8 / 189.3 | 10.41-10.82 | 242.5 / 381.7 / 360.7 | 156.2 | 288.1 / 288.3 | 11,669 | 48K: 11,375 pf / 252.0 dec / 0.134s | 48/48 (100% cold + warm) | 68 C |
 | **Qwen4-35B-A3B (6x Unquantized BF16 v3, 1M BF16 KV)** | 6x RTX 3090 | BF16 / BF16 | 1M (1,281,592) +V | 221.9 / 190.4 / 188.0 | 8.71-8.75 | 195.4 / 312.2 / 421.8 | 159.5 | 202.6 / 205.4 | 15,741 | 1008K: 17,031 pf / 168.2 dec / 1.208s | 42/42 (100%) | 72 C |
 | **Qwen3.8-Flash-Next (6x AWQ W4A16, 262K BF16 KV)** | 6x RTX 3090 | AWQ / BF16 | 262K +V | - / - / 37.8 | - | - | - | - | - | 131K mixed (261K probe): 2,723 pf | 261K probe PASS | - |
-| **Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,117,967) +V | 691.7 / 362.9 / 374.2 | 5.20-5.38 | 480.3 / 737.5 / 1,029.5 | 334.9 | 639.4 / 538.9 | 23,418 | 1008K: 19,572 pf / 492.6 dec / 0.637s | 84/84 (100% cold + warm) | 52 C |
-| **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,163,352) +V | 438.1 / 341.8 / 326.9 | 7.80-7.94 | 268.4 / 391.2 / 571.3 | 206.2 | 568.5 / 498.0 | 19,003 | 1008K: 2,242 pf / 306.4 dec / 3.278s | 81/81 (100% cold + warm) | 52 C |
+| **Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,137,242) +V | 691.7 / 362.9 / 374.2 | 5.20-5.38 | 511.1 / 737.5 / 1,029.5 | 349.7 | 639.4 / 615.8 | 25,154 | 1008K: 19,572 pf / 492.6 dec / 0.637s | 84/84 (100% cold + warm) | 52 C |
+| **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,163,352) +V | 438.1 / 341.8 / 326.9 | 7.82-7.83 | 407.1 / 615.6 / 712.9 | 250.5 | 578.9 / 543.8 | 19,003 | 1008K: 2,242 pf / 306.4 dec / 3.278s | 81/81 (100% cold + warm) | 52 C |
 | **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 Official, 321K BF16 KV + Vision)** | 1x RTX 5090 | NVFP4 / BF16 | 256K (321,198) +V | 404.2 / 331.4 / 338.4 | 8.03-8.16 | 203.6 / 413.0 / 421.5 | 155.5 | 549.3 / 460.1 | 17,959 | 240K: 8,327 pf / 349.6 dec / 0.717s | 72/72 (100% cold + warm) | 54 C |
+| **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 SM120 Wave 2 UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,055,806) +V | - | 7.96 | 352.6 / 504.4 / 565.7 | 212.0 | 353.5 / 610.9 | - | 1008K: 190.4 dec | 10/10 LMX KV sweep APPROVED (16K..1,008K) | 46 C |
 
 `*` For Strata, `3.03 ms` is effective per-output-token decode interval including native MTP; all vLLM rows report verifier `ms/step`. `+V` indicates active multimodal Vision support.
 
@@ -59,9 +60,10 @@
 | **Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 EP=4 Turbo v4, 64K BF16 KV + Vision)** | 4x RTX 3090 | `Qwen/Qwen4-35B-A3B` | BF16 / BF16 | 0.9790 (+0.0032 vs 6x BF16 gold (0.9758; 96.27% top-1)) | - | - | - | - | 13/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Qwen4-35B-A3B (6x Unquantized BF16 v3, 1M BF16 KV)** | 6x RTX 3090 | `Qwen/Qwen4-35B-A3B` | BF16 / BF16 | 0.9762 (+0.0004) | 72.72% | 98.5% | 90.24% | - | 13/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Qwen3.8-Flash-Next (6x AWQ W4A16, 262K BF16 KV)** | 6x RTX 3090 | `wtdcode/Qwen3.8-Flash-Next-AWQ-W4A16` | AWQ / BF16 | - | - | - | - | - | - | Tools + native vision PASS |
-| **Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `RadixArk/Qwen4-35B-A3B-NVFP4` | NVFP4 / NVFP4 | 0.9776 (+0.0018) | 74.91% | 98.0% | 90.24% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
+| **Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `RadixArk/Qwen4-35B-A3B-NVFP4` | NVFP4 / NVFP4 | 0.9740 (-0.0018 (cold OC verify; prior 0.9776)) | 74.91% | 98.0% | 90.24% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `jcbtc/Inkling-2-Mini-CIRU-512K-1M-NVFP4-KV` | NVFP4 / NVFP4 | 0.9003 (+0.0216 vs pure BF16 Inkling ref (0.8787)) | 79.56% | 97.5% | 88.41% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 Official, 321K BF16 KV + Vision)** | 1x RTX 5090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8934 (+0.0147 vs pure BF16 Inkling ref (0.8787; 96.93% top-1)) | 79.21% | 96.0% | 89.02% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
+| **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 SM120 Wave 2 UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` | NVFP4 / NVFP4 | 0.8901 (+0.0114 vs pure BF16 Inkling ref (0.8787; top1 95.70%)) | 79.91% | 99.0% | 91.85% | 100.00% | 3/3 sanity PASS | Vision ON (2 images/prompt) + Inkling tool/reasoning parsers |
 
 ## Per-Setup Summaries & Launch Recipes
 
@@ -570,7 +572,7 @@ vllm serve wtdcode/Qwen3.8-Flash-Next-AWQ-W4A16 \
 
 ### 1x RTX 5090 (SM120 Blackwell, 32 GB VRAM)
 
-#### Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision) [1x 5090 Champion (639.4 R1, 1M + Vision)]
+#### Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision) [1x 5090 Champion (639.4 R1 / 615.8 C1, 1M + Vision)]
 
 - **Checkpoint:** `RadixArk/Qwen4-35B-A3B-NVFP4` (NVFP4 (g16) routed experts via W4A16 Marlin (--moe-backend marlin) + online per-channel FP8 s6 dense projections (Triton W8A16 decode M<=24 / Cutlass W8A8 prefill) + 19.07 GiB THP CPU-pinned FP8 PLE + bit-exact UVA embed_tokens & DFlash2 selector)
 - **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1 + SM120 Turbo Marlin overlay (torch 2.14 cu132, triton 3.8, flashinfer 0.7.6.post1, cutlass-dsl 4.8)), `Single GPU (TP=1)`, `NVFP4` KV, `1M` max context
@@ -614,7 +616,7 @@ python -m vllm.entrypoints.openai.api_server \
   --speculative-config '{"method":"dflash","model":"RadixArk/Qwen4-35B-A3B-Dflash2","num_speculative_tokens":7,"kv_cache_dtype":"bfloat16"}'
 ```
 
-#### Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision) [1x 5090 1M Context + Vision + DFlash2]
+#### Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision) [1x 5090 Inkling 1M Champion (578.9 R1 / 543.8 C1)]
 
 - **Checkpoint:** `jcbtc/Inkling-2-Mini-CIRU-512K-1M-NVFP4-KV` (CIRU Blackwell v3 (E4M3-optimal L20-23 NVFP4 -1.91 GB) + online per-row FP8 dense attention + INT8 lm_head + bit-exact THP UVA embed_tokens & DFlash2 candidate_selector (-1.13 GB))
 - **Engine & Stack:** `vLLM` (vLLM 0.34.1rc1 + SM120 Wave 2 CIRU+UVA overlay (vllm#70473, FlashInfer batched_topk, THP UVA)), `Single GPU (TP=1)`, `NVFP4` KV, `1M` max context
@@ -696,6 +698,50 @@ python -m vllm.entrypoints.openai.api_server \
   --compilation-config.max_cudagraph_capture_size=128 --disable-flashinfer-autotune \
   --enable-auto-tool-choice --tool-call-parser inkling --reasoning-parser inkling \
   --speculative-config '{"method":"dflash","model":"incoai/Inkling-2-Mini-DFlash2","num_speculative_tokens":7}'
+```
+
+#### Inkling-2-Mini-Prime v1.1 (1x RTX 5090 SM120 Wave 2 UVA, 1M NVFP4 KV + Vision) [1x 5090 Prime v1.1 1M (610.9 C1 / 1,041.2 C4)]
+
+- **Checkpoint:** `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` (Full BF16 weights (17.13 GiB) with SM120 FP8 attn + INT8 lm_head + NVFP4 KV + bit-exact THP UVA embed_tokens & DFlash2 selector)
+- **Engine & Stack:** `vLLM` (vLLM 0.34.1rc1 + SM120 Wave 2 CIRU+UVA overlay (vllm#70473, FlashInfer batched_topk, THP UVA)), `Single GPU (TP=1)`, `NVFP4` KV, `1M` max context
+- **Speculative Drafter:** incoai/Inkling-2-Mini-DFlash2 (k=7, INT8 body, BF16 draft KV, FlashInfer batched_topk BF16 post-topk softcap)
+- **Best For:** Single-GPU RTX 5090 users wanting concise-reasoning Prime v1.1 (8/8 CRUD-Bench efficiency, 79.91% MMLU, 610.9 C1) at full 1M context + Vision.
+- **Pros:**
+  - 610.9 tok/s Verified LMX code-v1 (c=1) and 1,041.2 tok/s c=4 on a single RTX 5090 at 36-38 C
+  - Tighter NLL (0.8901, top1 95.70%) than pre-quantized CIRU (0.9003) while still fitting full 1,055,806 KV tokens (1.01x @ 1M) + Vision
+  - 10 APPROVED LocalMaxxing submissions including complete 16K..1,008K KV-Cache sweep (302.8 -> 190.4 tok/s)
+  - Daily 450 W eff profile hits 598.1 C1 (97.9% of 575 W at 319 W, 187.4 tok/s/100W) and 360.9 R1
+- **Cons:**
+  - 1.01x KV concurrency at full 1M (tighter headroom than CIRU's 1.11x because Prime v1.1 keeps full BF16 weights)
+  - reasoning-v1 c=1 (353.5-360.9 tok/s) is lower than CIRU (578.9 tok/s) due to lower draft acceptance on Prime v1.1 concise thinking style
+- **Key Advantages:**
+  - Bit-exact THP UVA offload of embed_tokens (883.4 MiB) + DFlash2 candidate_selector (196.4 MiB) frees 1.13 GB VRAM, unlocking full 1M + Vision + DFlash2 simultaneously
+  - Upgrades CIRU DFlash2 candidate head from FP32+torch.topk to BF16+FlashInfer batched_topk with post-topk softcap and adds vllm#70473 short-conv prefix safety
+
+**Launch Recipe (vLLM SM120 Wave 2 UVA Bare-Metal Launch (1x RTX 5090, Prime v1.1, 1M NVFP4 KV + Vision)):**
+_Requires vLLM 0.34.1rc1 + SM120 Wave 2 overlay (CIRU 20-file kernels + THP UVA embed/selector + FlashInfer batched_topk + vllm#70473). Also fits 1,055,806 KV tokens (1.01x @ 1M) on untouched official thinkingmachines/Inkling-2-Mini with --kv-cache-memory-bytes 9800000000._
+
+```bash
+export PYTHONPATH="/path/to/overlay_sm120_wave2"
+export FLASHINFER_CUDA_ARCH_LIST="12.0f" TORCH_CUDA_ARCH_LIST="12.0" FLASHINFER_DISABLE_VERSION_CHECK=1
+export INKLING_SM120_FP8_ATTN=1 INKLING_SM120_INT8_LM_HEAD=1 INKLING_SM120_NVFP4_KV=1
+export INKLING_SM120_DFLASH2_INT8=1 INKLING_SM120_LOOP_BLEND=1 INKLING_SM120_SPLITK_GEMV=1
+export INKLING_SM120_NATIVE_MXFP8=1 INKLING_SM120_TUNED_NVFP4=1 INKLING_SM120_NVFP4_SPLITK=0
+export VLLM_SCONV_TAIL=1 VLLM_UVA_EMBED_TOKENS=1 VLLM_UVA_DFLASH2_SELECTOR=1
+export VLLM_SM120_FI_TOPK=1 VLLM_USE_RUST_FRONTEND=1
+
+python -m vllm.entrypoints.openai.api_server \
+  --model nokeepai/Inkling-2-Mini-Prime \
+  --served-model-name nokeepai/Inkling-2-Mini-Prime \
+  --host 127.0.0.1 --port 8014 --dtype bfloat16 --tensor-parallel-size 1 \
+  --max-model-len 1048576 --max-num-batched-tokens 2048 --max-num-seqs 16 \
+  --kv-cache-dtype fp8 --kv-cache-memory-bytes 9800000000 --gpu-memory-utilization 0.88 \
+  --disable-extensible-kv-cache --enable-prefix-caching --async-scheduling \
+  --limit-mm-per-prompt '{"image": 2, "video": 0}' \
+  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \
+  --compilation-config.max_cudagraph_capture_size=128 --disable-flashinfer-autotune \
+  --enable-auto-tool-choice --tool-call-parser inkling --reasoning-parser inkling \
+  --speculative-config '{"method":"dflash","model":"incoai/Inkling-2-Mini-DFlash2","num_speculative_tokens":7,"kv_cache_dtype":"bfloat16"}'
 ```
 
 ## Methodology & Updating This Hub

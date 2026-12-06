@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "title": "Local LLM Hardware Benchmark Hub",
   "subtitle": "Verified best-per-endpoint local LLM serving configurations across 1x to 6x RTX 3090 (SM86 Ampere) and 1x RTX 5090 (SM120 Blackwell)",
-  "last_updated": "2026-12-05",
+  "last_updated": "2026-12-06",
   "methodology": {
     "speed_suite": "vllm-honest-bench (code/tech/prose archetypes at temp=0, SPEED-Bench 1k c1/c2/c4 and 16k c1, 10K prefill, long-context cold/warm matrix) paired with LocalMaxxing verified speed-test runs (reasoning-v1, code-v1).",
     "quality_suite": "Mean NLL on a fixed 885-token reference set (6x BF16 gold = 0.9758), MMLU-1140 letter-logit, GSM8K-200 chat, HumanEval+ (164Q), CRUD-Bench Docker agentic eval, 14 deterministic goldens, and cold/warm needle-in-a-haystack recall.",
@@ -1001,8 +1001,8 @@
       "id": "qwen4-35b-a3b-1x-5090-sm120-marlin-1m-vision",
       "name": "Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision)",
       "tier_champion": true,
-      "badge": "1x 5090 Champion (639.4 R1, 1M + Vision)",
-      "verified_date": "2026-12-05",
+      "badge": "1x 5090 Champion (639.4 R1 / 615.8 C1, 1M + Vision)",
+      "verified_date": "2026-12-06",
       "hardware": {
         "tier_id": "1x-rtx-5090",
         "label": "1x RTX 5090",
@@ -1010,7 +1010,7 @@
         "gpu_count": 1,
         "vram_gb": 32,
         "power_cap_w_per_gpu": 575,
-        "power_cap_note": "<= 575 W cap (511 W avg busy, water-cooled, +300/+5500 ECC-clean OC)",
+        "power_cap_note": "<= 575 W max (+300/+5500 live-MoE jitter winner, 190.12 st/s, 1.00% spread); daily eff 450 W (+350/3000 cap/+5750) hits 99.5% c=4 at -65 to -81 W",
         "interconnect": "Single GPU (Water-Cooled GDDR7, 1,813.7 GB/s)",
         "host_notes": "EPYC 7532, 128 GB DDR4 (19.07 GiB THP CPU-pinned FP8 PLE + UVA embed/selector), PCIe Gen4 x16, performance governor, water-cooled 38-52 C"
       },
@@ -1031,7 +1031,7 @@
         "kv_dtype": "NVFP4",
         "max_context": 1048576,
         "max_context_label": "1M",
-        "kv_tokens": 1117967,
+        "kv_tokens": 1137242,
         "max_num_seqs": 8
       },
       "speed": {
@@ -1040,27 +1040,34 @@
         "archetype_prose_tps": 374.2,
         "step_ms": 5.26,
         "step_ms_range": "5.20-5.38",
-        "step_ms_note": "Archetype verifier ms/step 5.20-5.38 ms (acc 3.69 / 1.95 / 1.95); sustained 8x384 decode median 5.26 ms/step (189.95 st/s, 1.08 st/s spread)",
-        "sb_1k_c1_tps": 480.3,
+        "step_ms_note": "Sustained 8x384 MoE decode median 5.26 ms/step (190.12 st/s, 1.00% spread at +300/+5500, 0 Xids; beats +5750 at 189.13 st/s / 1.52% spread)",
+        "sb_1k_c1_tps": 511.1,
         "sb_1k_c2_tps": 737.5,
         "sb_1k_c4_tps": 1029.5,
-        "sb_16k_c1_tps": 334.9,
+        "sb_16k_c1_tps": 349.7,
         "lmx_r1_tps": 639.4,
-        "lmx_c1_tps": 538.9,
-        "lmx_peak_note": "Verified LocalMaxxing: 639.4 R1 (790.1 total, 100.75 ms TTFT; beats #1 1x 5090 593.8 by +45.6 tok/s), 538.9 C1, 1,358.4 R4, 1,418.5 C4; APPROVED 15-cell matrix hits 1,316.1 tok/s at c=8 (ctx=0) and 1,271.0 tok/s at c=8 (ctx=16K)",
+        "lmx_c1_tps": 615.8,
+        "lmx_peak_note": "Verified LocalMaxxing: 639.4 R1 (790.1 total, 100.75 ms TTFT), 615.8 C1 (+76.9 gain, Verified), 1,358.4 R4, 1,420.1 C4, 1M KV-Cache sweep 502.4 (16K) / 417.5 (64K) / 429.5 (128K) / 404.1 (262K) / 466.9 (524K) / 433.3 (1,008K); APPROVED 15-cell matrix hits 1,316.1 tok/s at c=8 (ctx=0) and 1,316.9 tok/s at c=8 (ctx=16K). Daily 450 W eff profile: 614.1 R1 (346 W, 177.5 tok/s/100W), 1,327.7 R4 (406 W, 327.3 tok/s/100W), 973.3 SB 1k c4 (-79 W, +15% eff).",
         "lmx_verified_ids": [
           "cmxaxoo1h03qpr001bbh03un9",
           "cmxaxovav03vqr0010pt9y03r",
           "cmxaxp4y103vtr001w3zriqb9",
           "cmxaxpeo003vwr001ojkv7enf",
           "cmxaxydai03wnr001xhovsffg",
-          "cmxay1042046hr001w1vkkhw5"
+          "cmxay1042046hr001w1vkkhw5",
+          "cmxbhp13e00ugnx01eycha97h",
+          "cmxbhpwzg00ujnx01jo0h72ey",
+          "cmxbhrtkw00umnx01qja0klbi",
+          "cmxbhru0900upnx01v4lcxj3v",
+          "cmxbhrvvr00usnx01udchqrv4",
+          "cmxbhrxak00uvnx01bnzk59ff",
+          "cmxbhs52900uynx01ozmu6ps5"
         ],
         "extra_throughput_note": "3.76x faster than stock 1x RTX 5090 vanilla baseline (170.1 -> 639.4 tok/s R1) while expanding context 5.7x (184K -> 1,048,576 tokens) with Vision ON"
       },
       "long_context": {
-        "prefill_10k_tps": 23418,
-        "prefill_10k_ttft_s": 0.361,
+        "prefill_10k_tps": 25154,
+        "prefill_10k_ttft_s": 0.318,
         "max_ctx_tested_label": "1008K",
         "max_ctx_prefill_tps": 19572,
         "max_ctx_decode_tps": 492.6,
@@ -1069,8 +1076,8 @@
         "recall_pct": 100.0
       },
       "quality": {
-        "nll": 0.9776,
-        "nll_delta_vs_ref": "+0.0018",
+        "nll": 0.974,
+        "nll_delta_vs_ref": "-0.0018 (cold OC verify; prior 0.9776)",
         "mmlu_1140_pct": 74.91,
         "mmlu_1140_detail": "854/1140 (0 errors)",
         "gsm8k_pct": 98.0,
@@ -1086,10 +1093,10 @@
       "thermals": {
         "max_temp_c": 52,
         "thermal_guard_c": 80,
-        "power_note": "511 W avg busy, <= 575 W cap, SM 3,170 MHz avg (water-cooled)"
+        "power_note": "max 575 W (+300/+5500): 393-471 W avg, 34-48 C (0 Xids); daily eff 450 W (+350/3000/+5750): 346-424 W avg, 36-42 C"
       },
       "summary": {
-        "headline": "639.4 tok/s solo reasoning, 1,418.5 tok/s c=4 code, 90.24% HumanEval+, and full 1M context with Vision on a single RTX 5090 at 52 C.",
+        "headline": "639.4 R1, 615.8 C1, 1,420.1 c=4 code, 433.3 tok/s at 1,008K KV, 90.24% HumanEval+, and full 1M context with Vision on 1x RTX 5090 at <= 48 C (plus 450 W eff daily profile).",
         "best_for": "Single-GPU Blackwell workstations wanting maximum single-card decode speed, full 1M context with Vision, and near-BF16 accuracy.",
         "pros": [
           "Fastest verified 1x RTX 5090 Qwen4-35B-A3B run: 639.4 tok/s LMX reasoning-v1 (+45.6 tok/s above prior 593.8 #1) and 691.7 tok/s code archetype",
@@ -1126,8 +1133,8 @@
       "id": "inkling2-mini-1x-5090-sm120-wave2-ciru-1m",
       "name": "Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision)",
       "tier_champion": false,
-      "badge": "1x 5090 1M Context + Vision + DFlash2",
-      "verified_date": "2026-12-05",
+      "badge": "1x 5090 Inkling 1M Champion (578.9 R1 / 543.8 C1)",
+      "verified_date": "2026-12-06",
       "hardware": {
         "tier_id": "1x-rtx-5090",
         "label": "1x RTX 5090",
@@ -1135,7 +1142,7 @@
         "gpu_count": 1,
         "vram_gb": 32,
         "power_cap_w_per_gpu": 575,
-        "power_cap_note": "<= 575 W cap (462 W avg busy, water-cooled, +300/+5500 ECC-clean OC)",
+        "power_cap_note": "<= 575 W max (+300/+5500, 0 Xids, 35-46 C); daily eff 450 W (+350/3000 cap/+5750) hits 1,011.5 R4 at 338 W (299.1 tok/s/100W)",
         "interconnect": "Single GPU (Water-Cooled GDDR7, 1,813.7 GB/s)",
         "host_notes": "EPYC 7532, 128 GB DDR4 (1.13 GB bit-exact THP UVA embed/selector offload), PCIe Gen4 x16, performance governor, water-cooled 36-52 C"
       },
@@ -1163,22 +1170,32 @@
         "archetype_code_tps": 438.1,
         "archetype_tech_tps": 341.8,
         "archetype_prose_tps": 326.9,
-        "step_ms": 7.82,
-        "step_ms_range": "7.80-7.94",
+        "step_ms": 7.83,
+        "step_ms_range": "7.82-7.83",
         "step_ms_note": "Archetype verifier ms/step 7.80-7.94 ms (acc 3.48 / 2.71 / 2.55); sustained 8x384 decode median 7.82 ms/step (127.89 st/s, 1.91 st/s spread, 636.5 tok/s peak)",
-        "sb_1k_c1_tps": 268.4,
-        "sb_1k_c2_tps": 391.2,
-        "sb_1k_c4_tps": 571.3,
-        "sb_16k_c1_tps": 206.2,
-        "lmx_r1_tps": 568.5,
-        "lmx_c1_tps": 498.0,
-        "lmx_peak_note": "APPROVED verified LocalMaxxing: 568.5 R1 (691.3 total, 109.31 ms TTFT; shootout 572.6 R1 / 566.5 C1), 498.0 C1, 1,034.0 C4, 2,152.1 C12; APPROVED 15-cell matrix 889.9 tok/s @ c=8",
+        "sb_1k_c1_tps": 407.1,
+        "sb_1k_c2_tps": 615.6,
+        "sb_1k_c4_tps": 712.9,
+        "sb_16k_c1_tps": 250.5,
+        "lmx_r1_tps": 578.9,
+        "lmx_c1_tps": 543.8,
+        "lmx_peak_note": "Verified LocalMaxxing (10 APPROVED OC runs): 578.9 R1 (+10.4), 543.8 C1 (+45.8), 1,002.5 R4, 1,048.9 C4 (+14.9), and full 1M KV-Cache sweep 403.0 (16K) / 371.1 (64K) / 370.9 (128K) / 284.3 (262K) / 247.6 (524K) / 202.1 (1,008K). SPEED-Bench jumped +21.5% to +57.4% (407.1 / 615.6 / 712.9 / 250.5). Daily 450 W eff profile: 1,011.5 R4 (338 W, 299.1 tok/s/100W, +15% eff), 534.9 C1 (98.4% at 317 W), 703.1 SB 1k c4 (98.6% at -58 W).",
         "lmx_verified_ids": [
           "cmxb1htns04x0r001ra0tuuqr",
           "cmxb1hume04x5r001baqo6tf5",
           "cmxb1hvaa04xar00101fkhgyq",
           "cmxb1fyxz04wxr001p690fpai",
-          "cmxb1u32u04z6r001sqhxsmu4"
+          "cmxb1u32u04z6r001sqhxsmu4",
+          "cmxbi983300ymnx01xnc7edom",
+          "cmxbi9fma00yrnx01mevo1dvn",
+          "cmxbi9sfw00ywnx01am1rtvc4",
+          "cmxbia4wl00z1nx01204hknxk",
+          "cmxbikydq0109nx01835u3erq",
+          "cmxbil5mw010enx01atfqo5zq",
+          "cmxbil7t4010jnx01ls0a7yqf",
+          "cmxbil984010onx01o02ddfea",
+          "cmxbilbb0010tnx01jkluuo09",
+          "cmxbilche010ynx0100awar21"
         ],
         "extra_throughput_note": "Breaks 200K -> 1,048,576 (5.1x more context) with BOTH Vision and DFlash2 k=7 active while beating prior 1x 5090 Inkling-2-Mini by +54.0 tok/s R1, +30.9 C1, +34.5% SB 1k c1, +32.7% SB 1k c4, and 6.3x faster 10K prefill"
       },
@@ -1210,10 +1227,10 @@
       "thermals": {
         "max_temp_c": 52,
         "thermal_guard_c": 80,
-        "power_note": "462 W avg busy across 858s 1M+eval soak, <= 575 W cap, SM 3,207 MHz avg"
+        "power_note": "max 575 W (+300/+5500): 375-429 W avg, 35-46 C (0 Xids); daily eff 450 W (+350/3000/+5750): 317-357 W avg, 38-39 C"
       },
       "summary": {
-        "headline": "Full 1M context WITH Vision and DFlash2 k=7 on 1x RTX 5090 at 568.5 R1, 498.0 C1, 7.82 ms/step, 79.56% MMLU, and 100% 1M recall.",
+        "headline": "Full 1M context WITH Vision and DFlash2 k=7 on 1x RTX 5090 at 578.9 R1, 543.8 C1, 1,048.9 C4, 712.9 SB c4, 79.56% MMLU, and 100% 1M recall.",
         "best_for": "Single-GPU RTX 5090 deployments wanting both full 1M context and high general-knowledge MMLU (79.56%) with native Vision and 500+ tok/s speculative decode.",
         "pros": [
           "First verified 1,048,576-token (1M) Inkling-2-Mini in vLLM on 1x 32 GB GPU with BOTH Vision and DFlash2 k=7 active (1,163,352 KV tokens, 1.11x headroom)",
@@ -1985,6 +2002,135 @@
         {
           "label": "inkling2-dflash2-vllm",
           "url": "https://github.com/TheInfamousJrod/inkling2-dflash2-vllm"
+        },
+        {
+          "label": "vllm-honest-bench",
+          "url": "https://github.com/TheInfamousJrod/vllm-honest-bench-speed-and-quality-tests"
+        }
+      ]
+    },
+    {
+      "id": "inkling2-mini-prime-v11-1x-5090-sm120-wave2-1m",
+      "name": "Inkling-2-Mini-Prime v1.1 (1x RTX 5090 SM120 Wave 2 UVA, 1M NVFP4 KV + Vision)",
+      "tier_champion": false,
+      "badge": "1x 5090 Prime v1.1 1M (610.9 C1 / 1,041.2 C4)",
+      "verified_date": "2026-12-06",
+      "hardware": {
+        "tier_id": "1x-rtx-5090",
+        "label": "1x RTX 5090",
+        "arch": "SM120",
+        "gpu_count": 1,
+        "vram_gb": 32,
+        "power_cap_w_per_gpu": 575,
+        "power_cap_note": "<= 575 W max (+300/+5500, 0 Xids, 35-46 C); daily eff 450 W (+350/3000 cap/+5750) hits 1,011.5 R4 at 338 W (299.1 tok/s/100W)",
+        "interconnect": "Single GPU (Water-Cooled GDDR7, 1,813.7 GB/s)",
+        "host_notes": "EPYC 7532, 128 GB DDR4 (1.13 GB bit-exact THP UVA embed/selector offload), PCIe Gen4 x16, performance governor, water-cooled 36-52 C"
+      },
+      "model": {
+        "family": "Inkling-2-Mini",
+        "checkpoint": "nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)",
+        "architecture": "Looped Hybrid MoE (NVFP4 L0-19 + E4M3 NVFP4 L20-23, FP8 dense attention, INT8 lm_head)",
+        "precision": "NVFP4",
+        "precision_detail": "Full BF16 weights (17.13 GiB) with SM120 FP8 attn + INT8 lm_head + NVFP4 KV + bit-exact THP UVA embed_tokens & DFlash2 selector",
+        "drafter": "incoai/Inkling-2-Mini-DFlash2 (k=7, INT8 body, BF16 draft KV, FlashInfer batched_topk BF16 post-topk softcap)",
+        "vision": true,
+        "vision_detail": "Native GPU Vision enabled (up to 2 images/prompt) alongside full 1M context and DFlash2"
+      },
+      "serving": {
+        "engine": "vLLM",
+        "engine_version": "vLLM 0.34.1rc1 + SM120 Wave 2 CIRU+UVA overlay (vllm#70473, FlashInfer batched_topk, THP UVA)",
+        "parallelism": "Single GPU (TP=1)",
+        "kv_dtype": "NVFP4",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 1055806,
+        "max_num_seqs": 16
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": 7.96,
+        "step_ms_range": "7.96",
+        "step_ms_note": "Sustained 8x384 decode median 7.96 ms/step (125.65 st/s, 1.45 st/s spread at +300/+5500, 0 Xids)",
+        "sb_1k_c1_tps": 352.6,
+        "sb_1k_c2_tps": 504.4,
+        "sb_1k_c4_tps": 565.7,
+        "sb_16k_c1_tps": 212.0,
+        "lmx_r1_tps": 353.5,
+        "lmx_c1_tps": 610.9,
+        "lmx_peak_note": "10 APPROVED LocalMaxxing runs: 610.9 C1 (Verified), 353.5 R1 (Verified; 360.9 at 450 W eff), 796.5 R4, 1,041.2 C4, and full 1M KV-Cache sweep 302.8 (16K) / 324.2 (64K) / 307.5 (128K) / 292.5 (262K) / 220.5 (524K) / 190.4 (1,008K). Daily 450 W eff profile: 598.1 C1 (97.9% at 319 W, 187.4 tok/s/100W), 584.4 SB 1k c4 (363 W, +15% eff).",
+        "lmx_verified_ids": [
+          "cmxbix9o5014jnx01uw0fd2fn",
+          "cmxbixh6p014mnx0118u13ou3",
+          "cmxbixxk0014pnx01y2hncae0",
+          "cmxbiyajz014snx01habc2d35",
+          "cmxbj91fc014vnx01rklcqylv",
+          "cmxbj92ev014ynx01l1qotiqw",
+          "cmxbj93180151nx01rl3zbbbb",
+          "cmxbj93vt0154nx011joj84im",
+          "cmxbj94fd0157nx01ayxj4du4",
+          "cmxbj94z6015anx01gydn40em"
+        ],
+        "extra_throughput_note": "Prime v1.1 concise RL checkpoint delivers 610.9 C1 (+67.1 tok/s above CIRU C1) while fitting 1,055,806 KV tokens (1.01x @ 1M) WITH Vision on 32 GB VRAM"
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1008K",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": 190.4,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": "10/10 LMX KV sweep APPROVED (16K..1,008K)",
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": 0.8901,
+        "nll_delta_vs_ref": "+0.0114 vs pure BF16 Inkling ref (0.8787; top1 95.70%)",
+        "mmlu_1140_pct": 79.91,
+        "mmlu_1140_detail": "Checkpoint reference verified on 4x SM86 (79.91% MMLU, 99.0% GSM8K, 91.85% HE+, 100% CRUD in 39.3s)",
+        "gsm8k_pct": 99.0,
+        "gsm8k_detail": "Checkpoint reference (99.0% GSM8K-200)",
+        "humaneval_plus_pct": 91.85,
+        "humaneval_plus_detail": "Checkpoint reference (91.85% mean HumanEval+)",
+        "crud_bench_pct": 100.0,
+        "crud_bench_detail": "Checkpoint reference (8/8 CRUD-Bench in 39.3s, -54.8% reasoning tokens vs base)",
+        "goldens": "3/3 sanity PASS",
+        "agentic_checks": "Vision ON (2 images/prompt) + Inkling tool/reasoning parsers",
+        "extra_quality_note": "Lower NLL drift (0.8901, top1 95.70%) than pre-quantized CIRU (0.9003) while still fitting 1,055,806 KV tokens (1.01x @ 1M) + Vision on 1x 5090"
+      },
+      "thermals": {
+        "max_temp_c": 46,
+        "thermal_guard_c": 80,
+        "power_note": "max 575 W (+300/+5500): 365-436 W avg, 35-46 C (0 Xids); daily eff 450 W (+350/3000/+5750): 319-363 W avg, 39 C"
+      },
+      "summary": {
+        "headline": "610.9 C1, 1,041.2 c=4 code, 0.8901 NLL (top1 95.70%), and full 1M context (1.01x) with Vision on 1x RTX 5090 using Prime v1.1 concise reasoning weights.",
+        "best_for": "Single-GPU RTX 5090 users wanting concise-reasoning Prime v1.1 (8/8 CRUD-Bench efficiency, 79.91% MMLU, 610.9 C1) at full 1M context + Vision.",
+        "pros": [
+          "610.9 tok/s Verified LMX code-v1 (c=1) and 1,041.2 tok/s c=4 on a single RTX 5090 at 36-38 C",
+          "Tighter NLL (0.8901, top1 95.70%) than pre-quantized CIRU (0.9003) while still fitting full 1,055,806 KV tokens (1.01x @ 1M) + Vision",
+          "10 APPROVED LocalMaxxing submissions including complete 16K..1,008K KV-Cache sweep (302.8 -> 190.4 tok/s)",
+          "Daily 450 W eff profile hits 598.1 C1 (97.9% of 575 W at 319 W, 187.4 tok/s/100W) and 360.9 R1"
+        ],
+        "cons": [
+          "1.01x KV concurrency at full 1M (tighter headroom than CIRU's 1.11x because Prime v1.1 keeps full BF16 weights)",
+          "reasoning-v1 c=1 (353.5-360.9 tok/s) is lower than CIRU (578.9 tok/s) due to lower draft acceptance on Prime v1.1 concise thinking style"
+        ],
+        "key_advantages": [
+          "Bit-exact THP UVA offload of embed_tokens (883.4 MiB) + DFlash2 candidate_selector (196.4 MiB) frees 1.13 GB VRAM, unlocking full 1M + Vision + DFlash2 simultaneously",
+          "Upgrades CIRU DFlash2 candidate head from FP32+torch.topk to BF16+FlashInfer batched_topk with post-topk softcap and adds vllm#70473 short-conv prefix safety"
+        ]
+      },
+      "launch_recipe": {
+        "title": "vLLM SM120 Wave 2 UVA Bare-Metal Launch (1x RTX 5090, Prime v1.1, 1M NVFP4 KV + Vision)",
+        "notes": "Requires vLLM 0.34.1rc1 + SM120 Wave 2 overlay (CIRU 20-file kernels + THP UVA embed/selector + FlashInfer batched_topk + vllm#70473). Also fits 1,055,806 KV tokens (1.01x @ 1M) on untouched official thinkingmachines/Inkling-2-Mini with --kv-cache-memory-bytes 9800000000.",
+        "command": "export PYTHONPATH=\"/path/to/overlay_sm120_wave2\"\nexport FLASHINFER_CUDA_ARCH_LIST=\"12.0f\" TORCH_CUDA_ARCH_LIST=\"12.0\" FLASHINFER_DISABLE_VERSION_CHECK=1\nexport INKLING_SM120_FP8_ATTN=1 INKLING_SM120_INT8_LM_HEAD=1 INKLING_SM120_NVFP4_KV=1\nexport INKLING_SM120_DFLASH2_INT8=1 INKLING_SM120_LOOP_BLEND=1 INKLING_SM120_SPLITK_GEMV=1\nexport INKLING_SM120_NATIVE_MXFP8=1 INKLING_SM120_TUNED_NVFP4=1 INKLING_SM120_NVFP4_SPLITK=0\nexport VLLM_SCONV_TAIL=1 VLLM_UVA_EMBED_TOKENS=1 VLLM_UVA_DFLASH2_SELECTOR=1\nexport VLLM_SM120_FI_TOPK=1 VLLM_USE_RUST_FRONTEND=1\n\npython -m vllm.entrypoints.openai.api_server \\\n  --model nokeepai/Inkling-2-Mini-Prime \\\n  --served-model-name nokeepai/Inkling-2-Mini-Prime \\\n  --host 127.0.0.1 --port 8014 --dtype bfloat16 --tensor-parallel-size 1 \\\n  --max-model-len 1048576 --max-num-batched-tokens 2048 --max-num-seqs 16 \\\n  --kv-cache-dtype fp8 --kv-cache-memory-bytes 9800000000 --gpu-memory-utilization 0.88 \\\n  --disable-extensible-kv-cache --enable-prefix-caching --async-scheduling \\\n  --limit-mm-per-prompt '{\"image\": 2, \"video\": 0}' \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.max_cudagraph_capture_size=128 --disable-flashinfer-autotune \\\n  --enable-auto-tool-choice --tool-call-parser inkling --reasoning-parser inkling \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"incoai/Inkling-2-Mini-DFlash2\",\"num_speculative_tokens\":7,\"kv_cache_dtype\":\"bfloat16\"}'"
+      },
+      "related_repos": [
+        {
+          "label": "inkling2-sm120-lossless-tuning",
+          "url": "https://github.com/TheInfamousJrod/inkling2-sm120-lossless-tuning"
         },
         {
           "label": "vllm-honest-bench",
