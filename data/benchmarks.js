@@ -6,10 +6,10 @@ window.BENCHMARK_DATA = {
   "subtitle": "Verified best-per-endpoint local LLM serving configurations across 1x to 6x RTX 3090 (SM86 Ampere) and 1x RTX 5090 (SM120 Blackwell)",
   "last_updated": "2026-12-11",
   "methodology": {
-    "speed_suite": "vllm-honest-bench (code/tech/prose archetypes at temp=0, SPEED-Bench 1k c1/c2/c4 and 16k c1, 10K prefill, long-context cold/warm matrix) paired with 100% verifiedRun=true batchSize=1 LocalMaxxing speed runs (reasoning-v1, code-v1, out=1024, standard Thinking ON), b=1 KV-Cache sweeps, and dedicated Inference Matrices. Multi-stream c=2/c=4/c=8/c=12 throughput figures are measured locally or via Inference Matrices (never submitted as LMX b>1 speed tests).",
+    "speed_suite": "vllm-honest-bench (code/tech/prose archetypes at temp=0, SPEED-Bench 1k c1/c2/c4 and 16k c1, 10K prefill, long-context cold/warm matrix) paired with canonical batchSize=1 LocalMaxxing speed runs (reasoning-v1, code-v1, out=1024, standard Thinking ON; verifiedRun=True for all submitted runs listed in lmx_verified_ids), b=1 KV-Cache sweeps, and dedicated Inference Matrices (/matrices/). Multi-stream c=2/c=4/c=8/c=12 throughput figures are measured locally or via Inference Matrices (never submitted as LMX b>1 speed tests).",
     "quality_suite": "Mean NLL and Top-1 token agreement on fixed reference sets (6x BF16 Qwen4 gold = 0.9758; BF16-attn Inkling ref = 0.8805; strict <= +0.010 NLL / >= 93% top-1 gate on NVFP4/FP8/BF16, <= +0.015 / >= 94% on 1x 3090 GGUF), MMLU-1140 letter-logit, GSM8K-200 chat, HumanEval+ (164Q), CRUD-Bench Docker agentic eval, 14 deterministic goldens, and cold/warm needle-in-a-haystack recall.",
     "thermal_policy": "Hard 80 C core and 98 C BAR0 GDDR6X junction guards enforced across all runs with 0 kernel Xids; RTX 5090 capped <= 575 W (water-cooled, daily 450 W eff profile); RTX 3090 certified at 1,800 W 6-GPU balanced 30-min soak (310 W Main + 280 W Worker) and 350 W single-quad/single-card sprints.",
-    "notes": "All LocalMaxxing Speed Tests reported in lmx_r1_tps / lmx_c1_tps are strict b=1 (concurrency=1) verifiedRun=True runs at full out=1024 with standard Thinking ON. Multi-stream concurrency numbers (c=2/4/8/12) are explicitly separated as local multi-stream throughput or official 15-cell vLLM Inference Matrices (where supported). All Dec 11 candidates were gated on exact token-matched Mean NLL delta and top-1 agreement against pure BF16 gold references; faster engines failing quality gates (e.g. Alexintosh/Frankengine at +1.00 NLL / 68-70% top-1 and qwen4_fast --fp4/--fp6 at +0.016..+0.027 NLL) were excluded."
+    "notes": "All submitted canonical b=1 (concurrency=1, out=1024, Thinking ON) LocalMaxxing speed tests carry verifiedRun=True and are listed by run ID in lmx_verified_ids. Local-only validation and companion entries are explicitly marked local with empty lmx_verified_ids: [], and any individual unsubmitted score is distinguished in lmx_peak_note. Multi-stream concurrency figures (c=2/4/8/12) are explicitly separated as local multi-stream throughput, while KV-cache depth sweeps and Inference Matrices live under their own respective LocalMaxxing endpoints (/matrices/ and KV-sweep submissions). All Dec 11 candidates were gated on exact token-matched Mean NLL delta and top-1 agreement against pure BF16 gold references; faster engines failing quality gates (e.g. Alexintosh/Frankengine at +1.00 NLL / 68-70% top-1 and qwen4_fast --fp4/--fp6 at +0.016..+0.027 NLL) were excluded."
   },
   "hardware_tiers": [
     {
@@ -1316,8 +1316,8 @@ window.BENCHMARK_DATA = {
         "sb_1k_c4_tps": 421.5,
         "sb_16k_c1_tps": 155.5,
         "lmx_r1_tps": 549.3,
-        "lmx_c1_tps": 460.1,
-        "lmx_peak_note": "APPROVED verified LocalMaxxing 549.3 R1 (666.4 total, 108.78 ms TTFT, +34.8 over prior 514.5; peak probe 574.8 R1 / 630.0 iter / 487.0 C1); 2,056.6 C12",
+        "lmx_c1_tps": null,
+        "lmx_peak_note": "APPROVED verified LocalMaxxing 549.3 R1 (cmxb0mb3a04qdr001jjnmvxfv, contextLength=262144, 666.4 total, 108.78 ms TTFT, +34.8 over prior 514.5; local probe 574.8 R1 / 630.0 iter / 487.0 C1; local 2,056.6 C12). Prior unreceipted 460.1 C1 summary note cleared (no saved local receipt or public LMX run ID; pending fresh verification).",
         "lmx_verified_ids": [
           "cmxb0mb3a04qdr001jjnmvxfv"
         ],
@@ -1407,7 +1407,7 @@ window.BENCHMARK_DATA = {
         "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
         "architecture": "Hybrid GatedDeltaNet + QSA Sparse Attention + HyperConnections MoE (35B total / 3B active)",
         "precision": "NVFP4",
-        "precision_detail": "NVFP4 MoE experts + online per-channel INT8 W8A16 dense projections (gdn, qsa, hc, shared, mtpfc) + single-launch hcfuse + unquantized BF16 target lm_head + unquantized BF16 KV cache",
+        "precision_detail": "NVFP4 MoE experts + online per-channel INT8 W8A16 dense projections (gdn, qsa, hc, shared) + single-launch hcfuse + unquantized BF16 target lm_head + unquantized BF16 KV cache",
         "drafter": "RadixArk/Qwen4-35B-A3B-Dflash2 (k=7, tap=mix, SM86 Humming W8A16 FP8 draft lm_head)",
         "vision": true,
         "vision_detail": "Native GPU Vision enabled alongside full 1M context and DFlash k=7"
@@ -1501,7 +1501,7 @@ window.BENCHMARK_DATA = {
       "launch_recipe": {
         "title": "vLLM SM86 Turbo v4 Launch (4x RTX 3090 EP=4, 1M Lossless BF16 KV + Vision + DFlash)",
         "notes": "Requires vllm/vllm-openai:qwen4 with SM86 Turbo v4 overlay mounted at /usr/local/lib/python3.14/dist-packages/vllm. Keep QWEN4_DRAFT_BODY_W8=0 and QWEN4_DRAFT_VOCAB unset so full FP8 Humming draft head preserves code acceptance length.",
-        "command": "VLLM_QWEN4_PLE_THP=1 VLLM_USE_RUST_FRONTEND=1 VLLM_DFLASH_LM_HEAD_QUANT=fp8 QWEN4_DFLASH_TAP=mix \\\nQWEN4_SKINNY86=1 QWEN4_W8=gdn,qsa,hc,shared,mtpfc QWEN4_HCFUSE=1 \\\nVLLM_QWEN4_HC_COMBINE_NORM_V2=1 QWEN4_GDN86=1 QWEN4_QSA86=1 \\\nVLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 \\\nvllm serve RadixArk/Qwen4-35B-A3B-NVFP4 \\\n  --dtype bfloat16 --tensor-parallel-size 4 --enable-expert-parallel \\\n  --max-model-len 1048576 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.94 --enable-prefix-caching --engram-config.cpu_offload true --disable-custom-all-reduce \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.max_cudagraph_capture_size=64 \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"RadixArk/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7}'"
+        "command": "VLLM_QWEN4_PLE_THP=1 VLLM_USE_RUST_FRONTEND=1 VLLM_DFLASH_LM_HEAD_QUANT=fp8 QWEN4_DFLASH_TAP=mix \\\nQWEN4_SKINNY86=1 QWEN4_W8=gdn,qsa,hc,shared QWEN4_HCFUSE=1 \\\nVLLM_QWEN4_HC_COMBINE_NORM_V2=1 QWEN4_GDN86=1 QWEN4_QSA86=1 \\\nVLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 \\\nvllm serve RadixArk/Qwen4-35B-A3B-NVFP4 \\\n  --dtype bfloat16 --tensor-parallel-size 4 --enable-expert-parallel \\\n  --max-model-len 1048576 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.94 --enable-prefix-caching --engram-config.cpu_offload true --disable-custom-all-reduce \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.max_cudagraph_capture_size=64 \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"RadixArk/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7}'"
       },
       "related_repos": [
         {
@@ -1628,7 +1628,7 @@ window.BENCHMARK_DATA = {
       "launch_recipe": {
         "title": "vLLM SM86 Turbo v4 Launch (2x RTX 3090 NVLink4, 512K Lossless BF16 KV + Vision + DFlash)",
         "notes": "Requires vllm/vllm-openai:qwen4 with SM86 Turbo v4 overlay. Fits 601,998 lossless BF16 KV tokens (1.15x @ 512K) with Vision ON.",
-        "command": "VLLM_QWEN4_PLE_THP=1 VLLM_USE_RUST_FRONTEND=1 VLLM_DFLASH_LM_HEAD_QUANT=fp8 QWEN4_DFLASH_TAP=mix \\\nQWEN4_SKINNY86=1 QWEN4_W8=gdn,qsa,hc,shared,mtpfc QWEN4_HCFUSE=1 \\\nVLLM_QWEN4_HC_COMBINE_NORM_V2=1 QWEN4_GDN86=1 QWEN4_QSA86=1 QWEN4_MOEFAST=1 \\\nVLLM_TP2_NVLINK=1 \\\nvllm serve RadixArk/Qwen4-35B-A3B-NVFP4 \\\n  --dtype bfloat16 --tensor-parallel-size 2 \\\n  --max-model-len 524288 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.95 --enable-prefix-caching --engram-config.cpu_offload true --disable-custom-all-reduce \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.max_cudagraph_capture_size=64 \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"RadixArk/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7}'"
+        "command": "VLLM_QWEN4_PLE_THP=1 VLLM_USE_RUST_FRONTEND=1 VLLM_DFLASH_LM_HEAD_QUANT=fp8 QWEN4_DFLASH_TAP=mix \\\nQWEN4_SKINNY86=1 QWEN4_W8=gdn,qsa,hc,shared QWEN4_HCFUSE=1 \\\nVLLM_QWEN4_HC_COMBINE_NORM_V2=1 QWEN4_GDN86=1 QWEN4_QSA86=1 QWEN4_MOEFAST=1 \\\nVLLM_TP2_NVLINK=1 \\\nvllm serve RadixArk/Qwen4-35B-A3B-NVFP4 \\\n  --dtype bfloat16 --tensor-parallel-size 2 \\\n  --max-model-len 524288 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.95 --enable-prefix-caching --engram-config.cpu_offload true --disable-custom-all-reduce \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.max_cudagraph_capture_size=64 \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"RadixArk/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7}'"
       },
       "related_repos": [
         {
@@ -1862,7 +1862,7 @@ window.BENCHMARK_DATA = {
         "pros": [
           "Zero quality drop across every benchmark: exact 80.00% MMLU (912/1140), exact 97.5% GSM8K, 91.46% HumanEval+ (150/164), 100% CRUD-Bench (8/8), 14/14 goldens, 4/4 agentic+vision, and 84/84 (100%) 1M recall",
           "Cuts step time to 10.01-10.20 ms/step, lifting SPEED-Bench to 306.3/474.5/520.1/175.1 and 1008K decode to 237.0 tok/s with 0.717 s warm TTFT (5.1x faster than Nov 30)",
-          "Humming W8A16 FP8 draft lm_head recovers the -3.9% code-v1 acceptance length drop caused by nvfp4 draft head, and vllm#70473 fixes same-step short-conv prefix sharing"
+          "Humming W8A16 FP8 draft lm_head avoids the -11.0% code-v1 acceptance-length drop (4.408 -> 3.924, -4.8% on local code probe) caused by nvfp4 draft head, and vllm#70473 fixes same-step short-conv prefix sharing"
         ],
         "cons": [
           "Do NOT set VLLM_USE_RUST_FRONTEND=1 on nightly-8586ccbcf (crashes immediately on multimodal vision_input); Python HTTP frontend passes vision cleanly",
@@ -2251,7 +2251,7 @@ window.BENCHMARK_DATA = {
         "pros": [
           "Zero quality drop across every benchmark: exact 80.00% MMLU (912/1140), exact 97.5% GSM8K, 91.46% HumanEval+ (150/164), 100% CRUD-Bench (8/8), 14/14 goldens, 4/4 agentic+vision, and 84/84 (100%) 1M recall",
           "Cuts step time to 10.01-10.20 ms/step, lifting SPEED-Bench to 306.3/474.5/520.1/175.1 and 1008K decode to 237.0 tok/s with 0.717 s warm TTFT (5.1x faster than Nov 30)",
-          "Humming W8A16 FP8 draft lm_head recovers the -3.9% code-v1 acceptance length drop caused by nvfp4 draft head, and vllm#70473 fixes same-step short-conv prefix sharing"
+          "Humming W8A16 FP8 draft lm_head avoids the -11.0% code-v1 acceptance-length drop (4.408 -> 3.924, -4.8% on local code probe) caused by nvfp4 draft head, and vllm#70473 fixes same-step short-conv prefix sharing"
         ],
         "cons": [
           "Do NOT set VLLM_USE_RUST_FRONTEND=1 on nightly-8586ccbcf (crashes immediately on multimodal vision_input); Python HTTP frontend passes vision cleanly",
@@ -3014,9 +3014,9 @@ window.BENCHMARK_DATA = {
     },
     {
       "id": "qwen4-35b-a3b-4x-3090-bf16-512k-nvfp4kv",
-      "name": "Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 vllm#73459 NVFP4 KV, 512K + Vision)",
+      "name": "Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 vllm#73459 NVFP4 KV, 256K / 647K KV Pool + Vision)",
       "tier_champion": false,
-      "badge": "4x BF16 512K Expansion (10x KV)",
+      "badge": "4x BF16 256K / 647K KV Pool (~9x KV)",
       "verified_date": "2026-12-11",
       "hardware": {
         "tier_id": "4x-rtx-3090",
@@ -3034,18 +3034,18 @@ window.BENCHMARK_DATA = {
         "checkpoint": "Qwen/Qwen4-35B-A3B (rev c93e56b887, 1207)",
         "architecture": "Hybrid GatedDeltaNet + QSA Sparse Attention + HyperConnections MoE (100% unquantized BF16 target weights)",
         "precision": "BF16",
-        "precision_detail": "100% unquantized official BF16 target weights + SM86 NVFP4 QSA KV cache (vllm#73459) freeing 10x KV capacity in 2.76 GiB/GPU",
+        "precision_detail": "100% unquantized official BF16 target weights + SM86 NVFP4 QSA KV cache (vllm#73459) freeing ~8.8x KV capacity (647,389 tokens in 2.76 GiB/GPU)",
         "drafter": "incoai/Qwen4-35B-A3B-DFlash2 (k=7, BF16 draft KV guarded via vllm#72096)",
         "vision": true,
-        "vision_detail": "Native GPU Vision enabled alongside full 512K context (647,389 KV pool)"
+        "vision_detail": "Native GPU Vision enabled at max_model_len=262,144 (256K) with 647,389-token NVFP4 KV cache pool (2.47x @ 256K, 1.23x @ 512K)"
       },
       "serving": {
         "engine": "vLLM",
         "engine_version": "vLLM 0.35.0rc1.dev840_sm86 (vllm#73459 SM86 NVFP4 KV + TP4-HIERAR)",
         "parallelism": "TP=4, EP=4",
         "kv_dtype": "NVFP4",
-        "max_context": 524288,
-        "max_context_label": "512K",
+        "max_context": 262144,
+        "max_context_label": "256K",
         "kv_tokens": 647389,
         "max_num_seqs": 4
       },
@@ -3055,21 +3055,21 @@ window.BENCHMARK_DATA = {
         "archetype_prose_tps": null,
         "step_ms": null,
         "step_ms_range": null,
-        "step_ms_note": "Context-vs-speed trade-off: expands 4x unquantized BF16 from 64K (73.8K KV) to 512K (647.4K KV) on 96 GB VRAM",
+        "step_ms_note": "Context-vs-speed trade-off: expands 4x unquantized BF16 KV cache pool from 73,777 tokens (64K) to 647,389 tokens (2.47x @ 256K tested, 1.23x @ 512K) on 96 GB VRAM",
         "sb_1k_c1_tps": null,
         "sb_1k_c2_tps": null,
         "sb_1k_c4_tps": null,
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 272.1,
         "lmx_c1_tps": 289.1,
-        "lmx_peak_note": "Local Dec 11 validation (out=1024, Thinking ON, 0 Xids): 272.1 R1 (peak 294.3), 289.1 C1 (peak 318.2). Dec 6 64K BF16 KV Turbo v4 sibling remains the faster b=1 record (343.5 R1 / 342.6 C1).",
+        "lmx_peak_note": "Local Dec 11 validation (contextLength=262144 / 256K, out=1024, Thinking ON, 0 Xids): 272.1 R1 (peak 294.3), 289.1 C1 (peak 318.2); KV cache pool 647,389 tokens (2.47x @ 256K, 1.23x @ 512K). Dec 6 64K BF16 KV Turbo v4 sibling remains the faster b=1 record (343.5 R1 / 342.6 C1).",
         "lmx_verified_ids": [],
-        "extra_throughput_note": "Expands 4x RTX 3090 unquantized BF16 KV pool ~8.8x-10x (73,777 -> 647,389 tokens, 1.23x @ 512K) WITH Vision ON without quantizing a single target weight"
+        "extra_throughput_note": "Expands 4x RTX 3090 unquantized BF16 KV pool ~8.8x (73,777 -> 647,389 tokens: 2.47x @ 256K configured/tested, 1.23x @ 512K pool capacity) WITH Vision ON without quantizing a single target weight"
       },
       "long_context": {
         "prefill_10k_tps": null,
         "prefill_10k_ttft_s": null,
-        "max_ctx_tested_label": "512K fit (647K KV)",
+        "max_ctx_tested_label": "256K configured (647K KV pool)",
         "max_ctx_prefill_tps": null,
         "max_ctx_decode_tps": null,
         "max_ctx_warm_ttft_s": null,
@@ -3097,24 +3097,24 @@ window.BENCHMARK_DATA = {
         "power_note": "54-64 C BAR0 GDDR6X junction, 0 Xids"
       },
       "summary": {
-        "headline": "Expands 4x RTX 3090 100% unquantized BF16 Qwen4 from 64K to full 512K (647,389 KV tokens) + Vision via vllm#73459.",
-        "best_for": "4x RTX 3090 users who refuse to quantize target weights (100% BF16) but need 512K context instead of 64K.",
+        "headline": "Expands 4x RTX 3090 100% unquantized BF16 Qwen4 KV pool nearly 9x (73.8K -> 647,389 tokens; 2.47x @ 256K tested, 1.23x @ 512K) + Vision via vllm#73459.",
+        "best_for": "4x RTX 3090 users who refuse to quantize target weights (100% BF16) and need 256K+ context headroom (647,389-token KV pool: 2.47x @ 256K, 1.23x @ 512K) instead of 64K.",
         "pros": [
-          "Expands 4x unquantized BF16 KV pool nearly 9x (73,777 -> 647,389 tokens, 1.23x @ 512K) WITH Vision ON in 2.76 GiB KV/GPU",
+          "Expands 4x unquantized BF16 KV pool ~8.8x (73,777 -> 647,389 tokens: 2.47x @ 256K tested, 1.23x @ 512K pool capacity) WITH Vision ON in 2.76 GiB KV/GPU",
           "Zero target weight quantization: 0.9834 Mean NLL and 95.48% top-1 agreement vs 6x BF16 gold",
-          "Sustains 272.1 R1 (294.3 peak) and 289.1 C1 (318.2 peak) at 54-64 C BAR0 GDDR6X junction with 0 Xids"
+          "Sustains 272.1 R1 (294.3 peak) and 289.1 C1 (318.2 peak) at max_model_len=262,144 and 54-64 C BAR0 GDDR6X junction with 0 Xids"
         ],
         "cons": [
-          "Trades ~16-21% decode speed vs the 64K BF16 KV Turbo v4 sibling (272/289 vs 343.5/342.6 tok/s) in exchange for 8x longer context"
+          "Trades ~16-21% decode speed vs the 64K BF16 KV Turbo v4 sibling (272/289 vs 343.5/342.6 tok/s) in exchange for ~8.8x KV capacity; Dec 11 validation ran at --max-model-len 262144 (256K) with a 647,389-token KV pool"
         ],
         "key_advantages": [
           "Removes the 64K ceiling that previously forced 96 GB unquantized BF16 deployments onto 6 cards (144 GB) for long context"
         ]
       },
       "launch_recipe": {
-        "title": "vLLM dev840_sm86 + vllm#73459 Launch (4x RTX 3090 Unquantized BF16, 512K NVFP4 QSA KV + Vision)",
-        "notes": "Requires vLLM 0.35.0rc1.dev840+ (merged vllm#73459) with vllm#72096 draft KV guard and TP4-HIERAR.",
-        "command": "VLLM_QWEN4_PLE_THP=1 VLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 \\\nvllm serve Qwen/Qwen4-35B-A3B \\\n  --dtype bfloat16 --tensor-parallel-size 4 --enable-expert-parallel --trust-remote-code \\\n  --max-model-len 524288 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --kv-cache-dtype nvfp4 --gpu-memory-utilization 0.96 --enable-prefix-caching \\\n  --engram-config.cpu_offload true --disable-custom-all-reduce \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"incoai/Qwen4-35B-A3B-DFlash2\",\"num_speculative_tokens\":7,\"kv_cache_dtype\":\"bfloat16\"}'"
+        "title": "vLLM dev840_sm86 + vllm#73459 Launch (4x RTX 3090 Unquantized BF16, 256K Configured / 647K NVFP4 QSA KV Pool + Vision)",
+        "notes": "Requires vLLM 0.35.0rc1.dev840+ (merged vllm#73459) with vllm#72096 draft KV guard and TP4-HIERAR. Dec 11 receipts ran with --max-model-len 262144 (256K) and allocated a 647,389-token NVFP4 QSA KV cache pool (2.47x @ 256K, 1.23x @ 512K).",
+        "command": "VLLM_QWEN4_PLE_THP=1 VLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 \\\nvllm serve Qwen/Qwen4-35B-A3B \\\n  --dtype bfloat16 --tensor-parallel-size 4 --enable-expert-parallel --trust-remote-code \\\n  --max-model-len 262144 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --kv-cache-dtype nvfp4 --gpu-memory-utilization 0.96 --enable-prefix-caching \\\n  --engram-config.cpu_offload true --disable-custom-all-reduce \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"incoai/Qwen4-35B-A3B-DFlash2\",\"num_speculative_tokens\":7,\"kv_cache_dtype\":\"bfloat16\"}'"
       },
       "related_repos": [
         {
