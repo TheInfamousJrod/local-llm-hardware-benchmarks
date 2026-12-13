@@ -2,8 +2,8 @@
 
 **Verified best-per-endpoint local LLM serving configurations across 1x to 6x RTX 3090 (SM86 Ampere) and 1x RTX 5090 (SM120 Blackwell)**
 
-- **Last Updated:** `2026-12-11`
-- **Verified Configurations:** `31` setups across `5` hardware tiers
+- **Last Updated:** `2026-12-13`
+- **Verified Configurations:** `33` setups across `5` hardware tiers
 - **Interactive Dashboard:** Open [`index.html`](index.html) directly in any browser (works offline via `file://`, on GitHub Pages, and on Hugging Face Static Spaces with zero server required).
 - **Machine-Readable Data:** [`data/benchmarks.json`](data/benchmarks.json) (canonical schema) and [`data/benchmarks.csv`](data/benchmarks.csv) (auto-generated flat table).
 
@@ -15,42 +15,44 @@
 |---|---|---:|---|---:|---:|
 | **1x RTX 3090** | SM86 Ampere | 24 GB | Single GPU (PCIe Gen4 x16) | <= 350 W | 4 |
 | **2x RTX 3090** | SM86 Ampere | 48 GB | 1x Direct NVLink4 Pair | <= 700 W | 6 |
-| **4x RTX 3090** | SM86 Ampere | 96 GB | 2x NVLink4 Pairs over PCIe Gen4 | <= 1,400 W | 9 |
-| **6x RTX 3090** | SM86 Ampere | 144 GB | 3x NVLink4 Pairs (TP=2 x PP=3 or DP=3 x TP=2) | <= 1,800 W | 3 |
-| **1x RTX 5090** | SM120 Blackwell | 32 GB | Single GPU (Water-Cooled GDDR7) | <= 575 W | 9 |
+| **4x RTX 3090** | SM86 Ampere | 96 GB | 2x NVLink4 Pairs + 32 GiB OEM ReBAR & BAR1 PCIe P2P (72/72 OK, TP4-HIERAR + NCCL_P2P_LEVEL=SYS) | <= 1,400 W | 9 |
+| **6x RTX 3090** | SM86 Ampere | 144 GB | 3x NVLink4 Pairs + 32 GiB OEM ReBAR & BAR1 PCIe P2P (TP=2 x PP=3 or DP=3 x TP=2) | <= 1,800 W | 3 |
+| **1x RTX 5090** | SM120 Blackwell | 32 GB | Single GPU (Water-Cooled GDDR7) | <= 575 W | 11 |
 
 ## Master Speed, Concurrency & Long-Context Matrix
 
 | Setup | Tier | Quant / KV | Max Ctx (KV Pool) | Code / Tech / Prose (tok/s) | Step (ms) | SPEED-Bench 1k c1/c2/c4 | 16k c1 | LMX R1 / C1 | 10K Prefill | Max-Ctx Prefill / Dec / Warm TTFT | Recall | Max Temp |
 |---|---|---|---:|---|---:|---|---:|---|---:|---|---|---:|
 | **Qwen4-35B-A3B (1x RTX 3090 qwen4_fast v0.4.0, 262K INT8 KV)** | 1x RTX 3090 | GGUF / INT8 | 256K (262,144) | - | - | - | - | 465.3 / 433.3 | - | 256K fit | - | 71 C |
-| **Inkling-2-Mini (1x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV)** | 1x RTX 3090 | NVFP4 / BF16 | 32K (36,000) | - | - | - | - | 265.3 / 247.4 | 5,324 | 16K Matrix (32K max): 5,324 pf / 120.1 dec | - | 71 C |
+| **Inkling-2-Mini (1x RTX 3090 Unified vLLM dev840 + RedHatAI 3L, 98K BF16 KV)** | 1x RTX 3090 | NVFP4 / BF16 | 98K (108,600) | - | - | - | - | 305.9 / 242.5 | 5,324 | 76K sweep (98K / 108.6K KV): 5,324 pf / 177.3 dec | - | 71 C |
 | **Qwen4-35B-A3B (Strata UD-IQ4_XS 256K)** | 1x RTX 3090 | GGUF / INT8 | 256K (262,144) +V | 330.1 / 260.5 / 241.8 | 3.03** | - | - | 298.2 / 296.5 | 3,135 | 240K: 2,874 pf / 224.8 dec / 0.094s | 36/36 (100%) | 64 C |
 | **Qwen4-35B-A3B NVFP4 (1x RTX 3090 qwengine, 256K k8v8 KV)** | 1x RTX 3090 | NVFP4 / INT8 | 256K (262,144) | - | - | - | - | 308.2 / 318.1 | - | 229K LMX KV sweep: 243.1 dec / 0.087s | 4/4 LMX KV sweep APPROVED (16K..229K) | 71 C |
 | **Qwen4-35B-A3B NVFP4 (2x RTX 3090 Turbo v4, 512K BF16 KV + Vision)** | 2x RTX 3090 | NVFP4 / BF16 | 512K (601,998) +V | 571.4 / 259.1 / 258.9 | 7.44-7.58 | 358.1 / 543.7 / 676.7 | 220.9 | 394.9 / 417.6 | 12,593 | 496K: 9,949 pf / 385.6 dec / 0.231s | 78/78 (100% cold + warm) | 62 C |
 | **Inkling-2-Mini (2x RTX 3090 Turbo v2 OC, 512K BF16 KV + Vision)** | 2x RTX 3090 | NVFP4 / BF16 | 512K (559,929) +V | 285.1 / 224.4 / 217.9 | 11.97-12.13 | 251.1 / 368.9 / 514.2 | 155.8 | 359.9 / 412.0 | 9,853 | 496K: 4,171 pf / 182.2 dec / 3.996s | 78/78 (100% cold + warm) | 65 C |
-| **Inkling-2-Mini (2x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV)** | 2x RTX 3090 | NVFP4 / BF16 | 32K (80,900) | - | - | - | - | 409.4 / - | - | 32K (80.9K KV pool) | - | 71 C |
-| **Inkling-2-Mini-Prime v1.1 (2x RTX 3090 Turbo v2 OC, 512K BF16 KV + Vision)** | 2x RTX 3090 | NVFP4 / BF16 | 512K (559,929) +V | 285.1 / 224.4 / 217.9 | 11.13-11.37 | 253.2 / 340.3 / 475.1 | 142.3 | 259.9 / 457.7 | 9,853 | 496K: 4,171 pf / 182.2 dec / 3.996s | 78/78 (100% cold + warm) | 63 C |
+| **Inkling-2-Mini (2x RTX 3090 Unified vLLM dev840 + RedHatAI 3L, 512K BF16 KV + Vision)** | 2x RTX 3090 | NVFP4 / BF16 | 512K (672,800) +V | - | - | - | - | 432.2 / 364.9 | - | 309K sweep (512K / 672.8K KV): 220.3 dec | - | 71 C |
+| **Inkling-2-Mini-Prime v1.1 (2x RTX 3090 Unified dev840 / Turbo v2, 512K BF16 KV + Vision)** | 2x RTX 3090 | NVFP4 / BF16 | 512K (662,200) +V | 285.1 / 224.4 / 217.9 | 11.13-11.37 | 253.2 / 340.3 / 475.1 | 142.3 | 274.3 / 457.7 | 9,853 | 496K: 4,171 pf / 182.2 dec / 3.996s | 78/78 (100% cold + warm) | 63 C |
 | **Qwen3.8-27B Dense (2x FP8 + Kapitsa, 131K BF16 KV)** | 2x RTX 3090 | FP8 / BF16 | 131K (135,729) | 174.1 / 122.5 / 124.9 | 22.99-25.50 | - | - | 329.7 / 149.3 | 3,108 | 64K recall (131K max): 2,548 pf / 213.8 dec / 0.422s | 24/24 (100%) | 75 C |
-| **Qwen4-35B-A3B NVFP4 (2x RTX 3090 vllm#73459 NVFP4 KV, 1M + Vision)** | 2x RTX 3090 | NVFP4 / NVFP4 | 1M (2,022,812) +V | - | - | - | - | 315.5 / 328.1 | - | 1M fit (1.93x KV + Vision) | - | 68 C |
+| **Qwen4-35B-A3B NVFP4 (2x RTX 3090 vllm#73459 NVFP4 KV, 1M + Vision)** | 2x RTX 3090 | NVFP4 / NVFP4 | 1M (2,040,000) +V | - | - | - | - | 340.2 / 328.9 | - | 1M fit (1.93x KV + Vision) | - | 68 C |
 | **Qwen4-35B-A3B NVFP4 (4x RTX 3090 EP=4 Turbo v4, 1M BF16 KV + Vision)** | 4x RTX 3090 | NVFP4 / BF16 | 1M (1,134,607) +V | 634.3 / 247.5 / 263.0 | 7.35-7.40 | 362.2 / 581.9 / 765.5 | 212.8 | 398.5 / 455.1 | 13,358 | 1008K: 8,146 pf / 398.8 dec / 0.366s | 84/84 (100% cold + warm) | 69 C |
-| **Inkling-2-Mini (4x RTX 3090 Turbo v2 OC, 1M BF16 KV + Vision)** | 4x RTX 3090 | NVFP4 / BF16 | 1M (1,530,993) +V | 377.9 / 274.1 / 252.5 | 10.01-10.20 | 306.3 / 474.5 / 520.1 | 175.1 | 442.4 / 446.2 | 10,695 | 1008K: 4,333 pf / 237.0 dec / 0.717s | 84/84 (100% cold + warm) | 74 C |
+| **Inkling-2-Mini (4x RTX 3090 Unified dev840 / Turbo v2, 1M BF16 KV + Vision)** | 4x RTX 3090 | NVFP4 / BF16 | 1M (1,956,500) +V | 377.9 / 274.1 / 252.5 | 10.01-10.20 | 306.3 / 474.5 / 520.1 | 175.1 | 467.6 / 446.2 | 10,695 | 1008K: 4,333 pf / 237.0 dec / 0.717s | 84/84 (100% cold + warm) | 74 C |
 | **Inkling-2-Mini (4x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV)** | 4x RTX 3090 | NVFP4 / BF16 | 32K | - | - | - | - | 490.2 / - | - | 32K speed build | - | 71 C |
-| **Inkling-2-Mini-Prime v1.1 (4x RTX 3090 Turbo v2 OC, 1M BF16 KV + Vision)** | 4x RTX 3090 | NVFP4 / BF16 | 1M (1,530,993) +V | 377.9 / 274.1 / 252.5 | 9.47-9.62 | 284.9 / 448.4 / 554.3 | 176.3 | 301.1 / 465.6 | 10,695 | 1008K: 4,333 pf / 237.0 dec / 0.717s | 84/84 (100% cold + warm) | 72 C |
+| **Inkling-2-Mini-Prime v1.1 (4x RTX 3090 Unified dev840 + P0, 1M BF16 KV + Vision)** | 4x RTX 3090 | NVFP4 / BF16 | 1M (1,957,300) +V | 377.9 / 274.1 / 252.5 | 9.47-9.62 | 284.9 / 448.4 / 554.3 | 176.3 | 329.1 / 558.4 | 10,695 | 1008K: 4,333 pf / 237.0 dec / 0.717s | 84/84 (100% cold + warm) | 60 C |
 | **Qwen3.8-27B Dense (4x BF16 + Kapitsa, 262K BF16 KV)** | 4x RTX 3090 | BF16 / BF16 | 262K (301,885) | 135.9 / 109.7 / 122.9 | 26.03-26.15 | - | - | 327.3 / 154.1 | 2,817 | 228K: 2,000 pf / 186.2 dec / 0.710s | 36/36 (100%) | 71 C |
 | **Qwen4-35B-A3B (4x Official FP8 1207 EP=4 Turbo v4 OC, 512K BF16 KV)** | 4x RTX 3090 | FP8 / BF16 | 512K (747,123) +V | 581.4 / 231.4 / 216.0 | 9.15-9.35 | 279.7 / 440.5 / 646.2 | 174.8 | 360.3 / 391.3 | 12,421 | 496K: 9,934 pf / 213.1 dec / 0.275s | 39/39 (100%) | 71 C |
-| **Qwen4-35B-A3B (4x Official FP8 EP=4 v3, 1M FP8 KV)** | 4x RTX 3090 | FP8 / FP8 | 1M (1,410,831) +V | 526.2 / 194.4 / 213.6 | 9.68-9.99 | 274.8 / 444.4 / 623.0 | 183.5 | 303.1 / 311.9 | 13,122 | 1008K: 8,609 pf / 254.5 dec / 0.388s | 42/42 (100%) | 74 C |
+| **Qwen4-35B-A3B (4x Official FP8 EP=4 vllm#73459 + P0, 1M NVFP4 KV + Vision)** | 4x RTX 3090 | FP8 / NVFP4 | 1M (2,720,000) +V | 526.2 / 194.4 / 213.6 | 9.68-9.99 | 274.8 / 444.4 / 623.0 | 183.5 | 343.1 / 347.2 | 13,122 | 1008K: 8,609 pf / 254.5 dec / 0.388s | 42/42 (100%) | 51 C |
 | **Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 EP=4 Turbo v4, 64K BF16 KV + Vision)** | 4x RTX 3090 | BF16 / BF16 | 64K (73,777) +V | 475.4 / 194.8 / 189.3 | 9.79-10.10 | 258.6 / 398.6 / 386.0 | 175.0 | 343.5 / 342.6 | 11,669 | 48K: 11,375 pf / 252.0 dec / 0.134s | 48/48 (100% cold + warm) | 67 C |
-| **Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 vllm#73459 NVFP4 KV, 256K / 647K KV Pool + Vision)** | 4x RTX 3090 | BF16 / NVFP4 | 256K (647,389) +V | - | - | - | - | 272.1 / 289.1 | - | 256K configured (647K KV pool) | - | 64 C |
-| **Qwen4-35B-A3B (6x Unquantized BF16 1207 MTP k=3, 1M BF16 KV)** | 6x RTX 3090 | BF16 / BF16 | 1M (1,250,000) +V | 221.9 / 190.4 / 188.0 | 8.71-8.75 | 195.4 / 312.2 / 421.8 | 159.5 | 212.1 / 230.3 | 15,741 | 1008K: 17,031 pf / 168.2 dec / 1.208s | 42/42 (100%) | 71 C |
+| **Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 vllm#73459 NVFP4 KV + P0, 512K + Vision)** | 4x RTX 3090 | BF16 / NVFP4 | 512K (747,600) +V | - | - | - | - | 297.4 / 299.1 | - | 512K configured (747.6K KV pool, 1.43x) | - | 53 C |
+| **Qwen4-35B-A3B (6x Unquantized BF16 Turbo v4 MTP k=4 + P0 + BAR1-P2P, 1M BF16 KV)** | 6x RTX 3090 | BF16 / BF16 | 1M (1,200,000) +V | 221.9 / 190.4 / 188.0 | 8.71-8.75 | 195.4 / 312.2 / 421.8 | 159.5 | 216.4 / 237.4 | 15,741 | 1008K: 17,031 pf / 168.2 dec / 1.208s | 42/42 (100%) | 53 C |
 | **Inkling-2-Mini (6x RTX 3090 DP=3 x TP=2 NVLink4, RedHatAI 3L)** | 6x RTX 3090 | NVFP4 / BF16 | 32K (231K agg) (231,000) | - | - | - | - | 342.0 / 362.7 | 6,208 | 16K Matrix (231K agg KV): 6,208 pf / 186.0 dec | - | 71 C |
 | **Qwen3.8-Flash-Next (6x AWQ W4A16, 262K BF16 KV)** | 6x RTX 3090 | AWQ / BF16 | 262K +V | - / - / 37.8 | - | - | - | - | - | 131K mixed (261K probe): 2,723 pf | 261K probe PASS | - |
-| **Qwen4-35B-A3B (1x RTX 5090 Basalt v0.7.3 Native SM120, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,048,576) +V | - | 4.51-4.90 | - | - | 871.2 / 797.9 | 40,201 | 1008K: 40,530 pf / 123.4 dec / 2.896s | KV sweep 16K..1008K verified (Dense QSA) | 31 C |
-| **Inkling-2-Mini (1x RTX 5090 Basalt v0.7.3 Native SM120, 512K FP8 KV + Vision)** | 1x RTX 5090 | NVFP4 / FP8 | 512K (524,288) +V | - | - | - | - | 483.6 / 636.7 | - | 512K (1M NVFP4 KV local) | Exact 971-tok BF16 NLL PASS | 36 C |
+| **Qwen4-35B-A3B (1x RTX 5090 Basalt v0.7.3+sm120-opt/ddtree, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,048,576) +V | - | 4.00-4.30 | - | - | 936.6 / 840.8 | 44,689 | 1008K: 26,501 pf / 416.9 dec / 0.535s | 3/3 NIAH PASS (185K/739K/980K) | 36 C |
+| **Inkling-2-Mini (1x RTX 5090 Basalt v0.7.3+rh3l Native SM120, 1M NVFP4 / 512K FP8 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,048,576) +V | - | - | - | - | 556.7 / 636.7 | - | 1008K (1M NVFP4 KV): 150.0 dec / 0.748s | 1M KV sweep 328.3..150.0 + NLL PASS | 34 C |
 | **Inkling-2-Mini (1x RTX 5090 ExLlamaV3 EXL3 4.0bpw + DFlash2, 131K Q8 KV)** | 1x RTX 5090 | EXL3 / Q8 | 131K (131,072) | - | 18.58-18.86 | - | - | 226.9 / 230.4 | - | 131K Q8 (524K Q4 fits in 24.6 GB) | 977/977 exact NLL PASS | 32 C |
+| **Inkling-2-Mini (1x RTX 5090 FlashRT FP8/BF16, 8K* Solo Greedy)** | 1x RTX 5090 | FP8 / BF16 | 8K* (8,192) | - | 6.29-7.23 | - | - | 608.1 / 614.2 | - | 8K* peak (128K check: 513.8 R1): 513.8 dec | Exact 977-tok BF16 NLL PASS | 41 C |
 | **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,163,352) +V | 438.1 / 341.8 / 326.9 | 7.82-7.83 | 407.1 / 615.6 / 712.9 | 250.5 | 578.9 / 543.8 | 19,003 | 1008K: 2,242 pf / 306.4 dec / 3.278s | 81/81 (100% cold + warm) | 52 C |
-| **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 Official, 321K BF16 KV + Vision)** | 1x RTX 5090 | NVFP4 / BF16 | 256K (321,198) +V | 404.2 / 331.4 / 338.4 | 8.03-8.16 | 203.6 / 413.0 / 421.5 | 155.5 | 549.3 / - | 17,959 | 240K: 8,327 pf / 349.6 dec / 0.717s | 72/72 (100% cold + warm) | 54 C |
-| **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 Basalt v0.7.3, 512K FP8 KV + Vision)** | 1x RTX 5090 | NVFP4 / FP8 | 512K (524,288) +V | - | - | - | - | 453.9 / 576.6 | - | 512K (1M NVFP4 KV local) | Exact 977-tok BF16 NLL PASS | 30 C |
+| **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 Official, 321K BF16 KV + Vision)** | 1x RTX 5090 | NVFP4 / BF16 | 256K (321,198) +V | 404.2 / 331.4 / 338.4 | 8.03-8.16 | 203.6 / 413.0 / 421.5 | 155.5 | 549.3 / 441.0 | 17,959 | 240K: 8,327 pf / 349.6 dec / 0.717s | 72/72 (100% cold + warm) | 54 C |
+| **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 Basalt v0.7.3+rh3l, 1M NVFP4 / 512K FP8 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,048,576) +V | - | - | - | - | 453.9 / 576.6 | - | 1M NVFP4 KV (512K FP8 alt) | Exact 977-tok BF16 NLL PASS | 39 C |
+| **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 FlashRT FP8/BF16, 8K* Solo Greedy)** | 1x RTX 5090 | FP8 / BF16 | 8K* (8,192) | - | 6.13-7.59 | - | - | 468.0 / 683.8 | - | 8K* peak (128K check: 574.2 C1): 574.2 dec | Exact 977-tok BF16 NLL PASS | 41 C |
 | **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 SM120 Wave 2 UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,055,806) +V | - | 7.96 | 352.6 / 504.4 / 565.7 | 212.0 | 353.5 / 610.9 | - | 1008K: 190.4 dec | 10/10 LMX KV sweep APPROVED (16K..1,008K) | 46 C |
 | **Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | NVFP4 / NVFP4 | 1M (1,137,242) +V | 691.7 / 362.9 / 374.2 | 5.20-5.38 | 511.1 / 737.5 / 1,029.5 | 349.7 | 639.4 / 637.2 | 25,154 | 1008K: 19,572 pf / 492.6 dec / 0.637s | 84/84 (100% cold + warm) | 52 C |
 | **Qwen4-35B-A3B (1x RTX 5090 llama.cpp GGUF UD-Q4_K_XL, 131K Q8 KV)** | 1x RTX 5090 | GGUF / Q8_0 | 131K (131,072) | - | - | - | - | 272.8 / 291.1 | - | 131K Q8_0 KV | 885/885 exact NLL PASS | 33 C |
@@ -62,33 +64,35 @@
 | Setup | Tier | Checkpoint | Precision / KV | Mean NLL | MMLU-1140 | GSM8K | HumanEval+ | CRUD-Bench | Goldens | Agentic & Vision |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---|
 | **Qwen4-35B-A3B (1x RTX 3090 qwen4_fast v0.4.0, 262K INT8 KV)** | 1x RTX 3090 | `unsloth/Qwen4-35B-A3B-GGUF (UD-IQ4_XS)` | GGUF / INT8 | 0.9885 (+0.0127 vs 6x BF16 gold (0.9758; 94.80% top-1, 0-Diff tree verify)) | - | - | - | - | 0-Diff greedy verified | OpenAI chat/responses/messages API (text-only) |
-| **Inkling-2-Mini (1x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV)** | 1x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8804 (-0.0001 vs BF16 attn Inkling ref (0.8805; 98.67% top-1)) | - | - | - | - | - | Full OpenAI /v1/completions + continuous batching (text-only) |
+| **Inkling-2-Mini (1x RTX 3090 Unified vLLM dev840 + RedHatAI 3L, 98K BF16 KV)** | 1x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8758 (-0.0029 vs pure BF16 Inkling ref (0.8787; 98.77% top-1)) | - | - | - | - | - | Full OpenAI /v1/completions + continuous batching (text-only) |
 | **Qwen4-35B-A3B (Strata UD-IQ4_XS 256K)** | 1x RTX 3090 | `unsloth/Qwen4-35B-A3B-GGUF (UD-IQ4_XS)` | GGUF / INT8 | - | - | 99.0% | 87.20% | 100.00% | 14/14 | 4/4 PASS (tools, parallel, JSON, CPU vision) |
 | **Qwen4-35B-A3B NVFP4 (1x RTX 3090 qwengine, 256K k8v8 KV)** | 1x RTX 3090 | `RadixArk/Qwen4-35B-A3B-NVFP4` | NVFP4 / INT8 | - | - | - | - | - | 7/7 PASS (6/7 exact vs nospec) | Math/code/JSON/needle 7/7 PASS (tool calling supported) |
 | **Qwen4-35B-A3B NVFP4 (2x RTX 3090 Turbo v4, 512K BF16 KV + Vision)** | 2x RTX 3090 | `RadixArk/Qwen4-35B-A3B-NVFP4` | NVFP4 / BF16 | 0.9804 (+0.0080 vs 6x BF16 gold (0.9758; 93.11% top-1)) | 74.30% | 99.0% | - | - | 13/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Inkling-2-Mini (2x RTX 3090 Turbo v2 OC, 512K BF16 KV + Vision)** | 2x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8737 (-0.0068 vs BF16 attn Inkling ref (0.8805; 97.95% top-1, dlogp 0.0337)) | 79.47% | 97.5% | 89.63% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
-| **Inkling-2-Mini (2x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV)** | 2x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8753 (-0.0052 vs BF16 attn Inkling ref (0.8805; 98.67% top-1)) | - | - | - | - | - | Full OpenAI /v1/completions + continuous batching |
-| **Inkling-2-Mini-Prime v1.1 (2x RTX 3090 Turbo v2 OC, 512K BF16 KV + Vision)** | 2x RTX 3090 | `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` | NVFP4 / BF16 | 0.8727 (-0.0060 vs BF16 base ref (top1 98.46%)) | 79.47% | 97.5% | 89.63% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
+| **Inkling-2-Mini (2x RTX 3090 Unified vLLM dev840 + RedHatAI 3L, 512K BF16 KV + Vision)** | 2x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8757 (-0.0030 vs pure BF16 Inkling ref (0.8787; 98.36% top-1)) | - | - | - | - | - | Vision ON + full OpenAI /v1/completions + continuous batching |
+| **Inkling-2-Mini-Prime v1.1 (2x RTX 3090 Unified dev840 / Turbo v2, 512K BF16 KV + Vision)** | 2x RTX 3090 | `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` | NVFP4 / BF16 | 0.8727 (-0.0060 vs BF16 base ref (top1 98.46%)) | 79.47% | 97.5% | 89.63% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Qwen3.8-27B Dense (2x FP8 + Kapitsa, 131K BF16 KV)** | 2x RTX 3090 | `Qwen/Qwen3.8-27B-FP8` | FP8 / BF16 | - | 83.07% | 97.5% | - | - | 14/14 | 3/3 PASS (tools, parallel, JSON; vision skipped) |
 | **Qwen4-35B-A3B NVFP4 (2x RTX 3090 vllm#73459 NVFP4 KV, 1M + Vision)** | 2x RTX 3090 | `RadixArk/Qwen4-35B-A3B-NVFP4` | NVFP4 / NVFP4 | 0.9818 (+0.0060 vs 6x BF16 gold (0.9758; 92.66% top-1 exact match to BF16 KV)) | - | - | - | - | - | Vision PASS |
 | **Qwen4-35B-A3B NVFP4 (4x RTX 3090 EP=4 Turbo v4, 1M BF16 KV + Vision)** | 4x RTX 3090 | `RadixArk/Qwen4-35B-A3B-NVFP4` | NVFP4 / BF16 | 0.9840 (+0.0074 vs 6x BF16 gold (0.9758; 93.22% top-1, mean abs dlogp 0.1066)) | 73.86% | 98.5% | 91.46% | - | 12/14 | 4/4 PASS (tools, parallel, JSON, vision) |
-| **Inkling-2-Mini (4x RTX 3090 Turbo v2 OC, 1M BF16 KV + Vision)** | 4x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8751 (-0.0054 vs BF16 attn Inkling ref (0.8805; 98.57% top-1)) | 80.00% | 97.5% | 91.46% | 100.00% | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
+| **Inkling-2-Mini (4x RTX 3090 Unified dev840 / Turbo v2, 1M BF16 KV + Vision)** | 4x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8751 (-0.0054 vs BF16 attn Inkling ref (0.8805; 98.57% top-1)) | 80.00% | 97.5% | 91.46% | 100.00% | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Inkling-2-Mini (4x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV)** | 4x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8762 (-0.0043 vs BF16 attn Inkling ref (0.8805; 99.08% top-1)) | - | - | - | - | - | Full OpenAI /v1/completions + continuous batching |
-| **Inkling-2-Mini-Prime v1.1 (4x RTX 3090 Turbo v2 OC, 1M BF16 KV + Vision)** | 4x RTX 3090 | `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` | NVFP4 / BF16 | 0.8763 (-0.0024 vs BF16 base ref (top1 97.85%)) | 79.91% | 99.0% | 91.85% | 100.00% | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
+| **Inkling-2-Mini-Prime v1.1 (4x RTX 3090 Unified dev840 + P0, 1M BF16 KV + Vision)** | 4x RTX 3090 | `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` | NVFP4 / BF16 | 0.8736 (-0.0051 vs pure BF16 Inkling ref (0.8787; 97.65% top-1)) | 79.91% | 99.0% | 91.85% | 100.00% | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Qwen3.8-27B Dense (4x BF16 + Kapitsa, 262K BF16 KV)** | 4x RTX 3090 | `Qwen/Qwen3.8-27B` | BF16 / BF16 | - | 83.07% | 98.5% | - | - | 14/14 | 3/3 PASS (tools, parallel, JSON; vision skipped) |
 | **Qwen4-35B-A3B (4x Official FP8 1207 EP=4 Turbo v4 OC, 512K BF16 KV)** | 4x RTX 3090 | `Qwen/Qwen4-35B-A3B-FP8 (rev 96ea0a8503, 1207)` | FP8 / BF16 | 0.9826 (+0.0068 vs 6x BF16 gold (0.9758; 96.72% top-1)) | 73.16% | 98.0% | 89.02% | 87.50% | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
-| **Qwen4-35B-A3B (4x Official FP8 EP=4 v3, 1M FP8 KV)** | 4x RTX 3090 | `Qwen/Qwen4-35B-A3B-FP8` | FP8 / FP8 | 0.9844 (+0.0086) | 72.46% | 97.0% | 88.41% | - | 13/14 | 4/4 PASS (tools, parallel, JSON, vision) |
+| **Qwen4-35B-A3B (4x Official FP8 EP=4 vllm#73459 + P0, 1M NVFP4 KV + Vision)** | 4x RTX 3090 | `Qwen/Qwen4-35B-A3B-FP8` | FP8 / NVFP4 | 0.9801 (+0.0043 vs 6x BF16 gold (0.9758; 95.48% top-1)) | 72.46% | 97.0% | 88.41% | - | 13/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 EP=4 Turbo v4, 64K BF16 KV + Vision)** | 4x RTX 3090 | `Qwen/Qwen4-35B-A3B` | BF16 / BF16 | 0.9817 (+0.0032 vs 6x BF16 gold (0.9758; 96.27% top-1)) | - | - | - | - | 13/14 | 4/4 PASS (tools, parallel, JSON, vision) |
-| **Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 vllm#73459 NVFP4 KV, 256K / 647K KV Pool + Vision)** | 4x RTX 3090 | `Qwen/Qwen4-35B-A3B (rev c93e56b887, 1207)` | BF16 / NVFP4 | 0.9834 (+0.0076 vs 6x BF16 gold (0.9758; 95.48% top-1)) | - | - | - | - | - | Vision ON + full OpenAI /v1/completions |
-| **Qwen4-35B-A3B (6x Unquantized BF16 1207 MTP k=3, 1M BF16 KV)** | 6x RTX 3090 | `Qwen/Qwen4-35B-A3B (rev c93e56b887, 1207 MTP)` | BF16 / BF16 | 0.9830 (+0.0072 (Dec 11 MTP k=3 verify, 95.37% top-1; Dec 5 stock BF16 gold ref = 0.9758)) | 72.72% | 98.5% | 90.24% | - | 13/14 | 4/4 PASS (tools, parallel, JSON, vision) |
+| **Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 vllm#73459 NVFP4 KV + P0, 512K + Vision)** | 4x RTX 3090 | `Qwen/Qwen4-35B-A3B (rev c93e56b887, 1207)` | BF16 / NVFP4 | 0.9810 (+0.0052 vs 6x BF16 gold (0.9758; 95.48% top-1)) | - | - | - | - | - | Vision ON + full OpenAI /v1/completions |
+| **Qwen4-35B-A3B (6x Unquantized BF16 Turbo v4 MTP k=4 + P0 + BAR1-P2P, 1M BF16 KV)** | 6x RTX 3090 | `Qwen/Qwen4-35B-A3B (rev c93e56b887, 1207 MTP)` | BF16 / BF16 | 0.9784 (+0.0026 vs 6x BF16 gold (0.9758; 96.38% top-1, Dec 13 MTP k=4 P0 verify)) | 72.72% | 98.5% | 90.24% | - | 13/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Inkling-2-Mini (6x RTX 3090 DP=3 x TP=2 NVLink4, RedHatAI 3L)** | 6x RTX 3090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8753 (-0.0052 vs BF16 attn Inkling ref (0.8805; 98.67% top-1)) | - | - | - | - | - | Full OpenAI /v1/completions + DP=3 multi-replica load balancing |
 | **Qwen3.8-Flash-Next (6x AWQ W4A16, 262K BF16 KV)** | 6x RTX 3090 | `wtdcode/Qwen3.8-Flash-Next-AWQ-W4A16` | AWQ / BF16 | - | - | - | - | - | - | Tools + native vision PASS |
-| **Qwen4-35B-A3B (1x RTX 5090 Basalt v0.7.3 Native SM120, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `Qwen/Qwen4-35B-A3B (Basalt NVFP4 pack)` | NVFP4 / NVFP4 | 0.9438 (+0.0077 vs Basalt BF16 gold (0.9362; 93.74% top-1, 879 tok)) | - | - | - | - | NLL/top-1 + Vision PASS | Vision dynamic smoke PASS ("Red") |
-| **Inkling-2-Mini (1x RTX 5090 Basalt v0.7.3 Native SM120, 512K FP8 KV + Vision)** | 1x RTX 5090 | `thinkingmachines/Inkling-2-Mini (Basalt NVFP4-MX8)` | NVFP4 / FP8 | 0.8536 (-0.0034 vs pure BF16 gold (0.8570; 97.53% top-1, 0.0458 |dlp|, 971 tok)) | - | - | - | - | NLL/top-1 + output text PASS | Vision ON (512K FP8 KV) |
+| **Qwen4-35B-A3B (1x RTX 5090 Basalt v0.7.3+sm120-opt/ddtree, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `Qwen/Qwen4-35B-A3B (Basalt NVFP4 pack)` | NVFP4 / NVFP4 | 0.9828 (+0.0069 vs 6x BF16 gold (0.9758; 93.67% top-1, 0.00e+00 diff vs stock Basalt, 885/885 identical top-1)) | - | - | - | - | 6/6 bit-exact parity + 3/3 NIAH (185K/739K/980K) + Vision PASS | Vision dynamic smoke PASS ("Red") |
+| **Inkling-2-Mini (1x RTX 5090 Basalt v0.7.3+rh3l Native SM120, 1M NVFP4 / 512K FP8 KV + Vision)** | 1x RTX 5090 | `thinkingmachines/Inkling-2-Mini (Basalt NVFP4-MX8)` | NVFP4 / NVFP4 | 0.8764 (-0.0023 vs pure BF16 gold (0.8787; 97.03% top-1, 0.0512 |dlp|, 977 tok; 512K FP8: 0.8753 / 97.54% top-1)) | - | - | - | - | NLL/top-1 + output text PASS | Vision ON PASS (1M NVFP4 KV & 512K FP8 KV) |
 | **Inkling-2-Mini (1x RTX 5090 ExLlamaV3 EXL3 4.0bpw + DFlash2, 131K Q8 KV)** | 1x RTX 5090 | `peasantsmith/Inkling-2-Mini-exl3-4.0bpw` | EXL3 / Q8 | 0.8800 (+0.0013 vs pure BF16 gold (0.8787; 96.83% top-1, 0.0635 |dlp|, 977/977 tok)) | - | - | - | - | 977/977 NLL/top-1 PASS | Verified b=1 Thinking-ON pass |
+| **Inkling-2-Mini (1x RTX 5090 FlashRT FP8/BF16, 8K* Solo Greedy)** | 1x RTX 5090 | `thinkingmachines/Inkling-2-Mini` | FP8 / BF16 | 0.8800 (+0.0013 vs pure BF16 gold (0.8787; 96.83% top-1; Native BF16: 0.8791 / +0.0004 / 97.75% top-1)) | - | - | - | - | NLL/top-1 PASS (FP8 & Native BF16) | Greedy T=0 text-only c=1 (no vision or batching) |
 | **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `jcbtc/Inkling-2-Mini-CIRU-512K-1M-NVFP4-KV` | NVFP4 / NVFP4 | 0.9003 (+0.0216 vs pure BF16 Inkling ref (0.8787)) | 79.56% | 97.5% | 88.41% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 Official, 321K BF16 KV + Vision)** | 1x RTX 5090 | `thinkingmachines/Inkling-2-Mini` | NVFP4 / BF16 | 0.8934 (+0.0147 vs pure BF16 Inkling ref (0.8787; 96.93% top-1)) | 79.21% | 96.0% | 89.02% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
-| **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 Basalt v0.7.3, 512K FP8 KV + Vision)** | 1x RTX 5090 | `nokeepai/Inkling-2-Mini-Prime (Basalt NVFP4-MX8)` | NVFP4 / FP8 | 0.8731 (-0.0056 vs pure BF16 gold (0.8787; 97.13% top-1, 0.0576 |dlp|, 977 tok)) | 79.91% | 99.0% | 91.85% | 100.00% | NLL/top-1 PASS | Vision ON (512K FP8 KV) |
+| **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 Basalt v0.7.3+rh3l, 1M NVFP4 / 512K FP8 KV + Vision)** | 1x RTX 5090 | `nokeepai/Inkling-2-Mini-Prime (Basalt NVFP4-MX8)` | NVFP4 / NVFP4 | 0.8734 (-0.0053 vs pure BF16 gold (0.8787; 97.75% top-1, 0.0551 |dlp|, 977 tok; 512K FP8: 0.8731 / 97.13%)) | 79.91% | 99.0% | 91.85% | 100.00% | NLL/top-1 PASS | Vision ON (512K FP8 KV) |
+| **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 FlashRT FP8/BF16, 8K* Solo Greedy)** | 1x RTX 5090 | `nokeepai/Inkling-2-Mini-Prime` | FP8 / BF16 | 0.8823 (+0.0036 vs pure BF16 gold (0.8787; 96.62% top-1; Native BF16: 0.8843 / +0.0056 / 96.52% top-1)) | 79.91% | 99.0% | 91.85% | 100.00% | NLL/top-1 PASS (FP8 & Native BF16) | Greedy T=0 text-only c=1 (no vision or batching) |
 | **Inkling-2-Mini-Prime v1.1 (1x RTX 5090 SM120 Wave 2 UVA, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` | NVFP4 / NVFP4 | 0.8901 (+0.0114 vs pure BF16 Inkling ref (0.8787; top1 95.70%)) | 79.91% | 99.0% | 91.85% | 100.00% | 3/3 sanity PASS | Vision ON (2 images/prompt) + Inkling tool/reasoning parsers |
 | **Qwen4-35B-A3B (1x RTX 5090 SM120 Marlin Turbo, 1M NVFP4 KV + Vision)** | 1x RTX 5090 | `RadixArk/Qwen4-35B-A3B-NVFP4` | NVFP4 / NVFP4 | 0.9740 (-0.0018 (cold OC verify; prior 0.9776)) | 74.91% | 98.0% | 90.24% | - | 14/14 | 4/4 PASS (tools, parallel, JSON, vision) |
 | **Qwen4-35B-A3B (1x RTX 5090 llama.cpp GGUF UD-Q4_K_XL, 131K Q8 KV)** | 1x RTX 5090 | `unsloth/Qwen4-35B-A3B-GGUF (UD-Q4_K_XL)` | GGUF / Q8_0 | 0.9740 (-0.0018 vs 6x BF16 gold (0.9758; 95.71% top-1, 0.0862 |dlp|, 885/885 tok)) | - | - | - | - | 885/885 NLL/top-1 PASS | Verified b=1 Thinking-ON pass |
@@ -127,33 +131,32 @@ python3 tools/serve.py \
   --host 127.0.0.1 --port 8014
 ```
 
-#### Inkling-2-Mini (1x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV) [1x 3090 Inkling #1 Verified (265.3 R1 / 247.4 C1)]
+#### Inkling-2-Mini (1x RTX 3090 Unified vLLM dev840 + RedHatAI 3L, 98K BF16 KV) [1x 3090 Inkling #1 Verified (305.9 R1 / 242.5 C1, 98K)]
 
-- **Checkpoint:** `thinkingmachines/Inkling-2-Mini` (100% untouched official checkpoint + 10 SM86 PRs (#71589, #71732, #71435, #70530, #70269, #70582, #69444, #73672, #71920, #72349) + unquantized BF16 KV)
-- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840+g962c5de10 (10 SM86 PR pack)), `Single GPU (TP=1)`, `BF16` KV, `32K` max context
+- **Checkpoint:** `thinkingmachines/Inkling-2-Mini` (100% untouched official checkpoint + unified SM86 dev840 stack (vllm#69444 ShortConv -3.0 GiB/GPU, eagle3_utils +1 tap fix, post_softcap & embed_norm=auto, Turbo v2 W8 attn+humming HEAD) + unquantized BF16 KV)
+- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840+unified-sm86 (vllm#69444, Turbo v2, humming HEAD)), `Single GPU (TP=1)`, `BF16` KV, `98K` max context
 - **Speculative Drafter:** RedHatAI/Inkling-2-Mini-speculator.dflash2 (3-layer BF16, 40% shallower than 5-layer incoai)
-- **Best For:** Single-RTX-3090 setups needing untouched official Inkling-2-Mini weights, full vLLM continuous batching, and lossless BF16 KV up to 32K.
+- **Best For:** Single-RTX-3090 setups needing untouched official Inkling-2-Mini weights, full vLLM continuous batching, and 98K (108.6K pool) lossless BF16 KV.
 - **Pros:**
-  - Sweeps 1x RTX 3090 Inkling-2-Mini: #1 Verified R1 (265.3, +26.2%), #1 Verified C1 (247.4, +96.5%), and #1 APPROVED Matrix (148.0 c1 / 275.6 c4 / 5,324 16K prefill)
-  - Runs untouched official thinkingmachines/Inkling-2-Mini weights with lossless BF16 KV (0.8804 NLL, 98.67% top-1) and 521.1 tok/s local C4
-  - 10 SM86 PRs + 3-layer RedHatAI DFlash2 + --no-enable-extensible-kv-cache reclaim 2-3 GiB VRAM cleanly inside 24 GB
+  - Lifts 1x RTX 3090 Inkling Verified R1 +40.6 tok/s to 305.9 (cmxla4960000qo601wvsa73mp) alongside 242.5 C1 (cmxla49p2000to60143mtigpj) and 565.5 local C4
+  - vllm#69444 ShortConv workspace reduction (-3.0 GiB/GPU) triples 1x 24 GB lossless BF16 KV from 32K (36K) to 98K (108.6K pool, sustaining 192.5 @ 18K / 177.3 @ 76K)
+  - 0.8758 NLL and 98.77% top-1 agreement with untouched official weights and prior APPROVED Matrix
 - **Cons:**
-  - SM86 Triton rejects fp8e4nv Inkling2 KV (vllm#70581), requiring lossless BF16 KV which caps 1x 24 GB context at 32K (text-only)
-  - On vLLM dev840, use RedHatAI 3-layer DFlash2 (use_cache: true); incoai 5L (use_cache: false) requires Turbo v2 nightly-8586ccbcf
+  - SM86 Triton rejects fp8e4nv Inkling2 KV (vllm#70581), requiring lossless BF16 KV which caps 1x 24 GB context at 98K (text-only)
 - **Key Advantages:**
   - First full-vLLM continuous-batching Inkling-2-Mini champion on 1x 24 GB RTX 3090 with 0.8804 NLL and zero weight re-quantization
 
-**Launch Recipe (vLLM dev840_sm86 + RedHatAI 3L Launch (1x RTX 3090, Official Inkling-2-Mini, 32K BF16 KV)):**
-_Requires vLLM 0.35.0rc1.dev840+ with SM86 PR pack (#71589, #71732, #71435, #70530, #70269, #70582, #69444, #73672). Pass --no-enable-extensible-kv-cache --kv-cache-memory-bytes 3600000000 to prevent allocator shrinkage._
+**Launch Recipe (Unified vLLM dev840 + RedHatAI 3L Launch (1x RTX 3090, Official Inkling-2-Mini, 98K BF16 KV)):**
+_Requires unified dev840_sm86 with vllm#69444 (-3.0 GiB/GPU ShortConv), eagle3_utils +1 tap fix, embed_norm=auto, and Turbo v2 W8 attn + humming HEAD._
 
 ```bash
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0 \
+VLLM_INKLING_W8=attn,wo_ud VLLM_INKLING_EMBED_HOST=1 \
 vllm serve thinkingmachines/Inkling-2-Mini \
   --dtype bfloat16 --tensor-parallel-size 1 --language-model-only \
-  --max-model-len 32768 --max-num-seqs 8 --max-num-batched-tokens 2048 \
-  --no-enable-extensible-kv-cache --kv-cache-memory-bytes 3600000000 \
-  --enable-prefix-caching --compilation-config.mode=0 \
-  --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \
+  --max-model-len 98304 --max-num-seqs 8 --max-num-batched-tokens 2048 \
+  --no-enable-extensible-kv-cache --enable-prefix-caching \
+  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \
   --speculative-config '{"method":"dflash","model":"RedHatAI/Inkling-2-Mini-speculator.dflash2","num_speculative_tokens":7}'
 ```
 
@@ -297,38 +300,38 @@ vllm serve thinkingmachines/Inkling-2-Mini \
   --speculative-config '{"method":"dflash","model":"incoai/Inkling-2-Mini-DFlash2","num_speculative_tokens":7}'
 ```
 
-#### Inkling-2-Mini (2x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV) [2x 3090 Base R1 Champion (409.4 R1 / 862.4 local C4)]
+#### Inkling-2-Mini (2x RTX 3090 Unified vLLM dev840 + RedHatAI 3L, 512K BF16 KV + Vision) [2x 3090 Base 512K Champion (432.2 R1 / 896.1 local C4)]
 
-- **Checkpoint:** `thinkingmachines/Inkling-2-Mini` (100% untouched official checkpoint + 10 SM86 PRs + TP2-NVLink4 + lossless BF16 KV)
-- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840_sm86 (10 SM86 PRs) + vllm-nvlink-pair-comm), `TP=2 (NVLink4)`, `BF16` KV, `32K` max context
+- **Checkpoint:** `thinkingmachines/Inkling-2-Mini` (100% untouched official checkpoint + unified SM86 dev840 (vllm#69444 -3.0 GiB/GPU, Turbo v2 W8 attn, humming HEAD) + TP2-NVLink4 + 672.8K lossless BF16 KV)
+- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840+unified-sm86 (vllm#69444, Turbo v2) + vllm-nvlink-pair-comm), `TP=2 (NVLink4)`, `BF16` KV, `512K` max context
 - **Speculative Drafter:** RedHatAI/Inkling-2-Mini-speculator.dflash2 (3-layer BF16, use_cache: true)
-- **Best For:** Dual-3090 NVLink4 setups maximizing reasoning and batched throughput at short-to-medium context (32K, 80.9K KV pool).
+- **Best For:** Dual-3090 NVLink4 setups wanting peak Base Inkling reasoning speed (432.2 R1) alongside full 512K (672.8K pool) lossless BF16 KV and Vision.
 - **Pros:**
-  - Lifts 2x RTX 3090 Base Inkling Verified R1 by +13.5% (360.7 -> 409.4 tok/s, 90.3 ms TTFT) and local C4 to 862.4 tok/s (900.6 peak)
-  - Combines 10 upstream SM86 PRs (fixing Humming valid_shape_m, narrow SM86 tiles, 1-launch MoE routing, fused loop controllers) with 3-layer RedHatAI DFlash2
-  - Bitwise-clean fidelity (0.8753 NLL, 98.67% top-1) on untouched official weights
+  - Lifts 2x RTX 3090 Base Inkling Verified R1 to 432.2 (cmxla4add000wo601doqvy4s0) while expanding context 16x from 32K to 512K (672.8K BF16 KV pool) + Vision ON
+  - Local multi-stream scales to 896.1 C4 and sustains 279.9 @ 18K / 253.6 @ 76K / 220.3 @ 309K decode
+  - Clean 0.8757 NLL and 98.36% top-1 agreement on untouched official weights
 - **Cons:**
-  - Configured for 32K context (80.9K KV pool); switch to Turbo v2 512K sibling for 559,929 BF16 KV tokens + Vision
+  - Local C1 (364.9 with RedHatAI 3L) trails incoai 5L on Turbo v2 512K (412.0 Verified C1 Base / 457.7 C1 Prime)
 - **Key Advantages:**
   - Demonstrates that upstream SM86 PRs + 3-layer RedHatAI DFlash2 outpace legacy Turbo v1/v2 on raw reasoning speed and multi-stream scaling
 
-**Launch Recipe (vLLM dev840_sm86 + RedHatAI 3L Launch (2x RTX 3090 NVLink4, 32K / 80.9K BF16 KV)):**
+**Launch Recipe (Unified vLLM dev840 + RedHatAI 3L Launch (2x RTX 3090 NVLink4, 512K / 672.8K BF16 KV + Vision)):**
 _Requires vLLM 0.35.0rc1.dev840+ with 10 SM86 PRs and vllm-nvlink-pair-comm (VLLM_TP2_NVLINK=1)._
 
 ```bash
-VLLM_TP2_NVLINK=1 \
+VLLM_TP2_NVLINK=1 VLLM_INKLING_W8=attn,wo_ud VLLM_INKLING_EMBED_HOST=1 \
 vllm serve thinkingmachines/Inkling-2-Mini \
   --dtype bfloat16 --tensor-parallel-size 2 \
-  --max-model-len 32768 --max-num-seqs 8 --max-num-batched-tokens 2048 \
+  --max-model-len 524288 --max-num-seqs 8 --max-num-batched-tokens 2048 \
   --no-enable-extensible-kv-cache --enable-prefix-caching \
   --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \
   --speculative-config '{"method":"dflash","model":"RedHatAI/Inkling-2-Mini-speculator.dflash2","num_speculative_tokens":7}'
 ```
 
-#### Inkling-2-Mini-Prime v1.1 (2x RTX 3090 Turbo v2 OC, 512K BF16 KV + Vision) [2x 3090 Prime v1.1 512K Champion (457.7 C1 / 941.4 local C4)]
+#### Inkling-2-Mini-Prime v1.1 (2x RTX 3090 Unified dev840 / Turbo v2, 512K BF16 KV + Vision) [2x 3090 Prime v1.1 512K Champion (274.3 R1 / 457.7 C1 / 980.9 C4)]
 
 - **Checkpoint:** `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` (Untouched official checkpoint + online INT8 W8A16 attn & draft body + SM86 Humming FP8 draft lm_head + bit-exact THP UVA DFlash2 candidate_selector (196.4 MiB/GPU) + unquantized BF16 KV cache)
-- **Engine & Stack:** `vLLM` (vLLM 0.34.0rc1 (8586ccbcf) + SM86 Inkling Turbo v2 overlay), `TP=2 (NVLink4)`, `BF16` KV, `512K` max context
+- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840+unified-sm86 (vllm#69444) & Turbo v2 + vllm-nvlink-pair-comm), `TP=2 (NVLink4)`, `BF16` KV, `512K` max context
 - **Speculative Drafter:** incoai/Inkling-2-Mini-DFlash2 (k=7, W8 body, THP UVA candidate_selector, SM86 Humming FP8 draft lm_head)
 - **Best For:** Dual RTX 3090 NVLink worker deployments requiring high general intelligence (79.47% MMLU), native Vision, and full 512K lossless BF16 context.
 - **Pros:**
@@ -405,7 +408,7 @@ docker run --rm --name qwen38-27b-tp2-fp8 --gpus '"device=0,1"' \
   --speculative-config '{"method":"dflash","model":"/path/to/Qwen3.8-27B-DFlash2-Kapitsa-W4A16","num_speculative_tokens":11}'
 ```
 
-#### Qwen4-35B-A3B NVFP4 (2x RTX 3090 vllm#73459 NVFP4 KV, 1M + Vision) [2x Full 1M + Vision (2.02M KV Pool)]
+#### Qwen4-35B-A3B NVFP4 (2x RTX 3090 vllm#73459 NVFP4 KV, 1M + Vision) [2x Full 1M + Vision (2.04M KV Pool, 340.2 R1 local)]
 
 - **Checkpoint:** `RadixArk/Qwen4-35B-A3B-NVFP4` (NVFP4 routed experts + unquantized BF16 dense/attention + 19.07 GiB FP8 PLE in host DDR4 + SM86 NVFP4 QSA KV cache (vllm#73459 software E4M3 scale encoder + #72096 draft KV guard))
 - **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840_sm86 (vllm#73459 SM86 NVFP4 KV + #72096 + TP2-NVLink4)), `TP=2 (NVLink4)`, `NVFP4` KV, `1M` max context
@@ -473,10 +476,10 @@ vllm serve RadixArk/Qwen4-35B-A3B-NVFP4 \
   --speculative-config '{"method":"dflash","model":"RadixArk/Qwen4-35B-A3B-Dflash2","num_speculative_tokens":7}'
 ```
 
-#### Inkling-2-Mini (4x RTX 3090 Turbo v2 OC, 1M BF16 KV + Vision) [4x 3090 Base 1M Champion (446.2 C1 / 80% MMLU)]
+#### Inkling-2-Mini (4x RTX 3090 Unified dev840 / Turbo v2, 1M BF16 KV + Vision) [4x 3090 Base 1M Champion (467.6 R1 / 446.2 C1, 1.96M KV)]
 
 - **Checkpoint:** `thinkingmachines/Inkling-2-Mini` (Untouched official checkpoint + online INT8 W8A16 per-channel attention & DFlash2 draft body + SM86 Humming FP8 draft lm_head + unquantized BF16 KV cache)
-- **Engine & Stack:** `vLLM` (vLLM 0.34.0rc1 (8586ccbcf) + SM86 Inkling Turbo v2 overlay (vllm#70473, W8 attn+draft, Humming FP8 draft head)), `TP=4`, `BF16` KV, `1M` max context
+- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840+unified-sm86 (vllm#69444, eagle3_utils +1 tap fix) & Turbo v2 + vllm-nvlink-pair-comm), `TP=4`, `BF16` KV, `1M` max context
 - **Speculative Drafter:** incoai/Inkling-2-Mini-DFlash2 (k=7, W8 draft body, SM86 Humming FP8 draft lm_head)
 - **Best For:** 4x RTX 3090 production deployments prioritizing top MMLU (80.00%), agentic tool reliability (100% CRUD-Bench), and 1.46x concurrency headroom at full 1M lossless BF16 KV.
 - **Pros:**
@@ -519,7 +522,7 @@ vllm serve thinkingmachines/Inkling-2-Mini \
   - Highest numerical fidelity on 4x 3090 Inkling: 0.8762 NLL and 99.08% top-1 agreement with untouched official weights
   - Local multi-stream scaling hits 1,036.1 C4 on Base and 1,341.1 C4 (1,397.3 peak, +26.2%) on Prime v1.1
 - **Cons:**
-  - Verified here at 32K speed config; keep Turbo v2 1M sibling (446.2 C1 Base / 465.6 C1 Prime) for full 1.53M BF16 KV + Vision
+  - Verified here at 32K speed config (490.2 R1); use the Unified dev840 1M sibling for full 1.96M BF16 KV + Vision (467.6 R1 Base / 558.4 C1 & 329.1 R1 Prime)
 - **Key Advantages:**
   - Combines vllm#71589, #71732, #71435, #70530, #70269, #70582, #69444, #73672, #71920, and #72349 with 3-layer RedHatAI DFlash2
 
@@ -536,21 +539,22 @@ vllm serve thinkingmachines/Inkling-2-Mini \
   --speculative-config '{"method":"dflash","model":"RedHatAI/Inkling-2-Mini-speculator.dflash2","num_speculative_tokens":7}'
 ```
 
-#### Inkling-2-Mini-Prime v1.1 (4x RTX 3090 Turbo v2 OC, 1M BF16 KV + Vision) [4x 3090 Prime v1.1 1M Champion (465.6 C1 / 1,341.1 dev840 C4)]
+#### Inkling-2-Mini-Prime v1.1 (4x RTX 3090 Unified dev840 + P0, 1M BF16 KV + Vision) [4x 3090 Prime 1M Champion (558.4 C1 / 329.1 R1, 1.96M KV)]
 
 - **Checkpoint:** `nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)` (Untouched official checkpoint + online INT8 W8A16 per-channel attention & DFlash2 draft body + SM86 Humming FP8 draft lm_head + unquantized BF16 KV cache)
-- **Engine & Stack:** `vLLM` (vLLM 0.34.0rc1 (8586ccbcf) + SM86 Inkling Turbo v2 overlay (vllm#70473, W8 attn+draft, Humming FP8 draft head)), `TP=4`, `BF16` KV, `1M` max context
-- **Speculative Drafter:** incoai/Inkling-2-Mini-DFlash2 (k=7, W8 draft body, SM86 Humming FP8 draft lm_head)
-- **Best For:** 4x RTX 3090 production deployments prioritizing top MMLU (80.00%), agentic tool reliability (100% CRUD-Bench), and 1.46x concurrency headroom at full 1M lossless BF16 KV.
+- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840+unified-sm86 (vllm#69444, Turbo v2, humming HEAD, P0) + vllm-nvlink-pair-comm), `TP=4`, `BF16` KV, `1M` max context
+- **Speculative Drafter:** RedHatAI/Inkling-2-Mini-speculator.dflash2 (3L, 558.4 C1 P0 / 329.1 R1) & incoai 5L (495.9 C1, 1,148.0 C4)
+- **Best For:** 4x RTX 3090 production deployments wanting top agentic speed and accuracy (99.0% GSM8K, 91.85% HumanEval+, 100% CRUD in 39.3 s, 558.4 C1) with 1.87x concurrency headroom at full 1M lossless BF16 KV.
 - **Pros:**
-  - Zero quality drop across every benchmark: exact 80.00% MMLU (912/1140), exact 97.5% GSM8K, 91.46% HumanEval+ (150/164), 100% CRUD-Bench (8/8), 14/14 goldens, 4/4 agentic+vision, and 84/84 (100%) 1M recall
-  - Cuts step time to 10.01-10.20 ms/step, lifting SPEED-Bench to 306.3/474.5/520.1/175.1 and 1008K decode to 237.0 tok/s with 0.717 s warm TTFT (5.1x faster than Nov 30)
-  - Humming W8A16 FP8 draft lm_head avoids the -11.0% code-v1 acceptance-length drop (4.408 -> 3.924, -4.8% on local code probe) caused by nvfp4 draft head, and vllm#70473 fixes same-step short-conv prefix sharing
+  - Unified dev840 + P0 + RedHatAI 3L lifts 4x Prime 1M to 558.4 Verified C1 (+20.0%, cmxlhyhfn001joq01dkigv5ni), 329.1 Verified R1 (cmxla4f9z0015o601lq66ywaz), and 1,168.7 local C4 (1,341.1 at 32K)
+  - vllm#69444 expands lossless BF16 KV from 1.53M to 1,957,300 tokens (1.87x @ 1M) WITH Vision ON and 0.8736 NLL (97.65% top-1)
+  - Top Prime v1.1 quality: 79.91% MMLU, 99.0% GSM8K, 91.85% HumanEval+, 100% CRUD-Bench in 39.3 s (-54.8% tokens), and 84/84 1M recall
+  - 30-min simultaneous P0 soak certified at 1,800 W 6-GPU cap (Main 47-60 C Core, 60-74 C BAR0, 0 Xids)
 - **Cons:**
-  - Do NOT set VLLM_USE_RUST_FRONTEND=1 on nightly-8586ccbcf (crashes immediately on multimodal vision_input); Python HTTP frontend passes vision cleanly
-  - Slower c=1 step time than Qwen4 Turbo v4 (10.09 vs 7.83 ms/step) due to 48 effective looped layers
+  - Slower c=1 verifier step time than Qwen4 Turbo v4 due to 48 effective looped layers
+  - Keep TP4-HIERAR enabled over BAR1-P2P hosts (beats forced native CustomAllReduce by +3.6% R1 / +7.9% C4 while NCCL_P2P_LEVEL=SYS accelerates prefill)
 - **Key Advantages:**
-  - Best general-knowledge + coding + agentic balance on 4x RTX 3090 with 1,530,993 lossless BF16 KV tokens (1.46x @ 1M)
+  - Flagship 4x RTX 3090 production stack: 558.4 C1, 329.1 R1, 1.96M lossless BF16 KV + Vision, and 30-min P0 soak certification
 
 **Launch Recipe (vLLM SM86 Inkling Turbo v2 Launch (4x RTX 3090, 1M Lossless BF16 KV + Vision + DFlash2)):**
 _Requires vllm/vllm-openai:nightly-8586ccbcf58e69ecb69e370dd2fa69fb739f9b0c + SM86 Inkling Turbo v2 overlay. Omit VLLM_USE_RUST_FRONTEND=1 so multimodal vision works cleanly. Works identically on nokeepai/Inkling-2-Mini-Prime v1.1 for 99.0% GSM8K and -54.8% CRUD-Bench token usage._
@@ -656,46 +660,34 @@ docker run -d --name qwen4-4x-fp8-512k --gpus '"device=0,1,2,3"' --ipc=host --ne
   --speculative-config '{"method":"dflash","model":"RadixArk/Qwen4-35B-A3B-Dflash2","num_speculative_tokens":7,"draft_lm_head_quantization":"fp8"}'
 ```
 
-#### Qwen4-35B-A3B (4x Official FP8 EP=4 v3, 1M FP8 KV) [4x Official FP8 1M]
+#### Qwen4-35B-A3B (4x Official FP8 EP=4 vllm#73459 + P0, 1M NVFP4 KV + Vision) [4x Official FP8 1M Verified (343.1 R1 / 347.2 C1, 2.72M KV)]
 
-- **Checkpoint:** `Qwen/Qwen4-35B-A3B-FP8` (Official Qwen FP8 routed experts (Marlin W8A16, EP=4) + FP8 KV cache (--block-size 1152))
-- **Engine & Stack:** `vLLM` (vllm/vllm-openai:qwen4 + SM86 Turbo v3 (FP8 draft head) + vllm-nvlink-pair-comm), `TP=4, EP=4`, `FP8` KV, `1M` max context
-- **Speculative Drafter:** RadixArk/Qwen4-35B-A3B-Dflash2 (k=7, BF16 draft KV, Humming W8A16 FP8 draft lm_head)
-- **Best For:** Official-checkpoint deployments needing maximum KV cache pool capacity (1.41M tokens) on 4x RTX 3090.
+- **Checkpoint:** `Qwen/Qwen4-35B-A3B-FP8` (Official Qwen FP8 routed experts (Marlin W8A16, EP=4) + SM86 NVFP4 QSA KV cache (vllm#73459, 2.72M KV pool = 2.59x @ 1M; prior Dec 5 Turbo v3 FP8 KV ran 1.41M KV pool))
+- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840_sm86 (vllm#73459 SM86 NVFP4 KV + #72846 + TP4-HIERAR + P0)), `TP=4, EP=4`, `NVFP4` KV, `1M` max context
+- **Speculative Drafter:** dari-ai/Qwen4-35B-A3B-DFlash2-Agent (k=7, BF16 draft KV guarded via vllm#72096)
+- **Best For:** Official-checkpoint 4x RTX 3090 deployments needing maximum 1M KV pool capacity (2.72M tokens, 2.59x @ 1M) and strong 343-347 tok/s solo decode.
 - **Pros:**
-  - Largest Qwen4 KV pool on 4x 3090 (1,410,831 tokens) with 42/42 (100%) cold/warm recall through 1008K
-  - Fast 10K prefill (13,122 tok/s) and 1M cold prefill (8,609 tok/s) with 0.388s warm 1M TTFT
-  - Official Qwen FP8 weights + EP=4 + FP8 draft head reach 526.2 tok/s code, 303.1 APPROVED R1 (+7.2%), and 623.0 SB 1k c4
+  - Largest official-checkpoint Qwen4 KV pool on 4x 3090: 2.72M NVFP4 QSA KV tokens (2.59x @ 1M) via vllm#73459 with Vision ON
+  - Dec 13 P0 + dari-ai lifts Verified R1 +13.2% (303.1 -> 343.1, cmxlhycvk0018oq012a4owkzb), C1 to 347.2 (cmxlhyg0n001boq01e1hn35g2), and local C4 to 839.1 tok/s
+  - Tighter fidelity than FP8 KV: 0.9801 NLL (+0.0043 vs 6x BF16 gold, 95.48% top-1) alongside Dec 5's 42/42 (100%) 1008K recall
 - **Cons:**
-  - FP8 KV quantization adds ~1.1 ms/step overhead vs 4x NVFP4 BF16 KV (9.68-9.99 vs 8.70-8.76 ms/step)
-  - 4x NVFP4 BF16 KV is faster across all decode metrics while avoiding KV quantization entirely
+  - 4x NVFP4 BF16 KV Turbo v4 remains faster on raw decode (398.5 R1 / 455.1 C1) if third-party NVFP4 weights are acceptable
 - **Key Advantages:**
   - Pairs first-party FP8 weights with 1.41M KV capacity for concurrent multi-100K contexts
 
-**Launch Recipe (vLLM SM86 Turbo v3 + EP=4 Docker Launch (4x RTX 3090 Official FP8, 1M FP8 KV)):**
-_Uses --kv-cache-dtype fp8 with --block-size 1152 and keeps DFlash2 drafter KV in bfloat16._
+**Launch Recipe (vLLM dev840_sm86 + vllm#73459 + P0 Launch (4x RTX 3090 Official FP8, 1M / 2.72M NVFP4 KV + Vision)):**
+_Uses --kv-cache-dtype nvfp4 (vllm#73459) with dari-ai DFlash2 (BF16 draft KV via #72096), TP4-HIERAR, NCCL_P2P_LEVEL=SYS, and CudaNoStablePerfLimit P0 profile._
 
 ```bash
-docker run -d --name qwen4-4x-fp8-1m --gpus '"device=0,1,2,3"' --ipc=host --network host --shm-size 32g \
-  -e NCCL_IB_DISABLE=1 -e VLLM_NO_USAGE_STATS=1 -e VLLM_ENGINE_READY_TIMEOUT_S=900 \
-  -e VLLM_USE_RUST_FRONTEND=1 \
-  -e VLLM_TP4_HIERAR=1 -e VLLM_TP4_HIER=1 -e VLLM_TP4_HIER2SM=1 -e VLLM_TP4_BLOCKS_H2SM=2 \
-  -e VLLM_TP4_HIER_CE=1 -e VLLM_TP4_CE_MIN_BYTES=262144 -e VLLM_TP4_AG_CE=1 -e VLLM_TP4_AG_CE_MIN_BYTES=262144 \
-  -e VLLM_TP4_BLOCKS_AG=8 -e VLLM_TP4_BLOCKS_HIER=32 \
-  -e VLLM_SM86_HC_FUSED=1 -e VLLM_SM86_SKINNY_GEMM=1 \
-  -e VLLM_SM86_HC_DOWN_FUSED=1 -e VLLM_SM86_FUSED_SHARED_GATE=1 -e VLLM_QWEN4_PLE_THP=1 \
-  -v /path/to/hf_cache:/root/.cache/huggingface \
-  -v /path/to/qwen4-opt-v3:/usr/local/lib/python3.14/dist-packages/vllm:ro \
-  vllm/vllm-openai:qwen4 \
-  Qwen/Qwen4-35B-A3B-FP8 --served-model-name Qwen/Qwen4-35B-A3B-FP8 \
-  --host 127.0.0.1 --port 8014 --trust-remote-code --dtype bfloat16 \
-  --tensor-parallel-size 4 --pipeline-parallel-size 1 --enable-expert-parallel \
-  --max-model-len 1048576 --gpu-memory-utilization 0.94 --enable-prefix-caching \
-  --kv-cache-dtype fp8 --block-size 1152 --engram-config.cpu_offload true --disable-custom-all-reduce \
-  --max-num-seqs 4 --max-num-batched-tokens 4096 \
+NCCL_P2P_LEVEL=SYS VLLM_QWEN4_PLE_THP=1 VLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 \
+vllm serve Qwen/Qwen4-35B-A3B-FP8 \
+  --dtype bfloat16 --tensor-parallel-size 4 --enable-expert-parallel --trust-remote-code \
+  --max-model-len 1048576 --max-num-seqs 4 --max-num-batched-tokens 4096 \
+  --kv-cache-dtype nvfp4 --gpu-memory-utilization 0.95 --enable-prefix-caching \
+  --engram-config.cpu_offload true --disable-custom-all-reduce \
   --limit-mm-per-prompt '{"image": 4, "video": 0}' \
   --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \
-  --speculative-config '{"method":"dflash","model":"RadixArk/Qwen4-35B-A3B-Dflash2","num_speculative_tokens":7,"kv_cache_dtype":"bfloat16","draft_lm_head_quantization":"fp8"}'
+  --speculative-config '{"method":"dflash","model":"dari-ai/Qwen4-35B-A3B-DFlash2-Agent","num_speculative_tokens":7,"kv_cache_dtype":"bfloat16"}'
 ```
 
 #### Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 EP=4 Turbo v4, 64K BF16 KV + Vision) [4x 3090 Unquantized BF16 Champion (343.5 R1 / 342.6 C1, +19%)]
@@ -730,30 +722,30 @@ vllm serve Qwen/Qwen4-35B-A3B \
   --speculative-config '{"method":"dflash","model":"RadixArk/Qwen4-35B-A3B-Dflash2","num_speculative_tokens":7}'
 ```
 
-#### Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 vllm#73459 NVFP4 KV, 256K / 647K KV Pool + Vision) [4x BF16 256K / 647K KV Pool (~9x KV)]
+#### Qwen4-35B-A3B Unquantized BF16 (4x RTX 3090 vllm#73459 NVFP4 KV + P0, 512K + Vision) [4x BF16 512K Verified (297.4 R1 / 299.1 C1, 748K KV)]
 
-- **Checkpoint:** `Qwen/Qwen4-35B-A3B (rev c93e56b887, 1207)` (100% unquantized official BF16 target weights + SM86 NVFP4 QSA KV cache (vllm#73459) freeing ~8.8x KV capacity (647,389 tokens in 2.76 GiB/GPU))
-- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840_sm86 (vllm#73459 SM86 NVFP4 KV + TP4-HIERAR)), `TP=4, EP=4`, `NVFP4` KV, `256K` max context
+- **Checkpoint:** `Qwen/Qwen4-35B-A3B (rev c93e56b887, 1207)` (100% unquantized official BF16 target weights (bitwise-deterministic TritonExperts across restarts, 0.00000 diff) + SM86 NVFP4 QSA KV cache (vllm#73459, 747,600 tokens = 1.43x @ 512K))
+- **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840_sm86 (vllm#73459 SM86 NVFP4 KV + #72846 + TP4-HIERAR + P0)), `TP=4, EP=4`, `NVFP4` KV, `512K` max context
 - **Speculative Drafter:** incoai/Qwen4-35B-A3B-DFlash2 (k=7, BF16 draft KV guarded via vllm#72096)
-- **Best For:** 4x RTX 3090 users who refuse to quantize target weights (100% BF16) and need 256K+ context headroom (647,389-token KV pool: 2.47x @ 256K, 1.23x @ 512K) instead of 64K.
+- **Best For:** 4x RTX 3090 users requiring 100% unquantized BF16 target weights (bitwise-deterministic TritonExperts) with full 512K context + Vision instead of 64K.
 - **Pros:**
-  - Expands 4x unquantized BF16 KV pool ~8.8x (73,777 -> 647,389 tokens: 2.47x @ 256K tested, 1.23x @ 512K pool capacity) WITH Vision ON in 2.76 GiB KV/GPU
-  - Zero target weight quantization: 0.9834 Mean NLL and 95.48% top-1 agreement vs 6x BF16 gold
-  - Sustains 272.1 R1 (294.3 peak) and 289.1 C1 (318.2 peak) at max_model_len=262,144 and 54-64 C BAR0 GDDR6X junction with 0 Xids
+  - Verified 7-iter LocalMaxxing at full 512K (747.6K NVFP4 KV pool, 1.43x @ 512K) + Vision: 297.4 R1 (cmxla9472001co601gzchoume), 299.1 C1 (cmxlhybzh0014oq0143eyr5fq), and 645.1 local C4
+  - Zero target weight quantization and 100% bitwise-deterministic across restarts (0.9810 NLL, 95.48% top-1)
+  - Runs cool at 28-53 C core / 40-68 C BAR0 GDDR6X junction with 0 Xids under P0 + BAR1-P2P
 - **Cons:**
-  - Trades ~16-21% decode speed vs the 64K BF16 KV Turbo v4 sibling (272/289 vs 343.5/342.6 tok/s) in exchange for ~8.8x KV capacity; Dec 11 validation ran at --max-model-len 262144 (256K) with a 647,389-token KV pool
+  - Trades ~13% b=1 decode speed vs the 64K BF16 KV Turbo v4 sibling (297-299 vs 343 tok/s) in exchange for 8x context (512K) and ~10.1x KV pool capacity
 - **Key Advantages:**
   - Removes the 64K ceiling that previously forced 96 GB unquantized BF16 deployments onto 6 cards (144 GB) for long context
 
-**Launch Recipe (vLLM dev840_sm86 + vllm#73459 Launch (4x RTX 3090 Unquantized BF16, 256K Configured / 647K NVFP4 QSA KV Pool + Vision)):**
-_Requires vLLM 0.35.0rc1.dev840+ (merged vllm#73459) with vllm#72096 draft KV guard and TP4-HIERAR. Dec 11 receipts ran with --max-model-len 262144 (256K) and allocated a 647,389-token NVFP4 QSA KV cache pool (2.47x @ 256K, 1.23x @ 512K)._
+**Launch Recipe (vLLM dev840_sm86 + vllm#73459 + P0 Launch (4x RTX 3090 Unquantized BF16, 512K / 747.6K NVFP4 KV + Vision)):**
+_Requires vLLM 0.35.0rc1.dev840+ (merged vllm#73459 + #72846), vllm#72096 draft KV guard, TP4-HIERAR, NCCL_P2P_LEVEL=SYS on BAR1-P2P hosts, and CudaNoStablePerfLimit P0 profile._
 
 ```bash
-VLLM_QWEN4_PLE_THP=1 VLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 \
+NCCL_P2P_LEVEL=SYS VLLM_QWEN4_PLE_THP=1 VLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 \
 vllm serve Qwen/Qwen4-35B-A3B \
   --dtype bfloat16 --tensor-parallel-size 4 --enable-expert-parallel --trust-remote-code \
-  --max-model-len 262144 --max-num-seqs 4 --max-num-batched-tokens 4096 \
-  --kv-cache-dtype nvfp4 --gpu-memory-utilization 0.96 --enable-prefix-caching \
+  --max-model-len 524288 --max-num-seqs 4 --max-num-batched-tokens 4096 \
+  --kv-cache-dtype nvfp4 --gpu-memory-utilization 0.95 --enable-prefix-caching \
   --engram-config.cpu_offload true --disable-custom-all-reduce \
   --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \
   --speculative-config '{"method":"dflash","model":"incoai/Qwen4-35B-A3B-DFlash2","num_speculative_tokens":7,"kv_cache_dtype":"bfloat16"}'
@@ -761,16 +753,16 @@ vllm serve Qwen/Qwen4-35B-A3B \
 
 ### 6x RTX 3090 (SM86 Ampere, 144 GB VRAM)
 
-#### Qwen4-35B-A3B (6x Unquantized BF16 1207 MTP k=3, 1M BF16 KV) [6x Gold Ref & 1M Prefill King (212.1 R1 / 230.3 C1)]
+#### Qwen4-35B-A3B (6x Unquantized BF16 Turbo v4 MTP k=4 + P0 + BAR1-P2P, 1M BF16 KV) [6x Gold Ref & 1M Prefill King (216.4 R1 / 237.4 C1)]
 
 - **Checkpoint:** `Qwen/Qwen4-35B-A3B (rev c93e56b887, 1207 MTP)` (100% unquantized BF16 target weights across 144 GB VRAM + 40 GB BF16 PLE in host DDR4)
-- **Engine & Stack:** `vLLM` (vllm/vllm-openai:qwen4 + SM86 Turbo v4 (lossless) + PP-safe vllm-nvlink-pair-comm), `TP=2 x PP=3`, `BF16` KV, `1M` max context
-- **Speculative Drafter:** Official 1207 Native MTP k=3 (index_share_for_mtp_iteration=true, SM86 Humming FP8 draft lm_head)
+- **Engine & Stack:** `vLLM` (vllm/vllm-openai:qwen4 + SM86 Turbo v4 (lossless) + P0 mount + 6x BAR1-P2P + PP-safe vllm-nvlink-pair-comm), `TP=2 x PP=3`, `BF16` KV, `1M` max context
+- **Speculative Drafter:** Official 1207 Native MTP k=4 (index_share_for_mtp_iteration=true, SM86 Humming FP8 draft lm_head)
 - **Best For:** Zero-quantization reference evaluation, ultra-fast 1M document ingestion (~61s cold prefill), and full BF16 coding (90.24% HumanEval+).
 - **Pros:**
-  - Official 1207 MTP k=3 + Turbo v4 lossless + certified balanced OC lifts 6x BF16 to 212.1 Verified R1 (+4.7%), 230.3 Verified C1 (+12.1%, 250.5 peak), and 602.6 local C4
-  - Fastest 1M cold prefill on SM86: 15,741 tok/s at 10K, 21,950 tok/s at 128K, and 17,031 tok/s at 1M (~61s) with 1.25M lossless BF16 KV tokens + Vision
-  - 100% unquantized BF16 target weights + 40 GB BF16 PLE: 90.24% HumanEval+ (148/164), 98.5% GSM8K, 42/42 (100%) 1M recall, 0 Xids
+  - Turbo v4 TP=2 x PP=3 MTP k=4 + P0 + 6x BAR1-P2P lifts 6x BF16 to 216.4 Verified R1 (cmxlhygtx001foq01kros4huo), 237.4 Verified C1 (cmxlhz0mp001moq01tg8meqj3), and 715.7 local C4
+  - Fastest 1M cold prefill on SM86: 15,741 tok/s at 10K, 21,950 tok/s at 128K, and 17,031 tok/s at 1M (~61 s) with 1.20M lossless BF16 KV + Vision
+  - 100% unquantized BF16 target weights + 40 GB BF16 PLE: 0.9784 NLL (96.38% top-1), 90.24% HumanEval+ (148/164), 98.5% GSM8K, 42/42 (100%) 1M recall, 0 Xids
 - **Cons:**
   - PP=3 prevents DFlash2 speculative decoding, limiting decode to official 1207 native MTP k=3 (212-230 tok/s b=1, 602.6 local C4)
   - Consumes all 6 RTX 3090s (leaving no separate worker slot on a 6-card rig)
@@ -779,42 +771,43 @@ vllm serve Qwen/Qwen4-35B-A3B \
   - 2x faster 1M cold prefill than 4x NVFP4 and 4x faster than 4x Inkling-2-Mini
   - Establishes the exact unquantized NLL (0.9758) and accuracy baseline proving NVFP4 parity
 
-**Launch Recipe (vLLM SM86 Turbo v4 Lossless Launch (6x RTX 3090 TP=2 x PP=3, Full BF16 1207 MTP k=3, 1M KV)):**
-_Order GPUs as three direct NVLink4 pairs (0,1), (2,3), (4,5). Requires PP-safe VLLM_TP2_NVLINK=1 from vllm-nvlink-pair-comm._
+**Launch Recipe (vLLM SM86 Turbo v4 Lossless Launch (6x RTX 3090 TP=2 x PP=3, Full BF16 MTP k=4 + P0 + BAR1-P2P, 1M KV)):**
+_Order GPUs as three direct NVLink4 pairs (0,1), (2,3), (4,5). Use --gpu-memory-utilization 0.91-0.92 with NCCL_P2P_LEVEL=SYS (~350 MiB/GPU NCCL P2P ring buffers) and bind-mount /etc/nvidia/nvidia-application-profiles-rc._
 
 ```bash
 docker run -d --name qwen4-6x-bf16 --gpus '"device=0,1,2,3,4,5"' --ipc=host --network host --shm-size 32g \
-  -e NCCL_IB_DISABLE=1 -e VLLM_NO_USAGE_STATS=1 -e VLLM_ENGINE_READY_TIMEOUT_S=900 \
+  -e NCCL_IB_DISABLE=1 -e NCCL_P2P_LEVEL=SYS -e VLLM_NO_USAGE_STATS=1 -e VLLM_ENGINE_READY_TIMEOUT_S=900 \
   -e VLLM_USE_RUST_FRONTEND=1 -e VLLM_TP2_NVLINK=1 \
   -e VLLM_SM86_HC_FUSED=1 -e VLLM_SM86_SKINNY_GEMM=1 \
   -e VLLM_SM86_HC_DOWN_FUSED=1 -e VLLM_SM86_FUSED_SHARED_GATE=1 -e VLLM_QWEN4_PLE_THP=1 \
+  -v /etc/nvidia/nvidia-application-profiles-rc:/etc/nvidia/nvidia-application-profiles-rc:ro \
   -v /path/to/hf_cache:/root/.cache/huggingface \
-  -v /path/to/qwen4-opt-v3:/usr/local/lib/python3.14/dist-packages/vllm:ro \
+  -v /path/to/qwen4-opt-v4:/usr/local/lib/python3.14/dist-packages/vllm:ro \
   vllm/vllm-openai:qwen4 \
   Qwen/Qwen4-35B-A3B --served-model-name Qwen/Qwen4-35B-A3B \
   --host 127.0.0.1 --port 8014 --trust-remote-code --dtype bfloat16 \
   --tensor-parallel-size 2 --pipeline-parallel-size 3 --max-model-len 1048576 \
-  --gpu-memory-utilization 0.94 --enable-prefix-caching --kv-cache-dtype auto \
+  --gpu-memory-utilization 0.92 --enable-prefix-caching --kv-cache-dtype auto \
   --engram-config.cpu_offload true --disable-custom-all-reduce \
   --max-num-seqs 4 --max-num-batched-tokens 4096 \
   --limit-mm-per-prompt '{"image": 4, "video": 0}' \
   --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \
-  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true,"draft_lm_head_quantization":"fp8"}'
+  --speculative-config '{"method":"mtp","num_speculative_tokens":4,"index_share_for_mtp_iteration":true,"draft_lm_head_quantization":"fp8"}'
 ```
 
-#### Inkling-2-Mini (6x RTX 3090 DP=3 x TP=2 NVLink4, RedHatAI 3L) [First 6x 3090 Inkling (342.0 R1 / 362.7 C1)]
+#### Inkling-2-Mini (6x RTX 3090 DP=3 x TP=2 NVLink4, RedHatAI 3L) [6x 3090 Inkling (2,053.7 C12 Prime / 342.0 R1 Base)]
 
 - **Checkpoint:** `thinkingmachines/Inkling-2-Mini` (100% untouched official checkpoint replicated across 3 independent NVLink4 TP=2 groups (zero cross-RC AllReduce) + lossless BF16 KV)
 - **Engine & Stack:** `vLLM` (vLLM 0.35.0rc1.dev840_sm86 (10 SM86 PRs) + vllm-nvlink-pair-comm), `DP=3 x TP=2 (3x NVLink4 pairs)`, `BF16` KV, `32K (231K agg)` max context
 - **Speculative Drafter:** RedHatAI/Inkling-2-Mini-speculator.dflash2 (3-layer BF16, use_cache: true)
 - **Best For:** 6-GPU RTX 3090 servers running concurrent multi-agent Inkling-2-Mini workloads inside a certified 1,800 W thermal envelope.
 - **Pros:**
-  - Solves the 8-KV-head / 128-expert divisibility constraint cleanly via DP=3 x TP=2 across three direct NVLink4 pairs
-  - Claims first-ever 6x RTX 3090 Inkling-2-Mini Verified marks: 342.0 R1 (400.0 peak), 362.7 C1 (367.6 peak), APPROVED Matrix (6,208 16K prefill), and 934.7 local C4 (1,074.6 peak)
-  - Runs cleanly under certified balanced 1,800 W 6-GPU thermal envelope at 66-74 C BAR0 junction with 0 Xids and 98.67% top-1 fidelity
+  - Solves the 8-KV-head / 128-expert divisibility constraint via DP=3 x TP=2 across three direct NVLink4 pairs
+  - Raising --max-num-seqs to 16 on 6x Inkling Prime breaks 2,000 tok/s aggregate: 2,053.7 tok/s median (2,212.5 peak) at c=12 and 1,365.1 at c=6 across 1.84M total BF16 KV (68 C BAR0, 0 Xids)
+  - Claims first-ever 6x RTX 3090 Inkling Base Verified marks: 342.0 R1, 362.7 C1, and APPROVED Matrix (6,208 16K prefill)
 - **Cons:**
-  - Per-request context is bounded by each TP=2 replica's KV budget (use 4x TP=4 Turbo v2 for single-request 1M context)
-  - Single-replica max-num-seqs=8 capped C12 scaling in this initial sweep; raising per-replica batch headroom unlocks higher C12-C24 aggregate throughput
+  - Per-request context is bounded by each TP=2 replica's 512K (612.6K pool) KV budget (use 4x TP=4 for single-request 1M context)
+  - Above c=12 (e.g. c=24), per-replica prefill/decode interleaving saturates and aggregate output drops back to 1,365.7 tok/s
 - **Key Advantages:**
   - Zero cross-root-complex PCIe AllReduce traffic across all 6 GPUs while keeping untouched official Inkling-2-Mini weights
 
@@ -862,59 +855,61 @@ vllm serve wtdcode/Qwen3.8-Flash-Next-AWQ-W4A16 \
 
 ### 1x RTX 5090 (SM120 Blackwell, 32 GB VRAM)
 
-#### Qwen4-35B-A3B (1x RTX 5090 Basalt v0.7.3 Native SM120, 1M NVFP4 KV + Vision) [1x 5090 Champion (871.2 R1 / 797.9 C1, 41.9K Prefill)]
+#### Qwen4-35B-A3B (1x RTX 5090 Basalt v0.7.3+sm120-opt/ddtree, 1M NVFP4 KV + Vision) [1x 5090 Champion (936.6 R1 / 840.8 C1 / 416.9 @ 1M)]
 
-- **Checkpoint:** `Qwen/Qwen4-35B-A3B (Basalt NVFP4 pack)` (Native SM120 NVFP4 fused CUDA graph execution with 1M NVFP4 KV cache (23.3 GiB total VRAM; 256K INT8 KV also verified at 0.9410 NLL / 94.31% top-1))
-- **Engine & Stack:** `Basalt` (Basalt v0.7.3 (MIT native CUDA SM120 graph engine, CUDA 13.2)), `Single GPU (TP=1)`, `NVFP4` KV, `1M` max context
-- **Speculative Drafter:** Built-in RadixArk/Qwen4-35B-A3B-Dflash2 (adaptive --spec 8)
-- **Best For:** Single-GPU RTX 5090 users wanting peak solo and 0-64K speed (871.2 R1, 41.9K prefill, 1,803 local c=8) with strict BF16-matched quality.
+- **Checkpoint:** `Qwen/Qwen4-35B-A3B (Basalt NVFP4 pack)` (Bit-exact sm_120a NVFP4 fused CUDA graphs (0.00e+00 NLL diff vs stock Basalt, 885/885 identical top-1) with 1M NVFP4 KV cache (23.2 GiB VRAM; --answer-room 0 --max-running 1 fixes 1M decode to 416.9 tok/s))
+- **Engine & Stack:** `Basalt` (Basalt v0.7.3+sm120-opt & basalt-ddtree-s2 (MIT native CUDA sm_120a, CUDA 13.2)), `Single GPU (TP=1)`, `NVFP4` KV, `1M` max context
+- **Speculative Drafter:** dari-ai/Qwen4-35B-A3B-DFlash2-Agent (--spec 8; also verified with RadixArk & Two-Stage SpecInfer Lattice-DDTree)
+- **Best For:** Single-GPU RTX 5090 users wanting peak speed across the entire 0-1M context range (936.6 R1, 840.8 C1, 416.9 tok/s @ 1M KV, 2,559.2 R8) with Vision ON and strict BF16-matched quality.
 - **Pros:**
-  - #1 verified 1x RTX 5090 Qwen4 speed: 871.2 R1 and 797.9 C1 (beats GENESIS 756.9) at full out=1024 Thinking ON
-  - 41,936 tok/s peak cold prefill (40,530 tok/s at 128K, 3.17s TTFT) and 543.6 @ 16K / 512.4 @ 65K KV decode
-  - Passes strict quality gate (+0.0077 NLL, 93.74% top-1; 256K INT8 tightens to +0.0048 / 94.31%) plus Vision ON
-  - Local multi-stream scales to 1,809.9 R4, 1,803.1 Matrix c=8, and 2,680.9 C12 in 23.3 GiB at 29-31 C
+  - #1 verified 1x RTX 5090 Qwen4 speed: 936.6 R1 (basalt-opt + dari-ai), 840.8 C1 (Sharp-Q dt=0.25), and 833.9 C1 / 918.0 R1 (Two-Stage SpecInfer basalt-ddtree-s2)
+  - Solved Basalt's 1M decode collapse via --answer-room 0 --max-running 1: 416.9 tok/s and 534.6 ms TTFT at 1,007,616 tokens (3.38x faster, beating vLLM Marlin 369.6 by +12.8%) with 3/3 cold NIAH PASS through 979.7K
+  - Zero accuracy regression: 0.9828 NLL (+0.0069 vs 6x BF16 gold, 93.67% top-1, 0.00e+00 diff and 885/885 identical top-1 vs stock Basalt) + Vision PASS
+  - Local multi-stream scales to 1,736.8 C4 (+10.1%), 2,206.8 C8, and 2,559.2 R8 in 23.2 GiB at 33-36 C water-cooled
 - **Cons:**
-  - Dense QSA attention slows past 131K (379.1 @ 131K, 193.4 @ 524K, 123.4 @ 1M); use vLLM Sparse QSA for heavy 131K-1M decode
   - OpenAI-compatible native CUDA engine rather than full upstream vLLM feature surface
+  - Use --answer-room 0 --max-running 1 for single-user 131K-1M decode to eliminate stdin re-serialization and multi-slot VRAM eviction stalls
 - **Key Advantages:**
-  - Native SM120 Blackwell CUDA graphs + adaptive DFlash2 cut step time to 4.5-4.9 ms/step with 23.3 GiB footprint
-  - Cleanly passes exact BF16 gold NLL/top-1 verification while outpacing qwen4_fast HQ (690 R1) and qwengine (718 R1)
+  - Bit-exact sm_120a LM-head screening, TMA L2::evict_first on DFlash2 weights, dedicated prefill scratch buffers, and Two-Stage SpecInfer Lattice-DDTree (~40 us/window overhead)
+  - Dominates both short-context (936.6 R1 / 840.8 C1) and full 1M context (416.9 tok/s, 3/3 NIAH PASS) in 23.2 GiB VRAM
 
-**Launch Recipe (Basalt v0.7.3 Native SM120 Launch (1x RTX 5090, Qwen4 NVFP4, 1M NVFP4 KV + Vision)):**
-_Convert Qwen/Qwen4-35B-A3B + RadixArk DFlash2 to Basalt NVFP4 pack, then serve with 1M NVFP4 KV and dynamic Vision._
+**Launch Recipe (Basalt v0.7.3+sm120-opt Launch (1x RTX 5090, Qwen4 NVFP4 + dari-ai, 1M NVFP4 KV + Vision)):**
+_Swap DFlash2 weights to dari-ai/Qwen4-35B-A3B-DFlash2-Agent; add --answer-room 0 --max-running 1 for peak 131K-1M decode (416.9 tok/s @ 1M). Add df2_draw_temp=0.25 for 840.8 C1 or run basalt-ddtree-s2 for balanced 833.9 C1 / 918.0 R1._
 
 ```bash
-basalt serve /path/to/qwen4-35b-a3b-nvfp4-basalt \
+basalt-opt serve /path/to/qwen4-35b-a3b-nvfp4-dariai.basalt \
   --host 127.0.0.1 --port 8000 \
   --max-model-len 1048576 --kv-cache-dtype nvfp4 \
-  --vision dynamic --spec 8
+  --ple-io ram --vision dynamic --spec 8 \
+  --exp batch_vhead_screen=1,i8p_center_seed=1,i8p_vtarget=8192,pf_own_buf=2,fp4_head_evict=1
+# For 131K-1M single-user decode (416.9 tok/s @ 1M), add: --answer-room 0 --max-running 1
 ```
 
-#### Inkling-2-Mini (1x RTX 5090 Basalt v0.7.3 Native SM120, 512K FP8 KV + Vision) [#1 1x 5090 Official Inkling C1 (636.7 C1, 97.53% Top-1)]
+#### Inkling-2-Mini (1x RTX 5090 Basalt v0.7.3+rh3l Native SM120, 1M NVFP4 / 512K FP8 KV + Vision) [1x 5090 Basalt Official (556.7 R1 1M / 636.7 C1 512K)]
 
-- **Checkpoint:** `thinkingmachines/Inkling-2-Mini (Basalt NVFP4-MX8)` (Basalt NVFP4-MX8 pack with 512K FP8 KV cache (23.3 GiB VRAM; 1M NVFP4 KV also verified locally at 486.5 R1 / 550.7 C1 / 97.01% top-1))
-- **Engine & Stack:** `Basalt` (Basalt v0.7.3 (MIT native CUDA SM120 graph engine, CUDA 13.2)), `Single GPU (TP=1)`, `FP8` KV, `512K` max context
-- **Speculative Drafter:** incoai/Inkling-2-Mini-DFlash2 (5-layer DFlash2)
-- **Best For:** 1x RTX 5090 users wanting peak verified single-stream Official Inkling-2-Mini code speed with near-lossless 97.53% top-1 fidelity.
+- **Checkpoint:** `thinkingmachines/Inkling-2-Mini (Basalt NVFP4-MX8)` (Basalt NVFP4-MX8 pack with 1M NVFP4 KV (21.6 GiB VRAM, RedHatAI 3L, 0.8764 NLL / 97.03% top-1) or 512K FP8 KV (23.3 GiB VRAM, incoai 5L, 0.8753 NLL / 97.54% top-1))
+- **Engine & Stack:** `Basalt` (Basalt v0.7.3+rh3l (MIT native CUDA SM120 + RedHatAI 3L DFlash2 port + 5-tap VMM fix)), `Single GPU (TP=1)`, `NVFP4` KV, `1M` max context
+- **Speculative Drafter:** RedHatAI/Inkling-2-Mini-speculator.dflash2 (3L port: sample_from_anchor=true, raw embed_tokens, mask_embed) & incoai 5L
+- **Best For:** 1x RTX 5090 users wanting full 1M context + Vision + T=1.0 concurrency on Official Inkling-2-Mini with near-lossless 97.03-97.54% top-1 fidelity (for 8K* greedy solo peak, see FlashRT).
 - **Pros:**
-  - #1 verified 1x 5090 Official Inkling C1: 636.7 tok/s (53.5 ms TTFT), +110.5 tok/s over previous 526.2 leader
-  - Remarkable fidelity: -0.0034 NLL delta vs pure BF16 gold with 97.53% top-1 agreement across 971 tokens
-  - 512K FP8 KV + Vision fits in 23.3 GiB (and 1M NVFP4 KV also passes at 97.01% top-1)
-  - Cleanly avoids the silent decode corruption found in Frankengine (which failed NLL + ingine-validate)
+  - Ported RedHatAI 3L DFlash2 (sample_from_anchor=true, raw embed_tokens, padded mask_embed, 5-tap VMM fix) lifts 1M Official R1 to 556.7 Verified (+67.0 / +13.7% vs Dec 11 Basalt 489.7)
+  - Retains 636.7 Verified C1 on stock Basalt 512K FP8 + incoai 5L, and scales to 1,059.1 local C4 (512K FP8) / 975.3 C4 (1M NVFP4)
+  - Near-lossless fidelity: 0.8764 NLL (-0.0023 vs BF16 gold, 97.03% top-1) at 1M NVFP4 (21.6 GiB) and 0.8753 / 97.54% at 512K FP8 + Vision PASS
+  - 1M KV sweep sustains 328.3 (16K) -> 323.5 (131K) -> 231.4 (524K) -> 150.0 tok/s (1,008K, 747.5 ms TTFT) at 32-34 C
 - **Cons:**
-  - Basalt convert.py currently requires 5-layer incoai DFlash2 (RedHatAI 3L speculators schema fails with KeyError)
-  - For heavy c=8 multi-agent batching, vLLM dev839 + superninjv + RedHatAI 3L reaches 1,488.6-1,499.6 local C8
+  - RedHatAI 3L port requires patching Basalt convert.py and 5-tap VMM slot sizing in prompt.cpp (upstream stock convert.py only accepts 5-layer incoai)
+  - FlashRT FP8 beats Basalt on short 8K* greedy text-only c=1 (608.1 R1 / 614.2 C1), though without 1M context, Vision, or batching
 - **Key Advantages:**
   - Native SM120 NVFP4-MX8 + incoai DFlash2 delivers 2.76x faster C1 than ExLlamaV3 4.0bpw
   - 97.53% top-1 agreement beats pre-quantized CIRU (95.7% top-1) while jumping +110.5 tok/s in C1
 
-**Launch Recipe (Basalt v0.7.3 Native SM120 Launch (1x RTX 5090, Official Inkling-2-Mini, 512K FP8 KV + Vision)):**
-_Use incoai/Inkling-2-Mini-DFlash2 (5-layer) during Basalt conversion; serve with 512K FP8 KV for best C1 or 1M NVFP4 KV for max depth._
+**Launch Recipe (Basalt v0.7.3+rh3l Launch (1x RTX 5090, Official Inkling-2-Mini, 1M NVFP4 KV + Vision)):**
+_Use patched Basalt+rh3l with RedHatAI 3L for 556.7 R1 @ 1M NVFP4 KV, or stock Basalt + incoai 5L with --max-model-len 524288 --kv-cache-dtype fp8 for 636.7 C1._
 
 ```bash
-basalt serve /path/to/inkling2-mini-nvfp4-mx8-basalt \
+basalt-opt serve /path/to/Inkling-2-Mini-RedHatAI-3L.basalt \
   --host 127.0.0.1 --port 8000 \
-  --max-model-len 524288 --kv-cache-dtype fp8 --vision dynamic
+  --max-model-len 1048576 --kv-cache-dtype nvfp4 --vision dynamic
 ```
 
 #### Inkling-2-Mini (1x RTX 5090 ExLlamaV3 EXL3 4.0bpw + DFlash2, 131K Q8 KV) [EXL3 4.0bpw Ref (226.9 R1 / 230.4 C1, 96.83% Top-1)]
@@ -939,6 +934,34 @@ _Requires ExLlamaV3 v1.7.2 (#713). Switch cache_mode to Q4 for 524K context in 2
 # ExLlamaV3 v1.7.2 Python / OpenAI server with EXL3 4.0bpw + incoai DFlash2 (k=7)
 # Model: peasantsmith/Inkling-2-Mini-exl3-4.0bpw | Draft: incoai/Inkling-2-Mini-DFlash2
 # Cache: 131072 tokens Q8 (21.4 GiB) or 524288 tokens Q4 (24.6 GB)
+```
+
+#### Inkling-2-Mini (1x RTX 5090 FlashRT FP8/BF16, 8K* Solo Greedy) [#1 1x 5090 Official R1 (608.1 R1 / 614.2 C1, 8K*)]
+
+- **Checkpoint:** `thinkingmachines/Inkling-2-Mini` (FlashRT fp8=True decode mode (0.8800 NLL / 96.83% top-1, 22.2-23.1 GiB) and Native BF16 mode (fp8=False, zero target re-quantization, 0.8791 NLL / 97.75% top-1, 22.2 GiB))
+- **Engine & Stack:** `FlashRT` (flashrt-project/FlashRT (flash_rt_inkling2 SM120a CUDA 13.2)), `Single GPU (c=1 greedy)`, `BF16` KV, `8K*` max context
+- **Speculative Drafter:** incoai/Inkling-2-Mini-DFlash2 (adaptive=True, exact draft_n/draft_n_accepted telemetry)
+- **Best For:** Single-user 1x RTX 5090 deterministic (greedy T=0) short-context text/code sessions prioritizing peak solo Official Inkling speed or zero-quantization Native BF16 speed.
+- **Pros:**
+  - All-time 1x 5090 Official Inkling R1 (608.1 FP8, +29.2 vs Wave 2 578.9) plus 614.2 C1 FP8 and 564.8 R1 Native BF16
+  - Tight fidelity: 0.8800 NLL (+0.0013, 96.83% top-1) in FP8 and 0.8791 NLL (+0.0004, 97.75% top-1) in Native BF16
+  - Compiles in 20 s for sm_120a (CUDA 13.2) and fits in 22.2-23.1 GiB at 8K (29.3 GiB at 128K)
+- **Cons:**
+  - Greedy (T=0) decoding only, text-only (no multimodal Vision), and strictly single-sequence (c=1)
+  - Peak throughput uses max_seq=8192; raising max_seq to 131,072 adds +1.27 ms/step static CUDA-graph KV overhead (513.8 R1 / 478.0 C1 FP8, 414.5 R1 BF16)
+  - For full 1M context, Vision, T=1.0 sampling, and c=4..16 batching, use Basalt or vLLM Wave 2
+- **Key Advantages:**
+  - Fastest deterministic solo Official Inkling engine on 1x RTX 5090, including a 564.8 R1 Native BF16 tier with zero target re-quantization
+
+**Launch Recipe (FlashRT flash_rt_inkling2 SM120a Launch (1x RTX 5090, Official Inkling, 8K* Solo Greedy)):**
+_Set fp8=True for 608.1 R1 / 614.2 C1 or fp8=False for 564.8 R1 Native BF16; raise max_seq=131072 (29.3 GiB) for 128K at 513.8 R1._
+
+```bash
+# Build flashrt-project/FlashRT for sm_120a (CUDA 13.2) and serve via OpenAI SSE wrapper
+python3 flashrt_openai_server.py \
+  --model thinkingmachines/Inkling-2-Mini \
+  --drafter incoai/Inkling-2-Mini-DFlash2 \
+  --max-seq 8192 --fp8 --adaptive --host 127.0.0.1 --port 8000
 ```
 
 #### Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 CIRU+UVA, 1M NVFP4 KV + Vision) [1x 5090 Inkling 1M Champion (578.9 R1 / 543.8 C1)]
@@ -985,7 +1008,7 @@ python -m vllm.entrypoints.openai.api_server \
   --speculative-config '{"method":"dflash","model":"incoai/Inkling-2-Mini-DFlash2","num_speculative_tokens":7,"kv_cache_dtype":"bfloat16"}'
 ```
 
-#### Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 Official, 321K BF16 KV + Vision) [1x 5090 Official 321K BF16 KV]
+#### Inkling-2-Mini (1x RTX 5090 SM120 Wave 2 Official, 321K BF16 KV + Vision) [1x 5090 Official BF16 KV (549.3 R1 / 441.0 C1)]
 
 - **Checkpoint:** `thinkingmachines/Inkling-2-Mini` (100% untouched official checkpoint + online per-row FP8 dense attention + INT8 lm_head + bit-exact THP UVA embed_tokens & candidate_selector (-1.13 GB); unquantized BF16 KV cache)
 - **Engine & Stack:** `vLLM` (vLLM 0.34.1rc1 + SM120 Wave 2 overlay (vllm#70473, FlashInfer batched_topk, THP UVA)), `Single GPU (TP=1)`, `BF16` KV, `256K` max context
@@ -1025,18 +1048,18 @@ python -m vllm.entrypoints.openai.api_server \
   --speculative-config '{"method":"dflash","model":"incoai/Inkling-2-Mini-DFlash2","num_speculative_tokens":7}'
 ```
 
-#### Inkling-2-Mini-Prime v1.1 (1x RTX 5090 Basalt v0.7.3, 512K FP8 KV + Vision) [#1 1x 5090 Prime R1 (453.9 R1, +100.4 vs vLLM)]
+#### Inkling-2-Mini-Prime v1.1 (1x RTX 5090 Basalt v0.7.3+rh3l, 1M NVFP4 / 512K FP8 KV + Vision) [1x 5090 Basalt Prime (453.9 R1 / 1,177.1 C4 1M)]
 
-- **Checkpoint:** `nokeepai/Inkling-2-Mini-Prime (Basalt NVFP4-MX8)` (Basalt NVFP4-MX8 pack with 512K FP8 KV cache (21.3 GiB VRAM; 1M NVFP4 KV also verified locally at 438.8 R1 / 568.3 C1 / 97.73% top-1))
-- **Engine & Stack:** `Basalt` (Basalt v0.7.3 (MIT native CUDA SM120 graph engine, CUDA 13.2)), `Single GPU (TP=1)`, `FP8` KV, `512K` max context
-- **Speculative Drafter:** incoai/Inkling-2-Mini-DFlash2 (5-layer DFlash2)
-- **Best For:** 1x RTX 5090 users wanting peak single-stream reasoning speed on concise-thinking Prime v1.1.
+- **Checkpoint:** `nokeepai/Inkling-2-Mini-Prime (Basalt NVFP4-MX8)` (Basalt NVFP4-MX8 pack with 1M NVFP4 KV (21.6 GiB VRAM, RedHatAI 3L, 0.8734 NLL / 97.75% top-1, 1,177.1 C4) or 512K FP8 KV (21.3 GiB VRAM, incoai 5L, 0.8731 NLL / 97.13% top-1, 453.9 R1))
+- **Engine & Stack:** `Basalt` (Basalt v0.7.3+rh3l (MIT native CUDA SM120 + RedHatAI 3L & incoai 5L)), `Single GPU (TP=1)`, `NVFP4` KV, `1M` max context
+- **Speculative Drafter:** RedHatAI/Inkling-2-Mini-speculator.dflash2 (3L port, 1,177.1 C4 @ 1M) & incoai 5L (453.9 R1)
+- **Best For:** 1x RTX 5090 users wanting full 1M context + Vision + highest multi-stream Prime v1.1 concurrency (1,177.1 C4) and strong R1 (453.9).
 - **Pros:**
-  - #1 verified 1x 5090 Prime R1: 453.9 tok/s (56.4 ms TTFT), +28.4% faster than Dec 6 vLLM Wave 2 (353.5)
-  - Matches pure BF16 Prime closely (-0.0056 NLL delta, 97.13% top-1 across 977 tokens)
-  - 512K FP8 KV + Vision uses only 21.3 GiB at 30 C (1M NVFP4 KV also fits cleanly)
+  - All-time 1x 5090 Prime C4: 1,177.1 tok/s at full 1M NVFP4 KV + Vision via Basalt+rh3l (+13.1% over vLLM Wave 2 1,041.2)
+  - Retains 453.9 Verified R1 (+28.4% over vLLM Wave 2 353.5) with 56.4 ms TTFT
+  - Matches pure BF16 Prime tightly: 0.8734 NLL (-0.0053 vs gold, 97.75% top-1 across 977 tokens) in 21.6 GiB VRAM at 35-39 C
 - **Cons:**
-  - vLLM Wave 2 still holds slightly higher Prime C1 (610.9 vs 576.6) and supports full 15/15 Official vLLM Matrix (c8=1,022.5)
+  - For single-stream 8K* greedy text-only peak, FlashRT FP8 reaches 683.8 C1 / 468.0 R1; for 15/15 Official vLLM Matrix, use vLLM Wave 2 (610.9 C1, c8=1,022.5)
 - **Key Advantages:**
   - Closes the Prime single-stream reasoning gap on 1x 5090 without sacrificing Prime's concise thinking style
 
@@ -1047,6 +1070,34 @@ _Convert nokeepai/Inkling-2-Mini-Prime with incoai 5L DFlash2 into Basalt NVFP4-
 basalt serve /path/to/inkling2-mini-prime-nvfp4-mx8-basalt \
   --host 127.0.0.1 --port 8000 \
   --max-model-len 524288 --kv-cache-dtype fp8 --vision dynamic
+```
+
+#### Inkling-2-Mini-Prime v1.1 (1x RTX 5090 FlashRT FP8/BF16, 8K* Solo Greedy) [#1 1x 5090 Prime (683.8 C1 / 468.0 R1, 8K*)]
+
+- **Checkpoint:** `nokeepai/Inkling-2-Mini-Prime` (FlashRT fp8=True decode mode (0.8823 NLL / 96.62% top-1, 22.2-23.2 GiB) and Native BF16 mode (fp8=False, zero target re-quantization, 0.8843 NLL / 96.52% top-1, 22.2 GiB))
+- **Engine & Stack:** `FlashRT` (flashrt-project/FlashRT (flash_rt_inkling2 SM120a CUDA 13.2)), `Single GPU (c=1 greedy)`, `BF16` KV, `8K*` max context
+- **Speculative Drafter:** incoai/Inkling-2-Mini-DFlash2 (adaptive=True, exact draft_n/draft_n_accepted telemetry)
+- **Best For:** Single-user 1x RTX 5090 deterministic (greedy T=0) coding and reasoning sessions prioritizing maximum solo Prime v1.1 token rate.
+- **Pros:**
+  - All-time 1x 5090 Prime C1 (683.8 FP8, +11.9% vs Wave 2 610.9) and R1 (468.0 FP8, +14.1 vs Basalt 453.9)
+  - Native BF16 mode hits 630.8 C1 with zero target weight re-quantization (faster than Wave 2 NVFP4 610.9)
+  - Tight fidelity: 0.8823 NLL (+0.0036, 96.62% top-1) in FP8 and 0.8843 NLL (+0.0056, 96.52% top-1) in BF16
+- **Cons:**
+  - Greedy (T=0) decoding only, text-only (no multimodal Vision), and strictly single-sequence (c=1)
+  - Peak throughput uses max_seq=8192; raising max_seq to 131,072 adds +1.27 ms/step static KV overhead (574.2 C1 / 382.2 R1 FP8, 499.4 C1 BF16)
+  - For full 1M context, Vision, T=1.0 sampling, and c=4..16 concurrency, use Basalt (1,177.1 C4) or vLLM Wave 2
+- **Key Advantages:**
+  - Highest solo Prime v1.1 throughput on 1x RTX 5090 across both FP8 (683.8 C1) and zero-quantization Native BF16 (630.8 C1)
+
+**Launch Recipe (FlashRT flash_rt_inkling2 SM120a Launch (1x RTX 5090, Prime v1.1, 8K* Solo Greedy)):**
+_Set fp8=True for 683.8 C1 / 468.0 R1 or fp8=False for 630.8 C1 Native BF16; raise max_seq=131072 (29.5 GiB) for 128K at 574.2 C1._
+
+```bash
+# Build flashrt-project/FlashRT for sm_120a (CUDA 13.2) and serve via OpenAI SSE wrapper
+python3 flashrt_openai_server.py \
+  --model nokeepai/Inkling-2-Mini-Prime \
+  --drafter incoai/Inkling-2-Mini-DFlash2 \
+  --max-seq 8192 --fp8 --adaptive --host 127.0.0.1 --port 8000
 ```
 
 #### Inkling-2-Mini-Prime v1.1 (1x RTX 5090 SM120 Wave 2 UVA, 1M NVFP4 KV + Vision) [1x 5090 Prime v1.1 vLLM (610.9 C1 + 15/15 Matrix)]
@@ -1167,7 +1218,7 @@ llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf \
 
 - **Speed Suite:** vllm-honest-bench (code/tech/prose archetypes at temp=0, SPEED-Bench 1k c1/c2/c4 and 16k c1, 10K prefill, long-context cold/warm matrix) paired with canonical batchSize=1 LocalMaxxing speed runs (reasoning-v1, code-v1, out=1024, standard Thinking ON; verifiedRun=True for all submitted runs listed in lmx_verified_ids), b=1 KV-Cache sweeps, and dedicated Inference Matrices (/matrices/). Multi-stream c=2/c=4/c=8/c=12 throughput figures are measured locally or via Inference Matrices (never submitted as LMX b>1 speed tests).
 - **Quality Gate:** Mean NLL and Top-1 token agreement on fixed reference sets (6x BF16 Qwen4 gold = 0.9758; BF16-attn Inkling ref = 0.8805; strict <= +0.010 NLL / >= 93% top-1 gate on NVFP4/FP8/BF16, <= +0.015 / >= 94% on 1x 3090 GGUF), MMLU-1140 letter-logit, GSM8K-200 chat, HumanEval+ (164Q), CRUD-Bench Docker agentic eval, 14 deterministic goldens, and cold/warm needle-in-a-haystack recall.
-- **Thermal & Power Guard:** Hard 80 C core and 98 C BAR0 GDDR6X junction guards enforced across all runs with 0 kernel Xids; RTX 5090 capped <= 575 W (water-cooled, daily 450 W eff profile); RTX 3090 certified at 1,800 W 6-GPU balanced 30-min soak (310 W Main + 280 W Worker) and 350 W single-quad/single-card sprints.
+- **Thermal & Power Guard:** Hard 80 C core and 98 C BAR0 GDDR6X junction guards enforced across all runs with 0 hardware/OC kernel Xids; RTX 5090 capped <= 575 W water-cooled (active daily max --mem 5500 staying <= 42 C core, with 450 W eff option); 6x RTX 3090 certified via 2026-12-13 30-minute simultaneous dual-endpoint P0 thermal soak (1,801.2 s, 0 Xids, 0 thermal throttle, 1,800 W cap: Main 310 W/+120/1950 + Worker 280 W/+150/1830 clamp at live P0 10,601 MHz inside Docker with 32 GiB OEM ReBAR + 595.112.07-p2p BAR1-P2P + NVLink4 coexistence, 1,653.4 W avg / 1,765.7 W peak, 64 C peak Core, 84 C peak BAR0 GDDR6X, max 10-minute drift +0.53 C).
 
 To add or update a verified benchmark run:
 
