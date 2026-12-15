@@ -27,6 +27,8 @@ DATA_CSV = REPO_ROOT / "data" / "benchmarks.csv"
 README_MD = REPO_ROOT / "README.md"
 
 TIER_ORDER = [
+    "1x-rtx-5060-ti",
+    "2x-rtx-5060-ti",
     "1x-rtx-3090",
     "2x-rtx-3090",
     "4x-rtx-3090",

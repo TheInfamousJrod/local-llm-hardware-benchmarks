@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Local LLM Hardware Benchmark Hub</title>
-  <meta name="description" content="Verified best-per-endpoint local LLM inference benchmarks across 1x to 6x RTX 3090 (SM86) and 1x RTX 5090 (SM120) with interactive charts, quality gates, and launch recipes." />
+  <meta name="description" content="Verified best-per-endpoint local LLM inference benchmarks across 1x to 2x RTX 5060 Ti 16 GB (SM120), 1x to 6x RTX 3090 (SM86), and 1x RTX 5090 (SM120) with interactive charts, quality gates, and launch recipes." />
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
@@ -23,7 +23,7 @@
         </div>
         <div>
           <h1 id="hub-title">Local LLM Hardware Benchmark Hub</h1>
-          <p id="hub-subtitle" class="subtitle">Verified best-per-endpoint local LLM serving configurations across 1x to 6x RTX 3090 (SM86) and 1x RTX 5090 (SM120)</p>
+          <p id="hub-subtitle" class="subtitle">Verified best-per-endpoint local LLM serving configurations across 1x to 2x RTX 5060 Ti 16 GB (SM120), 1x to 6x RTX 3090 (SM86), and 1x RTX 5090 (SM120)</p>
         </div>
       </div>
 
@@ -44,7 +44,7 @@
       <article class="kpi-card">
         <div class="kpi-label">Active Setups</div>
         <div class="kpi-value mono" id="kpi-count">-</div>
-        <div class="kpi-sub" id="kpi-count-sub">Across 5 hardware tiers</div>
+        <div class="kpi-sub" id="kpi-count-sub">Across 7 hardware tiers</div>
       </article>
       <article class="kpi-card">
         <div class="kpi-label">Fastest Code Decode</div>
@@ -101,6 +101,8 @@
             <span>Min Context</span>
             <select id="min-ctx-select">
               <option value="0">All Contexts</option>
+              <option value="65536">&gt;= 64K</option>
+              <option value="131072">&gt;= 128K</option>
               <option value="262144">&gt;= 256K</option>
               <option value="491520">&gt;= 480K</option>
               <option value="1048576">1M Native</option>

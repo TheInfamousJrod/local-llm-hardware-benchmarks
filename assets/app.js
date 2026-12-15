@@ -2,6 +2,8 @@
   "use strict";
 
   const TIER_COLORS = {
+    "1x-rtx-5060-ti": "#8b5cf6",
+    "2x-rtx-5060-ti": "#c026d3",
     "1x-rtx-3090": "#f97316",
     "2x-rtx-3090": "#10b981",
     "4x-rtx-3090": "#0ea5e9",
@@ -158,7 +160,10 @@
   function getSortValue(e, key) {
     switch (key) {
       case "name": return e.name;
-      case "tier": return e.hardware.gpu_count * 100 + (e.hardware.arch === "SM120" ? 5000 : 0);
+      case "tier": {
+        const idx = state.data.hardware_tiers.findIndex((t) => t.id === e.hardware.tier_id);
+        return idx === -1 ? 99 : idx;
+      }
       case "precision": return e.model.precision;
       case "engine": return e.serving.engine;
       case "kv_dtype": return e.serving.kv_dtype;
@@ -240,9 +245,11 @@
           : champ.speed.lmx_r1_tps
           ? `${fmtPlain(champ.speed.lmx_r1_tps, 1)} tok/s R1`
           : "";
-        const secondStat = champ.speed.lmx_r1_tps
+        const secondStat = champ.speed.archetype_code_tps && champ.speed.lmx_r1_tps
           ? `R1 ${fmtPlain(champ.speed.lmx_r1_tps, 1)}`
-          : `${champ.serving.max_context_label} ${champ.serving.kv_dtype}`;
+          : !champ.speed.archetype_code_tps && champ.speed.lmx_c1_tps
+          ? `C1 ${fmtPlain(champ.speed.lmx_c1_tps, 1)}`
+          : "";
         const ctxStat = `${champ.serving.max_context_label} ${champ.serving.kv_dtype}`;
         return `
           <button type="button" class="champ-card" style="--tier-color:${color}" data-open-id="${esc(champ.id)}">
@@ -253,7 +260,7 @@
             <div class="champ-name">${esc(champ.name)}</div>
             <div class="champ-metrics">
               ${headlineSpeed ? `<span class="mini-stat">${esc(headlineSpeed)}</span>` : ""}
-              <span class="mini-stat">${esc(secondStat)}</span>
+              ${secondStat ? `<span class="mini-stat">${esc(secondStat)}</span>` : ""}
               <span class="mini-stat">${esc(ctxStat)}</span>
             </div>
             <div class="champ-best">${esc(champ.summary.headline)}</div>
@@ -285,7 +292,7 @@
     });
 
     // Model families
-    const famOrder = ["Qwen4-35B-A3B", "Inkling-2-Mini", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
+    const famOrder = ["Qwen4-35B-A3B", "Inkling-2-Mini", "Inkling-2-Mini-Prime", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
     const famIdx = (x) => {
       const i = famOrder.indexOf(x);
       return i === -1 ? 99 : i;
@@ -306,13 +313,13 @@
     });
 
     // Precision
-    const precOrder = ["BF16", "FP8", "NVFP4", "GGUF", "AWQ"];
+    const precOrder = ["BF16", "FP8", "INT8", "INT6", "NVFP4", "GGUF", "EXL3", "AWQ"];
     const precIdx = (x) => {
       const i = precOrder.indexOf(x);
       return i === -1 ? 99 : i;
     };
     const precs = Array.from(new Set(entries.map((e) => e.model.precision))).sort(
-      (a, b) => precIdx(a) - precIdx(b)
+      (a, b) => precIdx(a) - precIdx(b) || a.localeCompare(b)
     );
     const precOptions = [{ id: "all", label: "All", count: entries.length }].concat(
       precs.map((p) => ({
@@ -327,13 +334,13 @@
     });
 
     // Engine
-    const engOrder = ["vLLM", "Strata"];
+    const engOrder = ["vLLM", "QEngine", "Basalt", "seppia", "capy-flash", "FlashRT", "qwen4_fast", "qwengine", "Strata", "llama.cpp", "ExLlamaV3"];
     const engIdx = (x) => {
       const i = engOrder.indexOf(x);
       return i === -1 ? 99 : i;
     };
     const engines = Array.from(new Set(entries.map((e) => e.serving.engine))).sort(
-      (a, b) => engIdx(a) - engIdx(b)
+      (a, b) => engIdx(a) - engIdx(b) || a.localeCompare(b)
     );
     const engOptions = [{ id: "all", label: "All", count: entries.length }].concat(
       engines.map((eng) => ({
