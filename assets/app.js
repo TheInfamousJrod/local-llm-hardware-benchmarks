@@ -292,7 +292,7 @@
     });
 
     // Model families
-    const famOrder = ["Qwen4-35B-A3B", "Inkling-2-Mini", "Inkling-2-Mini-Prime", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
+    const famOrder = ["Qwen4-35B-A3B", "Inkling-2-Mini", "Inkling-2-Mini-Prime", "Muse-Glimmer-1.5-30B", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
     const famIdx = (x) => {
       const i = famOrder.indexOf(x);
       return i === -1 ? 99 : i;
@@ -334,7 +334,7 @@
     });
 
     // Engine
-    const engOrder = ["vLLM", "QEngine", "Basalt", "seppia", "capy-flash", "FlashRT", "qwen4_fast", "qwengine", "Strata", "llama.cpp", "ExLlamaV3"];
+    const engOrder = ["vLLM", "QEngine", "Basalt", "seppia", "capy-flash", "FlashRT", "qwen4_fast", "qwengine", "Strata", "SGLang", "muse-inference", "llama.cpp", "ExLlamaV3"];
     const engIdx = (x) => {
       const i = engOrder.indexOf(x);
       return i === -1 ? 99 : i;
@@ -483,7 +483,7 @@
         const y = topPad + idx * rowH;
         const barW = Math.max(3, (r.val / maxVal) * plotW);
         const color = tierColor(r.entry.hardware.tier_id);
-        const famShort = r.entry.model.family.replace("-35B-A3B", "").replace("Inkling-2-Mini", "Inkling-2");
+        const famShort = r.entry.model.family.replace("-35B-A3B", "").replace("Inkling-2-Mini", "Inkling-2").replace("Muse-Glimmer-1.5-30B", "Muse-1.5");
         const shortLabel = `${r.entry.hardware.label.replace(" RTX ", " ")} · ${famShort} ${r.entry.model.precision} ${r.entry.serving.max_context_label}`;
         const trimmed = shortLabel.length > 35 ? shortLabel.slice(0, 34) + ".." : shortLabel;
         const valText = r.val >= 1000 ? Math.round(r.val).toLocaleString() : r.val.toFixed(1);
@@ -608,7 +608,7 @@
     };
 
     // Build distinct short labels (add context suffix when tier+family+precision duplicates exist)
-    const baseKey = (e) => `${e.hardware.label.split(" ")[0]} ${e.model.family.replace("-35B-A3B", "").replace("Inkling-2-Mini", "Ink2").replace("Qwen3.8-27B", "Q3.8-27B")} ${e.model.precision}`;
+    const baseKey = (e) => `${e.hardware.label.split(" ")[0]} ${e.model.family.replace("-35B-A3B", "").replace("Inkling-2-Mini", "Ink2").replace("Muse-Glimmer-1.5-30B", "Muse1.5").replace("Qwen3.8-27B", "Q3.8-27B")} ${e.model.precision}`;
     const keyCounts = new Map();
     for (const p of pts) {
       const k = baseKey(p.entry);
