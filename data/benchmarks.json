@@ -369,8 +369,8 @@
         "lmx_c1_tps": 149.3,
         "lmx_peak_note": "Kapitsa-W4A16 (6.24x vs vanilla 52.8); public HF BF16 Kapitsa APPROVED: 291.0 R1 / 143.7 C1 (80K)",
         "lmx_verified_ids": [
-          "cmx2v6z4p00hgny01o29jpt5l",
-          "cmx2v7hw600hjny01if865ejd"
+          "cmxu39vdt003kpl0181xyoae0",
+          "cmxu39xiy003npl010miy3hxm"
         ],
         "extra_throughput_note": "6.24x decode speedup over vanilla FP8 (52.83 tok/s) with lossless target verification"
       },
@@ -490,9 +490,9 @@
         "lmx_c1_tps": 391.3,
         "lmx_peak_note": "Dec 11 Verified b=1 LocalMaxxing (out=1024, Thinking ON, 0 Xids): 360.3 R1 (+10.1% vs Dec 5 327.3, peak 370.4, 107.0 ms TTFT), 391.3 C1 (+7.9% vs Dec 5 362.8, peak 417.7, 110.1 ms TTFT); local multi-stream C4 = 918.8 tok/s (peak 963.9).",
         "lmx_verified_ids": [
-          "cmxjenzso008tqs01c3432xwf",
-          "cmxjeo2f7008wqs01g42irpxs",
-          "cmxaxrb5i03w0r001bdqwpthe"
+          "cmxu3ctx0004npl01karvshte",
+          "cmxu3cyix004qpl0185pkalca",
+          "cmxu3cpvs004hpl01bj4t4yfc"
         ],
         "extra_throughput_note": "Upgrading Official FP8 to Turbo v4 (no target W8) + incoai DFlash2 + +120/+2200 OC lifted Verified R1 +10.1% (360.3), C1 +7.9% (391.3), and local C4 to 918.8 tok/s"
       },
@@ -608,11 +608,11 @@
         "sb_16k_c1_tps": 183.5,
         "lmx_r1_tps": 343.1,
         "lmx_c1_tps": 347.2,
-        "lmx_peak_note": "Dec 13 Verified 7-iter b=1 LocalMaxxing (Official FP8 1M, 2.72M NVFP4 KV via vllm#73459, dari-ai DFlash2, P0 + BAR1-P2P, out=1024, Thinking ON, 0 Xids): 343.1 R1 (+40.0 / +13.2% vs Dec 5 FP8-KV 303.1, peak 376.1, 102.68 ms TTFT, 3,087.2 prefill, cmxlhycvk0018oq012a4owkzb), 347.2 C1 (peak 360.2, 102.49 ms TTFT, cmxlhyg0n001boq01e1hn35g2), and local C4 = 839.1 tok/s (peak 891.2). Prior Dec 5 FP8-KV run (cmxay0fth045zr001upg0jkyp, 303.1 R1) validated 42/42 (100%) 1008K recall and full MMLU/GSM8K/HE+ suite.",
+        "lmx_peak_note": "Dec 13 Verified 7-iter b=1 LocalMaxxing (Official FP8 1M, 2.72M NVFP4 KV via vllm#73459, dari-ai DFlash2, P0 + BAR1-P2P, out=1024, Thinking ON, 0 Xids): 343.1 R1 (+40.0 / +13.2% vs Dec 5 FP8-KV 303.1, peak 376.1, 102.68 ms TTFT, 3,087.2 prefill, cmxu3d4v6004tpl01vthagpen), 347.2 C1 (peak 360.2, 102.49 ms TTFT, cmxu3dtse004wpl01b6vjaiir), and local C4 = 839.1 tok/s (peak 891.2). Prior Dec 5 FP8-KV run (cmxu3cs56004kpl01lcdpk2m7, 303.1 R1) validated 42/42 (100%) 1008K recall and full MMLU/GSM8K/HE+ suite.",
         "lmx_verified_ids": [
-          "cmxlhycvk0018oq012a4owkzb",
-          "cmxlhyg0n001boq01e1hn35g2",
-          "cmxay0fth045zr001upg0jkyp"
+          "cmxu3d4v6004tpl01vthagpen",
+          "cmxu3dtse004wpl01b6vjaiir",
+          "cmxu3cs56004kpl01lcdpk2m7"
         ],
         "extra_throughput_note": "2.72M NVFP4 KV pool provides 2.59x concurrency headroom at full 1M context on official Qwen FP8 weights with 343.1 R1 / 347.2 C1 Verified and 839.1 local C4"
       },
@@ -651,7 +651,7 @@
         "best_for": "Official-checkpoint 4x RTX 3090 deployments needing maximum 1M KV pool capacity (2.72M tokens, 2.59x @ 1M) and strong 343-347 tok/s solo decode.",
         "pros": [
           "Largest official-checkpoint Qwen4 KV pool on 4x 3090: 2.72M NVFP4 QSA KV tokens (2.59x @ 1M) via vllm#73459 with Vision ON",
-          "Dec 13 P0 + dari-ai lifts Verified R1 +13.2% (303.1 -> 343.1, cmxlhycvk0018oq012a4owkzb), C1 to 347.2 (cmxlhyg0n001boq01e1hn35g2), and local C4 to 839.1 tok/s",
+          "Dec 13 P0 + dari-ai lifts Verified R1 +13.2% (303.1 -> 343.1, cmxu3d4v6004tpl01vthagpen), C1 to 347.2 (cmxu3dtse004wpl01b6vjaiir), and local C4 to 839.1 tok/s",
           "Tighter fidelity than FP8 KV: 0.9801 NLL (+0.0043 vs 6x BF16 gold, 95.48% top-1) alongside Dec 5's 42/42 (100%) 1008K recall"
         ],
         "cons": [
@@ -1080,17 +1080,17 @@
         "lmx_c1_tps": 637.2,
         "lmx_peak_note": "Verified b=1 LocalMaxxing: 639.4 R1 (Dec 6 RadixArk, 100.75 ms TTFT), 637.2 C1 (Dec 11 OceanZ k=7, +21.4 over Dec 6 615.8 C1, 105.3 ms TTFT), 1M KV-Cache sweep 502.4 (16K) / 417.5 (64K) / 487.7 (131K, Dec 11 +30.9) / 404.1 (262K) / 466.9 (524K) / 433.3 (1,008K, Dec 11 OceanZ 369.6 = 3.0x Basalt dense QSA), and Official 15/15 Matrices cmxjehubq008bqs01b1mpnluz (Dec 11 OceanZ: c8_0=1,319.7, c8_16k=1,284.6, pf_128k=24,881) & cmxaxydai03wnr001xhovsffg (Dec 6). Local multi-stream: 1,358.4 R4 / 1,420.1 C4. Daily 450 W eff: 614.1 R1 (346 W), local 1,327.7 R4 (406 W, 327.3 tok/s/100W).",
         "lmx_verified_ids": [
-          "cmxaxoo1h03qpr001bbh03un9",
-          "cmxaxovav03vqr0010pt9y03r",
+          "cmxu3fn1f005mpl01975oe034",
+          "cmxu3fv45005ppl01t79d7v3t",
           "cmxaxydai03wnr001xhovsffg",
           "cmxay1042046hr001w1vkkhw5",
-          "cmxbhp13e00ugnx01eycha97h",
+          "cmxu3ik710064pl01gzjqrc9h",
           "cmxbhrtkw00umnx01qja0klbi",
           "cmxbhru0900upnx01v4lcxj3v",
           "cmxbhrvvr00usnx01udchqrv4",
           "cmxbhrxak00uvnx01bnzk59ff",
           "cmxbhs52900uynx01ozmu6ps5",
-          "cmxjehs6o007oqs01ftds27m6",
+          "cmxu3jryf006rpl01wzux0qtq",
           "cmxjehsoa007rqs01kzrkl14a",
           "cmxjehubq008bqs01b1mpnluz"
         ],
@@ -1212,11 +1212,11 @@
         "lmx_c1_tps": 543.8,
         "lmx_peak_note": "Verified b=1 LocalMaxxing (OC): 578.9 R1 (+10.4), 543.8 C1 (+45.8), full 1M KV-Cache sweep 403.0 (16K) / 371.1 (64K) / 370.9 (128K) / 284.3 (262K) / 247.6 (524K) / 202.1 (1,008K), and APPROVED Matrix cmxb1u32u04z6r001sqhxsmu4. Local multi-stream throughput: 1,002.5 R4, 1,048.9 C4, 2,152.1 C12. SPEED-Bench: 407.1 / 615.6 / 712.9 / 250.5. Daily 450 W eff profile: local 1,011.5 R4 (338 W, 299.1 tok/s/100W), 534.9 C1 (98.4% at 317 W), 703.1 SB 1k c4 (98.6% at -58 W).",
         "lmx_verified_ids": [
-          "cmxb1htns04x0r001ra0tuuqr",
-          "cmxb1hume04x5r001baqo6tf5",
+          "cmxu3rng3000eo901wvxneupx",
+          "cmxu3rpkq000ho901287qho1r",
           "cmxb1u32u04z6r001sqhxsmu4",
-          "cmxbi983300ymnx01xnc7edom",
-          "cmxbi9fma00yrnx01mevo1dvn",
+          "cmxu3rrli000ko901gf3iemkn",
+          "cmxu3rtxs000no9010cemq3q4",
           "cmxbikydq0109nx01835u3erq",
           "cmxbil5mw010enx01atfqo5zq",
           "cmxbil7t4010jnx01ls0a7yqf",
@@ -1461,15 +1461,15 @@
         "lmx_c1_tps": 455.1,
         "lmx_peak_note": "Verified b=1 LocalMaxxing (OC, 0 Xids): 398.5 R1 (+8.4%), 455.1 C1 (+3.5%), 1M KV-Cache sweep 192.6 (16K) / 284.9 (64K) / 329.2 (128K) / 230.9 (262K) / 292.4 (524K) / 278.4 (921K), and APPROVED 0..512K Matrix cmxbuu30100a7qm01b77rtyb1. Local multi-stream throughput: 925.2 R4 / 1,054.0 C4 (Dec 11 clean NO-W8 NLL 0.9789 / 93.56% top-1: dymoo 1,050.2 C4, incoai 1,042.0 C4). SPEED-Bench: 362.2 / 581.9 / 765.5 (+8.4%) / 212.8. Local Thinking-ON vs Thinking-OFF probe (clean NO-W8 incoai): identical 7.95-8.06 ms/step, while Thinking-OFF lifted AL 3.42-3.62 -> 4.41-4.69 (+21.4% to +35.6% tok/s) and cut concise JSON/math wall time 1.86x-2.13x.",
         "lmx_verified_ids": [
-          "cmxb0zbg404qir001ohq3tt7m",
-          "cmxb0zklb04qlr001ixurxq1z",
+          "cmxu3g9sr005spl01a6rasvk4",
+          "cmxu3hfw9005vpl01oib4p5wl",
           "cmxb13qa804qor0017l30v234",
           "cmxb13y9404qxr001gjr1t6km",
           "cmxb13v8y04qrr00141nr89ok",
           "cmxb13xky04qur001ysukc8j1",
           "cmxb13ypo04r0r001fqqzl926",
-          "cmxbu8htd006xqm0105sddpfu",
-          "cmxbv3o1r00c3qm01umu2hsc7",
+          "cmxu3inbg0067pl01jgea1wqy",
+          "cmxu3ioz3006apl01p2s8dijl",
           "cmxbuclw4007lqm015xo0gdyr",
           "cmxbuu30100a7qm01b77rtyb1"
         ],
@@ -1594,10 +1594,10 @@
         "lmx_c1_tps": 417.6,
         "lmx_peak_note": "Verified b=1 LocalMaxxing (OC, 0 Xids): 394.9 R1 (+6.7%), 417.6 C1 (+1.6%), 512K KV-Cache sweep 387.7 (16K) / 287.3 (64K) / 277.7 (128K) / 326.9 (262K) / 267.9 (458K), and APPROVED 0..256K Matrix cmxbwrs3a00gzqm01svjxt48x. Local multi-stream throughput: 935.2 R4 / 948.0 C4. SPEED-Bench: 358.1 (+5.4%) / 543.7 (+3.2%) / 676.7 / 220.9 (+6.0%).",
         "lmx_verified_ids": [
-          "cmxb25oat04zqr001i6mxqlad",
-          "cmxb262po04ztr001hivqecs4",
-          "cmxbwev4300eyqm01o8emvs7h",
-          "cmxbwxv0700hhqm01bjem5crb",
+          "cmxu3idnc005ypl010qedwbo7",
+          "cmxu3igtp0061pl01rnyti1kp",
+          "cmxu3iszl006dpl01axbo18hy",
+          "cmxu3ivgv006gpl01lz6d8jeb",
           "cmxbwhhxc00ftqm01gfno2wzk",
           "cmxbwrs3a00gzqm01svjxt48x"
         ],
@@ -2497,9 +2497,9 @@
         "lmx_c1_tps": 433.3,
         "lmx_peak_note": "Dec 11 Verified b=1 LocalMaxxing (out=1024, Thinking ON, real draft_n/draft_n_accepted telemetry, 0 Xids): 465.3 R1 (peak 468.3, 82.2 ms TTFT, 3,849 tok/s prefill, OceanZ Q8_0), 433.3 C1 (peak 439.7, 72.5 ms TTFT, 3,425 tok/s prefill, RadixArk Q8_0), and alt incoai Q8_0 422.9 C1 (peak 442.2). Methodology note: local out=256 contrast ran 713.6 R1 / 354.3 C1 (never submitted to LMX).",
         "lmx_verified_ids": [
-          "cmxje4omm007fqs01w3x4r84d",
-          "cmxjfjfaw00a3qs01s5oke7si",
-          "cmxje58l4007iqs014picrn38"
+          "cmxu3khvt007kpl01dnfoizxd",
+          "cmxu3kojl007qpl01y9biuk1u",
+          "cmxu3kk6b007npl01d8wudz78"
         ],
         "extra_throughput_note": "+56.0% R1 and +46.1% C1 over Dec 5 Strata 1x 3090 baseline (298.2 / 296.5) on the exact same UD-IQ4_XS checkpoint via Lattice-DDTree + CU13.2 + OC; 5-drafter sweep confirmed OceanZ best on R1 and RadixArk/incoai best on C1"
       },
@@ -2618,8 +2618,8 @@
         "lmx_c1_tps": 318.1,
         "lmx_peak_note": "Dec 11 Verified b=1 LocalMaxxing (out=1024, Thinking ON, 0 Xids): 308.2 R1 (88.4 ms TTFT, 3,551 tok/s prefill), 318.1 C1 (77.0 ms TTFT, 3,272 tok/s prefill), plus first-ever 1x 3090 Qwen4 KV-Cache sweep APPROVED: 295.7 (16K, 49.5 ms TTFT) / 230.1 (64K, 57.9 ms) / 264.9 (131K, 68.6 ms) / 243.1 (229K, 86.8 ms).",
         "lmx_verified_ids": [
-          "cmxjcj9po003cqs01v9ycdbag",
-          "cmxjcjaph003fqs015z3ui4x5",
+          "cmxu3j0i0006kpl014qljl6ko",
+          "cmxu3jecb006npl01tvb51egr",
           "cmxjcjc7t003lqs010tpny0ym",
           "cmxjcjfb7003rqs0174rg7ee7",
           "cmxjcjbgo003iqs01ca45pca3",
@@ -3698,10 +3698,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 272.8,
         "lmx_c1_tps": 291.1,
-        "lmx_peak_note": "Verified b=1 LocalMaxxing (out=1024, Thinking ON): 272.8 R1 (228.7 ms TTFT, MTP Q8_0, cmxjh95kh00cgqs01zmgjzgj3; 276.1-284.7 C1 on MTP) and 291.1 C1 (236.6 ms TTFT, dymoo hc_mean Q8_0 DFlash2, cmxjh96fq00cjqs015dpvts3z; 240.4 R1, peak 365.1).",
+        "lmx_peak_note": "Verified b=1 LocalMaxxing (out=1024, Thinking ON): 272.8 R1 (228.7 ms TTFT, MTP Q8_0, cmxu3kqe3007upl012dbjcaxe; 276.1-284.7 C1 on MTP) and 291.1 C1 (236.6 ms TTFT, dymoo hc_mean Q8_0 DFlash2, cmxu3kton007xpl01pa9xy11q; 240.4 R1, peak 365.1).",
         "lmx_verified_ids": [
-          "cmxjh95kh00cgqs01zmgjzgj3",
-          "cmxjh96fq00cjqs015dpvts3z"
+          "cmxu3kqe3007upl012dbjcaxe",
+          "cmxu3kton007xpl01pa9xy11q"
         ],
         "extra_throughput_note": "Apples-to-apples 4-bit GGUF ecosystem reference: native SM120 NVFP4 Basalt (871.2 R1 / 797.9 C1) is 2.7x-3.2x faster on the exact same 1x RTX 5090"
       },
@@ -3813,10 +3813,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 226.9,
         "lmx_c1_tps": 230.4,
-        "lmx_peak_note": "Verified b=1 LocalMaxxing (out=1024, Thinking ON): 226.9 R1 (218.3 ms TTFT, cmxjgznt700c9qs01s9k8f78p) and 230.4 C1 (131.4 ms TTFT, peak 245.0, cmxjgzoqa00ccqs01ecdzlvjf).",
+        "lmx_peak_note": "Verified b=1 LocalMaxxing (out=1024, Thinking ON): 226.9 R1 (218.3 ms TTFT, cmxu3rz54000ro9015huj93wa) and 230.4 C1 (131.4 ms TTFT, peak 245.0, cmxu3s6g4000uo90148yj5awu).",
         "lmx_verified_ids": [
-          "cmxjgznt700c9qs01s9k8f78p",
-          "cmxjgzoqa00ccqs01ecdzlvjf"
+          "cmxu3rz54000ro9015huj93wa",
+          "cmxu3s6g4000uo90148yj5awu"
         ],
         "extra_throughput_note": "Apples-to-apples EXL3 4.0bpw reference: Basalt v0.7.3 (636.7 C1) and vLLM Wave 2 (578.9 R1 / 610.9 C1) run 2.5x-2.8x faster on 1x RTX 5090"
       },
@@ -4169,10 +4169,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 250.4,
         "lmx_c1_tps": 216.4,
-        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, stock 180 W, P0 14,001 MHz, 0 Xids): 250.4 R1 (289.8 peak, 1,056.3 tok/s prefill, 299.16 ms TTFT, 759/1911 = 39.72% spec accept, cmxp3bqw60035mw01odwfa1lh) and 216.4 C1 (970.3 tok/s prefill, 259.70 ms TTFT, 730/2062 = 35.40% spec accept, cmxp3brga0038mw01g9aeeblw). First verified 1x RTX 5060 Ti 16 GB records on Qwen4-35B-A3B.",
+        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, stock 180 W, P0 14,001 MHz, 0 Xids): 250.4 R1 (289.8 peak, 1,056.3 tok/s prefill, 299.16 ms TTFT, 759/1911 = 39.72% spec accept, cmxu3l4ua008apl01clggss43) and 216.4 C1 (970.3 tok/s prefill, 259.70 ms TTFT, 730/2062 = 35.40% spec accept, cmxu3l6ux008dpl01xr5si02j). First verified 1x RTX 5060 Ti 16 GB records on Qwen4-35B-A3B.",
         "lmx_verified_ids": [
-          "cmxp3bqw60035mw01odwfa1lh",
-          "cmxp3brga0038mw01g9aeeblw"
+          "cmxu3l4ua008apl01clggss43",
+          "cmxu3l6ux008dpl01xr5si02j"
         ],
         "extra_throughput_note": "4.25x faster than llama.cpp b13335 CUDA (-ncmoe 20, no draft, 58.9 R1) and 2.00x the widely circulated 125 tok/s single-16-GB benchmark claim; edges 2x 5060 Ti capy-flash on R1 (250.4 vs 242.8) at less than half the power"
       },
@@ -4767,10 +4767,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 507.5,
         "lmx_c1_tps": 533.9,
-        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 507.5 R1 (range 481.7-533.9, 5,098.8 tok/s prefill, 61.01 ms TTFT, cmxp0c8l3001cmw01jik83fth) and 533.9 C1 (range 441.9-597.9, 5,013.5 tok/s prefill, 50.10 ms TTFT, cmxp0c9ie001fmw01n049z6x7). Served with default FLASH_HEAD4R=16 (h4_rescore_bf16).",
+        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 507.5 R1 (range 481.7-533.9, 5,098.8 tok/s prefill, 61.01 ms TTFT, cmxu3k1gz0071pl01qhxqmmhc) and 533.9 C1 (range 441.9-597.9, 5,013.5 tok/s prefill, 50.10 ms TTFT, cmxu3k5bo0074pl01mvlc9dvb). Served with default FLASH_HEAD4R=16 (h4_rescore_bf16).",
         "lmx_verified_ids": [
-          "cmxp0c8l3001cmw01jik83fth",
-          "cmxp0c9ie001fmw01n049z6x7"
+          "cmxu3k1gz0071pl01qhxqmmhc",
+          "cmxu3k5bo0074pl01mvlc9dvb"
         ],
         "extra_throughput_note": "+192.0 R1 (+60.9%) vs Dec 11 2x vLLM NVFP4 1M (315.5 R1); +112.6 R1 (+28.5%) and +116.3 C1 (+27.8%) vs 2x vLLM NVFP4 Turbo v4 512K (394.9 R1 / 417.6 C1) with 2x the max context. Fastest verified Qwen4 C1 score across all RTX 3090 tiers (even beating 4x QEngine 501.4 C1 thanks to NVLink4 P2P collectives)."
       },
@@ -4891,10 +4891,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 488.7,
         "lmx_c1_tps": 483.3,
-        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 488.7 R1 (range 459.1-573.0, 4,220.0 tok/s prefill, 75.12 ms TTFT, cmxp0c6qe0016mw01s9j6i9f8) and 483.3 C1 (range 424.5-528.3, 5,017.3 tok/s prefill, 49.77 ms TTFT, cmxp0c7h40019mw01amyz7ei7). Local multi-stream reference: C4 = 952.9 tok/s.",
+        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 488.7 R1 (range 459.1-573.0, 4,220.0 tok/s prefill, 75.12 ms TTFT, cmxu3jvs2006vpl01nr688acj) and 483.3 C1 (range 424.5-528.3, 5,017.3 tok/s prefill, 49.77 ms TTFT, cmxu3jxx6006ypl01ntv75xnr). Local multi-stream reference: C4 = 952.9 tok/s.",
         "lmx_verified_ids": [
-          "cmxp0c6qe0016mw01s9j6i9f8",
-          "cmxp0c7h40019mw01amyz7ei7"
+          "cmxu3jvs2006vpl01nr688acj",
+          "cmxu3jxx6006ypl01ntv75xnr"
         ],
         "extra_throughput_note": "+93.8 R1 (+23.8%) and +65.7 C1 (+15.7%) vs 2x vLLM NVFP4 Turbo v4 512K (394.9 / 417.6); matches BF16 gold NLL (-0.0015) with FP8 KV instead of INT4 KV"
       },
@@ -5014,10 +5014,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 521.9,
         "lmx_c1_tps": 501.4,
-        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 521.9 R1 (range 428.4-675.7, 2,562.5 tok/s prefill, 123.71 ms TTFT, cmxp0ca3o001imw017kwxukje) and 501.4 C1 (range 462.0-592.4, 4,191.7 tok/s prefill, 59.78 ms TTFT, cmxp0cbjq001lmw017nlbvtwn).",
+        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 521.9 R1 (range 428.4-675.7, 2,562.5 tok/s prefill, 123.71 ms TTFT, cmxu3k7pi0077pl0188k419fy) and 501.4 C1 (range 462.0-592.4, 4,191.7 tok/s prefill, 59.78 ms TTFT, cmxu3k9fj007apl01espavxa0).",
         "lmx_verified_ids": [
-          "cmxp0ca3o001imw017kwxukje",
-          "cmxp0cbjq001lmw017nlbvtwn"
+          "cmxu3k7pi0077pl0188k419fy",
+          "cmxu3k9fj007apl01espavxa0"
         ],
         "extra_throughput_note": "+123.4 R1 (+31.0%) and +46.3 C1 (+10.2%) vs 4x vLLM NVFP4 Turbo v4 1M (398.5 R1 / 455.1 C1); +52.1% R1 / +44.4% C1 vs 4x vLLM Official FP8 1M (343.1 R1 / 347.2 C1). Fastest verified Qwen4 R1 score across all RTX 3090 tiers."
       },
@@ -5138,9 +5138,9 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 419.4,
         "lmx_c1_tps": 433.8,
-        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 433.8 C1 (range 412.9-487.8, 4,882.9 tok/s prefill, 51.37 ms TTFT, cmxp0cc4o001pmw01lx7umoqs). R1 = 419.4 tok/s (range 389.5-439.8) is local-only / unsubmitted because it trails Dec 11 qwen4_fast v0.4.0 verified 465.3 R1.",
+        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 433.8 C1 (range 412.9-487.8, 4,882.9 tok/s prefill, 51.37 ms TTFT, cmxu3kwtw0081pl01adq2wzlf). R1 = 419.4 tok/s (range 389.5-439.8) is local-only / unsubmitted because it trails Dec 11 qwen4_fast v0.4.0 verified 465.3 R1.",
         "lmx_verified_ids": [
-          "cmxp0cc4o001pmw01lx7umoqs"
+          "cmxu3kwtw0081pl01adq2wzlf"
         ],
         "extra_throughput_note": "Edges qwen4_fast v0.4.0 on C1 (433.8 vs 433.3 tok/s) with +42.6% faster prefill (4,882.9 vs 3,424.6 tok/s), 21 ms lower TTFT (51.4 vs 72.5 ms), and 0.9830 vs 0.9885 NLL"
       },
@@ -5257,10 +5257,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 395.0,
         "lmx_c1_tps": 414.8,
-        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 395.0 R1 (range 371.7-416.9, 4,840.7 tok/s prefill, 65.37 ms TTFT, cmxp0ccog001smw012kw17smd) and 414.8 C1 (range 347.5-537.4, 4,875.6 tok/s prefill, 51.51 ms TTFT, cmxp0cdf7001vmw0170u54y77). First verified 1x RTX 3090 1M-context Qwen4-35B-A3B records.",
+        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 395.0 R1 (range 371.7-416.9, 4,840.7 tok/s prefill, 65.37 ms TTFT, cmxu3l0pt0084pl01qqy9u0id) and 414.8 C1 (range 347.5-537.4, 4,875.6 tok/s prefill, 51.51 ms TTFT, cmxu3l2jt0087pl01swqtd51y). First verified 1x RTX 3090 1M-context Qwen4-35B-A3B records.",
         "lmx_verified_ids": [
-          "cmxp0ccog001smw012kw17smd",
-          "cmxp0cdf7001vmw0170u54y77"
+          "cmxu3l0pt0084pl01qqy9u0id",
+          "cmxu3l2jt0087pl01swqtd51y"
         ],
         "extra_throughput_note": "+22.2% R1 / +26.4% C1 over Dec 11 unverified seppia v0.6.4 (323.3 / 328.2); matches 2x vLLM NVFP4 512K (394.9 / 417.6) on a single 3090 at 2x context (text-only)"
       },
@@ -5623,10 +5623,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 358.0,
         "lmx_c1_tps": 282.5,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 358.0 R1 (3,931.0 pf, 106.08 ms TTFT, 30.7% spec, cmxtvghm6000bpd01vpaslp9p) and 282.5 C1 (4,003.8 pf, 89.66 ms TTFT, 22.0% spec, cmxtvglci000epd014dos4173). Local c=4: 538.8 tok/s.",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 358.0 R1 (3,931.0 pf, 106.08 ms TTFT, 30.7% spec, cmxu3m59s0094pl01aegkynbz) and 282.5 C1 (4,003.8 pf, 89.66 ms TTFT, 22.0% spec, cmxu3m72l0097pl01lqbqmf60). Local c=4: 538.8 tok/s.",
         "lmx_verified_ids": [
-          "cmxtvghm6000bpd01vpaslp9p",
-          "cmxtvglci000epd014dos4173"
+          "cmxu3m59s0094pl01aegkynbz",
+          "cmxu3m72l0097pl01lqbqmf60"
         ],
         "extra_throughput_note": "16K-983K sweep: 487.2 -> 235.7 -> 153.0 -> 90.1 -> 45.1 -> 27.1 tok/s decode; local c=4: 538.8 tok/s"
       },
@@ -5742,10 +5742,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 301.8,
         "lmx_c1_tps": 204.0,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 301.8 R1 (3,540.2 pf, 117.51 ms TTFT, 34.9% spec, cmxtvgmpx000kpd01ggrb31qb) and 204.0 C1 (3,438.1 pf, 104.33 ms TTFT, 21.5% spec, cmxtvgnh6000npd01v03qidy1).",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 301.8 R1 (3,540.2 pf, 117.51 ms TTFT, 34.9% spec, cmxu3ln9p008mpl01v0m3pscu) and 204.0 C1 (3,438.1 pf, 104.33 ms TTFT, 21.5% spec, cmxu3lr1k008ppl01oiy3qrym).",
         "lmx_verified_ids": [
-          "cmxtvgmpx000kpd01ggrb31qb",
-          "cmxtvgnh6000npd01v03qidy1"
+          "cmxu3ln9p008mpl01v0m3pscu",
+          "cmxu3lr1k008ppl01oiy3qrym"
         ],
         "extra_throughput_note": "Near-lossless 8-bit weights (+36.8% R1 / +37.4% C1 faster than Full BF16)"
       },
@@ -6096,10 +6096,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 345.4,
         "lmx_c1_tps": 261.9,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 345.4 R1 (2,416.2 pf, 173.41 ms TTFT, 30.7% spec, cmxtvgscu0013pd019921za61) and 261.9 C1 (2,556.1 pf, 139.83 ms TTFT, 22.1% spec, cmxtvgsze0016pd01bfteawrs). Local c=4: 535.3 tok/s.",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 345.4 R1 (2,416.2 pf, 173.41 ms TTFT, 30.7% spec, cmxu38bao003gpl01qxgfirrn) and 261.9 C1 (2,556.1 pf, 139.83 ms TTFT, 22.1% spec, cmxu3m9f4009apl01wt98e5af). Local c=4: 535.3 tok/s.",
         "lmx_verified_ids": [
-          "cmxtvgscu0013pd019921za61",
-          "cmxtvgsze0016pd01bfteawrs"
+          "cmxu38bao003gpl01qxgfirrn",
+          "cmxu3m9f4009apl01wt98e5af"
         ],
         "extra_throughput_note": "96.5% of 4x 3090 R1 speed at 58.6% power (56.9 R1 tok/s per 100 W); matches 4x decode from 64K to 983K (27.2 tok/s)"
       },
@@ -6214,10 +6214,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 259.7,
         "lmx_c1_tps": 186.1,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 259.7 R1 (2,353.4 pf, 177.24 ms TTFT, 34.0% spec, cmxtvgtgf0019pd01xtjh4se6) and 186.1 C1 (2,530.6 pf, 140.28 ms TTFT, 22.1% spec, cmxtvgu23001cpd01rfnpaxld).",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 259.7 R1 (2,353.4 pf, 177.24 ms TTFT, 34.0% spec, cmxu3lwtn008spl01ctxlwws0) and 186.1 C1 (2,530.6 pf, 140.28 ms TTFT, 22.1% spec, cmxu3lzwf008vpl01898oaqpx).",
         "lmx_verified_ids": [
-          "cmxtvgtgf0019pd01xtjh4se6",
-          "cmxtvgu23001cpd01rfnpaxld"
+          "cmxu3lwtn008spl01ctxlwws0",
+          "cmxu3lzwf008vpl01898oaqpx"
         ],
         "extra_throughput_note": "Near-lossless 8-bit FP8_BLOCK running on 48 GB VRAM at 42.6 R1 tok/s per 100 W"
       },
@@ -6331,10 +6331,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 227.8,
         "lmx_c1_tps": 172.0,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 227.8 R1 (1,471.1 pf, 284.82 ms TTFT, 31.4% spec, cmxtvgw86001gpd010088t928) and 172.0 C1 (1,712.2 pf, 207.63 ms TTFT, 21.6% spec, cmxtvgzkq001jpd01cso9hqxg).",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 227.8 R1 (1,471.1 pf, 284.82 ms TTFT, 31.4% spec, cmxu3mf41009dpl01x36hw7zw) and 172.0 C1 (1,712.2 pf, 207.63 ms TTFT, 21.6% spec, cmxu3mjyv009gpl0105jwx6jh).",
         "lmx_verified_ids": [
-          "cmxtvgw86001gpd010088t928",
-          "cmxtvgzkq001jpd01cso9hqxg"
+          "cmxu3mf41009dpl01x36hw7zw",
+          "cmxu3mjyv009gpl0105jwx6jh"
         ],
         "extra_throughput_note": "74.5 R1 / 56.3 C1 tok/s per 100 W; beats SM86 Marlin (205.2 R1 / 172.5 C1) by +11.0% R1"
       },
@@ -6680,10 +6680,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 195.7,
         "lmx_c1_tps": 141.9,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 195.7 R1 (1,163.1 pf, 360.83 ms TTFT, 31.8% spec, cmxtviyzb0021pd01qhjzyn8z) and 141.9 C1 (1,098.7 pf, 325.58 ms TTFT, 21.9% spec, cmxtvjd7p0024pd01bf8rzn4h).",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 195.7 R1 (1,163.1 pf, 360.83 ms TTFT, 31.8% spec, cmxu3nj3t009ppl01263chhgy) and 141.9 C1 (1,098.7 pf, 325.58 ms TTFT, 21.9% spec, cmxu3rbgc0004o901m19vg8tj).",
         "lmx_verified_ids": [
-          "cmxtviyzb0021pd01qhjzyn8z",
-          "cmxtvjd7p0024pd01bf8rzn4h"
+          "cmxu3nj3t009ppl01263chhgy",
+          "cmxu3rbgc0004o901m19vg8tj"
         ],
         "extra_throughput_note": "Highest power efficiency of any tier tested: 80.1 R1 / 58.1 C1 tok/s per 100 W (2.3x higher than 4x 3090)"
       },
@@ -6799,10 +6799,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 181.4,
         "lmx_c1_tps": 141.9,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 181.4 R1 (1,185.2 pf, 351.00 ms TTFT, 30.1% spec, cmxtvhwcf001vpd015aoqbgl7) and 141.9 C1 (1,121.9 pf, 318.20 ms TTFT, 22.3% spec, cmxtvi8pc001ypd01yj8pw1vz). Local c=2: 237.8 tok/s.",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 181.4 R1 (1,185.2 pf, 351.00 ms TTFT, 30.1% spec, cmxu3n06p009jpl013yoey149) and 141.9 C1 (1,121.9 pf, 318.20 ms TTFT, 22.3% spec, cmxu3n97j009mpl01y8t1yd47). Local c=2: 237.8 tok/s.",
         "lmx_verified_ids": [
-          "cmxtvhwcf001vpd015aoqbgl7",
-          "cmxtvi8pc001ypd01yj8pw1vz"
+          "cmxu3n06p009jpl013yoey149",
+          "cmxu3n97j009mpl01y8t1yd47"
         ],
         "extra_throughput_note": "16K-512K sweep: 253.0 -> 137.6 -> 113.1 -> 62.9 -> 38.9 tok/s decode; local c=2: 237.8 tok/s"
       },
@@ -7034,10 +7034,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 93.6,
         "lmx_c1_tps": 62.1,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 93.6 R1 (745.5 pf, 558.42 ms TTFT, 32.9% spec, cmxtvjw1f002gpd01wbyw8uts) and 62.1 C1 (718.8 pf, 499.46 ms TTFT, 19.4% spec, cmxtvjwtd002jpd01smpxsvqr).",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 93.6 R1 (745.5 pf, 558.42 ms TTFT, 32.9% spec, cmxu3l9hy008gpl01a4nd1hey) and 62.1 C1 (718.8 pf, 499.46 ms TTFT, 19.4% spec, cmxu3lfk8008jpl017qaoqs7n).",
         "lmx_verified_ids": [
-          "cmxtvjw1f002gpd01wbyw8uts",
-          "cmxtvjwtd002jpd01smpxsvqr"
+          "cmxu3l9hy008gpl01a4nd1hey",
+          "cmxu3lfk8008jpl017qaoqs7n"
         ],
         "extra_throughput_note": "6-bit quality with DFlash-2 at 173.7 W"
       },
@@ -7151,10 +7151,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 26.2,
         "lmx_c1_tps": 26.2,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 26.2 R1 (815.9 pf, 513.55 ms TTFT, cmxtvk1ug002ppd019qzh1it8) and 26.2 C1 (812.0 pf, 440.87 ms TTFT, cmxtvk2so002spd0120oojs7q).",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 26.2 R1 (815.9 pf, 513.55 ms TTFT, cmxu3m1my008ypl010l3uvukc) and 26.2 C1 (812.0 pf, 440.87 ms TTFT, cmxu3m3ij0091pl01gjchk8c2).",
         "lmx_verified_ids": [
-          "cmxtvk1ug002ppd019qzh1it8",
-          "cmxtvk2so002spd0120oojs7q"
+          "cmxu3m1my008ypl010l3uvukc",
+          "cmxu3m3ij0091pl01gjchk8c2"
         ],
         "extra_throughput_note": "Reference non-speculative 8-bit tensor-parallel run on 32 GB"
       },
@@ -7502,10 +7502,10 @@
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 32.3,
         "lmx_c1_tps": 32.3,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 32.3 R1 (1,427.3 pf, 292.16 ms TTFT, cmxtvmlg90007nz015ewbqbwr) and 32.3 C1 (1,285.9 pf, 278.91 ms TTFT, cmxtvmm4m000anz01sen6dq0w).",
+        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids, normalized 16GB): 32.3 R1 (1,427.3 pf, 292.16 ms TTFT, cmxu3rfb80007o901dhycz309) and 32.3 C1 (1,285.9 pf, 278.91 ms TTFT, cmxu3rk74000ao901aan5ci93).",
         "lmx_verified_ids": [
-          "cmxtvmlg90007nz015ewbqbwr",
-          "cmxtvmm4m000anz01sen6dq0w"
+          "cmxu3rfb80007o901dhycz309",
+          "cmxu3rk74000ao901aan5ci93"
         ],
         "extra_throughput_note": "2.3x faster prefill than 1x 5060 Ti Q4_K+DFlash-2 (1,427 vs 617 tok/s) with all 52 layers on GPU"
       },

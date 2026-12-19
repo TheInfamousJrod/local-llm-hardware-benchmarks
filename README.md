@@ -1805,7 +1805,7 @@ docker run -d --name qwen4-4x-fp8-512k --gpus '"device=0,1,2,3"' --ipc=host --ne
 - **Best For:** Official-checkpoint 4x RTX 3090 deployments needing maximum 1M KV pool capacity (2.72M tokens, 2.59x @ 1M) and strong 343-347 tok/s solo decode.
 - **Pros:**
   - Largest official-checkpoint Qwen4 KV pool on 4x 3090: 2.72M NVFP4 QSA KV tokens (2.59x @ 1M) via vllm#73459 with Vision ON
-  - Dec 13 P0 + dari-ai lifts Verified R1 +13.2% (303.1 -> 343.1, cmxlhycvk0018oq012a4owkzb), C1 to 347.2 (cmxlhyg0n001boq01e1hn35g2), and local C4 to 839.1 tok/s
+  - Dec 13 P0 + dari-ai lifts Verified R1 +13.2% (303.1 -> 343.1, cmxu3d4v6004tpl01vthagpen), C1 to 347.2 (cmxu3dtse004wpl01b6vjaiir), and local C4 to 839.1 tok/s
   - Tighter fidelity than FP8 KV: 0.9801 NLL (+0.0043 vs 6x BF16 gold, 95.48% top-1) alongside Dec 5's 42/42 (100%) 1008K recall
 - **Cons:**
   - 4x NVFP4 BF16 KV Turbo v4 remains faster on raw decode (398.5 R1 / 455.1 C1) if third-party NVFP4 weights are acceptable
