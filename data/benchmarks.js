@@ -51,6 +51,16 @@ window.BENCHMARK_DATA = {
       "power_cap_w": 700
     },
     {
+      "id": "3x-rtx-3090",
+      "label": "3x RTX 3090",
+      "arch": "SM86 Ampere",
+      "gpu_count": 3,
+      "vram_gb": 72,
+      "interconnect": "1x NVLink4 Pair + BAR1 PCIe P2P (32 GiB ReBAR)",
+      "power_cap_w": 930,
+      "notes": "Triple RTX 3090 24 GB SM86 configuration (72 GB VRAM) used for QEngine v2.5.0 DeepSeek-V4.1-Flash-1214 (default DSV4_NC=3) paired with 256 GB 8-channel DDR4-2667 ECC host RAM (~170.7 GB/s) and live P0 10,601 MHz GDDR6X under balanced --mem 1700 (310 W/card, 0 Xids)."
+    },
+    {
       "id": "4x-rtx-3090",
       "label": "4x RTX 3090",
       "arch": "SM86 Ampere",
@@ -2450,7 +2460,7 @@ window.BENCHMARK_DATA = {
     {
       "id": "qwen4-35b-a3b-1x-3090-qwen4fast-iq4xs",
       "name": "Qwen4-35B-A3B (1x RTX 3090 qwen4_fast v0.4.0, 262K INT8 KV)",
-      "tier_champion": true,
+      "tier_champion": false,
       "badge": "1x 3090 R1 Champion (465.3 R1 / 433.3 C1, Text-Only)",
       "verified_date": "2026-12-11",
       "hardware": {
@@ -7683,6 +7693,2041 @@ window.BENCHMARK_DATA = {
         {
           "label": "llm-gpu-oc-undervolt-toolkit",
           "url": "https://github.com/TheInfamousJrod/llm-gpu-oc-undervolt-toolkit"
+        }
+      ]
+    },
+    {
+      "id": "nemochonk-95b-2x-5060ti-basalt-mxfp4-262k",
+      "name": "NemoChonk-Nano-95B (2x RTX 5060 Ti Basalt v0.10.0 MXFP4, 262K + Vis)",
+      "tier_champion": false,
+      "badge": "95B on 2x 16 GB (144.3 R1 / 131.9 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "2x-rtx-5060-ti",
+        "label": "2x RTX 5060 Ti",
+        "arch": "SM120",
+        "gpu_count": 2,
+        "vram_gb": 32,
+        "power_cap_w_per_gpu": 180,
+        "power_cap_note": "180 W/card (Card A +375/+5750 P0 16,876 MHz, Card B stock P0 14,001 MHz)",
+        "interconnect": "PCIe Gen4 x8 PHB + BAR1-P2P (14.05 GB/s uni/bi)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s) for MoE overflow and host tables"
+      },
+      "model": {
+        "family": "NemoChonk-Nano-95B-A7B-Preview",
+        "checkpoint": "jesdga/Mistral-5-Nano-Basalt (MXFP4, 55.15 GiB)",
+        "architecture": "95.2B total / 6.7B active hybrid MoE + Vision + 3L MTP",
+        "precision": "MXFP4",
+        "precision_detail": "Upstream jesdga Mistral-5-Nano-Preview-MXFP4.basalt (peer mode)",
+        "drafter": "Built-in 3L MTP (--spec 4)",
+        "vision": true,
+        "vision_detail": "Dynamic Vision ON"
+      },
+      "serving": {
+        "engine": "Basalt",
+        "engine_version": "jesdga95/basalt v0.10.0",
+        "parallelism": "2x Peer Mode",
+        "kv_dtype": "INT8",
+        "max_context": 262144,
+        "max_context_label": "262K",
+        "kv_tokens": 262144,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 144.3,
+        "lmx_c1_tps": 131.9,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 144.3 R1 (361.3 PF, 50.94% acc, cmxuxixp20038pc01h5xpydo8) / 131.9 C1 (332.4 PF, 49.14% acc, cmxuxj1ty003bpc01i4utamnv).",
+        "lmx_verified_ids": [
+          "cmxuxixp20038pc01h5xpydo8",
+          "cmxuxj1ty003bpc01i4utamnv"
+        ],
+        "extra_throughput_note": "Beats capy-flash v0.18.1 (81.1-84.4 R1) by 1.71-1.78x on the same 2x RTX 5060 Ti pair."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "262K fit (INT8 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Upstream MXFP4 pack; temp=1.0, top_p=1.0, min_p=0.005",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "Functional PASS",
+        "agentic_checks": "OpenAI API + Vision",
+        "extra_quality_note": "Upstream MXFP4 pack; temp=1.0, top_p=1.0, min_p=0.005"
+      },
+      "thermals": {
+        "max_temp_c": 52,
+        "thermal_guard_c": 80,
+        "power_note": "184.9 W avg, 52 C peak Core, 52 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "NemoChonk-Nano-95B at 144.3 R1 / 131.9 C1 on 2x RTX 5060 Ti 16 GB via Basalt v0.10.0 peer mode.",
+        "best_for": "Running 95B Vision MoE at 262K context on dual 16 GB Blackwell cards.",
+        "pros": [
+          "Fastest tested NemoChonk configuration across all 6 tiers (144.3 R1 / 131.9 C1)",
+          "Dynamic Vision + 262K INT8 KV at 184.9 W avg and <= 52 C VRAM"
+        ],
+        "cons": [
+          "Requires --gpu-mode peer (split mode is rejected for mistral5 packs)",
+          "Must use jesdga/Mistral-5-Nano-Basalt, not the fork-only rapidraid pack"
+        ],
+        "key_advantages": [
+          "1.71-1.78x faster than capy-flash v0.18.1 on identical GPUs"
+        ]
+      },
+      "launch_recipe": {
+        "title": "Basalt v0.10.0 Peer Launch (2x RTX 5060 Ti, 262K + Vision)",
+        "notes": "Use temp=1.0, top_p=1.0, min_p=0.005 to avoid repetition loops.",
+        "command": "MODEL_DIR=/path/to/mistral5-nano bash examples/launch-nemochonk-2x-5060ti-basalt-peer.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "nemochonk-95b-2x-5060ti-basalt-mxfp4-1m",
+      "name": "NemoChonk-Nano-95B (2x RTX 5060 Ti Basalt v0.10.0 MXFP4, 1M + Vis)",
+      "tier_champion": false,
+      "badge": "1M Context on 2x 16 GB (130.3 R1 / 124.1 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "2x-rtx-5060-ti",
+        "label": "2x RTX 5060 Ti",
+        "arch": "SM120",
+        "gpu_count": 2,
+        "vram_gb": 32,
+        "power_cap_w_per_gpu": 180,
+        "power_cap_note": "180 W/card (Card A +375/+5750 P0 16,876 MHz, Card B stock P0 14,001 MHz)",
+        "interconnect": "PCIe Gen4 x8 PHB + BAR1-P2P (14.05 GB/s uni/bi)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s) for MoE overflow and host tables"
+      },
+      "model": {
+        "family": "NemoChonk-Nano-95B-A7B-Preview",
+        "checkpoint": "jesdga/Mistral-5-Nano-Basalt (MXFP4, 55.15 GiB)",
+        "architecture": "95.2B total / 6.7B active hybrid MoE + Vision + 3L MTP",
+        "precision": "MXFP4",
+        "precision_detail": "Upstream jesdga Mistral-5-Nano-Preview-MXFP4.basalt (peer mode)",
+        "drafter": "Built-in 3L MTP (--spec 4)",
+        "vision": true,
+        "vision_detail": "Dynamic Vision ON"
+      },
+      "serving": {
+        "engine": "Basalt",
+        "engine_version": "jesdga95/basalt v0.10.0",
+        "parallelism": "2x Peer Mode",
+        "kv_dtype": "INT8",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 1048576,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 130.3,
+        "lmx_c1_tps": 124.1,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 130.3 R1 (251.9 PF, 52.55% acc, cmxuxj3mn003epc01lnmc4xux) / 124.1 C1 (263.9 PF, 52.05% acc, cmxuxj4kw003hpc01i58am69h).",
+        "lmx_verified_ids": [
+          "cmxuxj3mn003epc01lnmc4xux",
+          "cmxuxj4kw003hpc01i58am69h"
+        ],
+        "extra_throughput_note": "Retains 90.3% of 262K R1 speed while quadrupling context to 1M on 32 GB VRAM."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (INT8 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Upstream MXFP4 pack; temp=1.0, top_p=1.0, min_p=0.005",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "Functional PASS",
+        "agentic_checks": "OpenAI API + Vision",
+        "extra_quality_note": "Upstream MXFP4 pack; temp=1.0, top_p=1.0, min_p=0.005"
+      },
+      "thermals": {
+        "max_temp_c": 49,
+        "thermal_guard_c": 80,
+        "power_note": "174.6 W avg, 49 C peak Core, 50 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "Full 1M context NemoChonk-Nano-95B at 130.3 R1 / 124.1 C1 on 2x RTX 5060 Ti 16 GB.",
+        "best_for": "Long-context 95B Vision MoE on dual 16 GB GPUs with 256 GB host RAM.",
+        "pros": [
+          "1M INT8 KV + Dynamic Vision at 174.6 W avg and <= 50 C VRAM",
+          "Beats capy-flash v0.18.1 1M (92.7 / 85.8) by 1.41-1.45x"
+        ],
+        "cons": [
+          "Lower prompt prefill than 4x/6x RTX 3090 llama.cpp (252 vs 782 tok/s)"
+        ],
+        "key_advantages": [
+          "Retains >90% decode throughput from 262K to 1M context"
+        ]
+      },
+      "launch_recipe": {
+        "title": "Basalt v0.10.0 Peer 1M Launch (2x RTX 5060 Ti)",
+        "notes": "Set CTX=1048576 with peer mode enabled.",
+        "command": "MODEL_DIR=/path/to/mistral5-nano CTX=1048576 bash examples/launch-nemochonk-2x-5060ti-basalt-peer.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "nemochonk-95b-1x-5060ti-basalt-mxfp4-262k",
+      "name": "NemoChonk-Nano-95B (1x RTX 5060 Ti Basalt v0.10.0 MXFP4, 262K + Vis)",
+      "tier_champion": false,
+      "badge": "95B on Single 16 GB (96.2 R1 / 92.7 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "1x-rtx-5060-ti",
+        "label": "1x RTX 5060 Ti",
+        "arch": "SM120",
+        "gpu_count": 1,
+        "vram_gb": 16,
+        "power_cap_w_per_gpu": 180,
+        "power_cap_note": "180 W cap (+375 GPC / +5750 MEM, live P0 16,876 MHz GDDR7)",
+        "interconnect": "Single GPU (PCIe Gen4 x8 host limit)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s) holding host-RAM MoE overflow"
+      },
+      "model": {
+        "family": "NemoChonk-Nano-95B-A7B-Preview",
+        "checkpoint": "jesdga/Mistral-5-Nano-Basalt (MXFP4, 55.15 GiB)",
+        "architecture": "95.2B total / 6.7B active hybrid MoE + Vision + 3L MTP",
+        "precision": "MXFP4",
+        "precision_detail": "Upstream jesdga Mistral-5-Nano-Preview-MXFP4.basalt (single GPU + RAM)",
+        "drafter": "Built-in 3L MTP (--spec 4)",
+        "vision": true,
+        "vision_detail": "Dynamic Vision ON"
+      },
+      "serving": {
+        "engine": "Basalt",
+        "engine_version": "jesdga95/basalt v0.10.0",
+        "parallelism": "Single GPU + Host RAM",
+        "kv_dtype": "INT8",
+        "max_context": 262144,
+        "max_context_label": "262K",
+        "kv_tokens": 262144,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 96.2,
+        "lmx_c1_tps": 92.7,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 96.2 R1 (155.7 PF, 60.72% acc, cmxuxj5hb003kpc01sdbs2a2x) / 92.7 C1 (169.9 PF, 59.22% acc, cmxuxj8cl003npc010v0nnvx5).",
+        "lmx_verified_ids": [
+          "cmxuxj5hb003kpc01sdbs2a2x",
+          "cmxuxj8cl003npc010v0nnvx5"
+        ],
+        "extra_throughput_note": "1.92-1.94x faster than capy-flash v0.18.1 on 1x RTX 5060 Ti (49.7 / 48.3)."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "262K fit (INT8 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Upstream MXFP4 pack",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "Functional PASS",
+        "agentic_checks": "OpenAI API + Vision",
+        "extra_quality_note": "Upstream MXFP4 pack"
+      },
+      "thermals": {
+        "max_temp_c": 48,
+        "thermal_guard_c": 80,
+        "power_note": "113.3 W avg, 48 C peak Core, 50 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "95B Vision MoE at 96.2 R1 / 92.7 C1 inside a single 16 GB RTX 5060 Ti (113.3 W).",
+        "best_for": "Low-power single-GPU 95B Vision inference paired with fast multi-channel host RAM.",
+        "pros": [
+          "113.3 W avg power and <= 50 C VRAM junction",
+          "Nearly 2x faster than capy-flash v0.18.1 on 1x 5060 Ti"
+        ],
+        "cons": [
+          "Requires fast host RAM for overflow experts (156-170 tok/s prefill)"
+        ],
+        "key_advantages": [
+          "262K INT8 KV + Vision from one 16 GB GPU"
+        ]
+      },
+      "launch_recipe": {
+        "title": "Basalt v0.10.0 Single-GPU Launch (1x RTX 5060 Ti)",
+        "notes": "Uses configs/nemochonk-1x5060ti-262k.json.",
+        "command": "MODEL_DIR=/path/to/mistral5-nano bash examples/launch-nemochonk-1x-5060ti-basalt.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "nemochonk-95b-1x-3090-seppia-q4k-131k",
+      "name": "NemoChonk-Nano-95B (1x RTX 3090 seppia 47d07d2e UD-Q4_K_XL, 131K)",
+      "tier_champion": false,
+      "badge": "1x 3090 95B (98.1 R1 / 93.7 C1, Text-Only)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "1x-rtx-3090",
+        "label": "1x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 1,
+        "vram_gb": 24,
+        "power_cap_w_per_gpu": 310,
+        "power_cap_note": "balanced --mem 1700 (310 W, +120 core / 1950 cap / live P0 10,601 MHz)",
+        "interconnect": "Single GPU (PCIe Gen4 x16)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "NemoChonk-Nano-95B-A7B-Preview",
+        "checkpoint": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF (UD-Q4_K_XL)",
+        "architecture": "95.2B total / 6.7B active hybrid MoE + 3L MTP",
+        "precision": "Q4_K_XL",
+        "precision_detail": "UD-Q4_K_XL (49.7 GiB GGUF, PPL 4.1916 vs Q8_K_XL 4.1930)",
+        "drafter": "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+        "vision": false,
+        "vision_detail": "Text-only (--no-vision)"
+      },
+      "serving": {
+        "engine": "seppia",
+        "engine_version": "sfumato-ai/seppia 47d07d2e (+11-line draft_n patch)",
+        "parallelism": "Single GPU + Host RAM",
+        "kv_dtype": "INT8",
+        "max_context": 131072,
+        "max_context_label": "131K",
+        "kv_tokens": 131072,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 98.1,
+        "lmx_c1_tps": 93.7,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 98.1 R1 (155.8 PF, 62.17% acc, cmxuyrvje004cpc01tz8n19er) / 93.7 C1 (123.6 PF, 55.68% acc, cmxuyrzr2004fpc01bkj8i2oa).",
+        "lmx_verified_ids": [
+          "cmxuyrvje004cpc01tz8n19er",
+          "cmxuyrzr2004fpc01bkj8i2oa"
+        ],
+        "extra_throughput_note": "Matches Q8_K_XL perplexity (4.1916 vs 4.1930) while fitting on 1x RTX 3090 + host RAM."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "131K fit (INT8 KV)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "llama-perplexity 6x1024t: UD-Q4_K_XL 4.1916 vs UD-Q8_K_XL 4.1930",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "6x1024t PPL PASS",
+        "agentic_checks": "Text-only",
+        "extra_quality_note": "llama-perplexity 6x1024t: UD-Q4_K_XL 4.1916 vs UD-Q8_K_XL 4.1930"
+      },
+      "thermals": {
+        "max_temp_c": 44,
+        "thermal_guard_c": 80,
+        "power_note": "247.5 W avg, 44 C peak Core, 56 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "98.1 R1 / 93.7 C1 NemoChonk-Nano-95B on a single RTX 3090 via seppia 47d07d2e.",
+        "best_for": "Single-3090 text-only NemoChonk inference at 131K context.",
+        "pros": [
+          "PPL tied with UD-Q8_K_XL (4.1916 vs 4.1930)",
+          "247.5 W avg, 44 C Core / 56 C VRAM junction"
+        ],
+        "cons": [
+          "Text-only (--no-vision) and 124-156 tok/s prefill"
+        ],
+        "key_advantages": [
+          "Single Ampere 24 GB card running a 95B MoE near 100 tok/s"
+        ]
+      },
+      "launch_recipe": {
+        "title": "seppia 47d07d2e SM86 Launch (1x RTX 3090)",
+        "notes": "Apply patches/seppia-draft-n.patch for LMX speculative counters.",
+        "command": "MODEL_GGUF=/path/to/UD-Q4_K_XL.gguf MTP_GGUF=/path/to/mtp-Q8_0.gguf bash examples/launch-nemochonk-1x-3090-seppia-q4k.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "nemochonk-95b-4x-3090-llamacpp-q4k-262k-vis",
+      "name": "NemoChonk-Nano-95B (4x RTX 3090 llama.cpp UD-Q4_K_XL, 262K + Vis)",
+      "tier_champion": false,
+      "badge": "Fast Prefill 4x 3090 (816.9 PF, 107.4 R1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "4x-rtx-3090",
+        "label": "4x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 4,
+        "vram_gb": 96,
+        "power_cap_w_per_gpu": 310,
+        "power_cap_note": "balanced --mem 1700 (310 W/card, live P0 10,601 MHz GDDR6X)",
+        "interconnect": "2x NVLink4 Pairs + BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "NemoChonk-Nano-95B-A7B-Preview",
+        "checkpoint": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF (UD-Q4_K_XL)",
+        "architecture": "95.2B total / 6.7B active hybrid MoE + Vision + 3L MTP",
+        "precision": "Q4_K_XL",
+        "precision_detail": "UD-Q4_K_XL (49.7 GiB GGUF, PPL 4.1916 vs Q8_K_XL 4.1930)",
+        "drafter": "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+        "vision": true,
+        "vision_detail": "mmproj-F16.gguf"
+      },
+      "serving": {
+        "engine": "llama.cpp",
+        "engine_version": "ggml-org/llama.cpp a537792 (sm_86)",
+        "parallelism": "4x Layer Split (-sm layer)",
+        "kv_dtype": "Q8_0",
+        "max_context": 262144,
+        "max_context_label": "262K",
+        "kv_tokens": 262144,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 107.4,
+        "lmx_c1_tps": 103.8,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 107.4 R1 (816.9 PF, 44.62% acc, cmxuys54r004jpc015lh11pu0) / 103.8 C1 (692.5 PF, 41.64% acc, cmxuys66p004mpc01k2yt9kxf).",
+        "lmx_verified_ids": [
+          "cmxuys54r004jpc015lh11pu0",
+          "cmxuys66p004mpc01k2yt9kxf"
+        ],
+        "extra_throughput_note": "Beats UD-Q8_K_XL (96.9 / 89.6 p3) by +19-22% speed with equal 6x1024t PPL."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "262K fit (Q8_0 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "llama-perplexity 6x1024t: 4.1916 vs 4.1930 (UD-Q8_K_XL)",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "6x1024t PPL PASS",
+        "agentic_checks": "Vision + MTP ON",
+        "extra_quality_note": "llama-perplexity 6x1024t: 4.1916 vs 4.1930 (UD-Q8_K_XL)"
+      },
+      "thermals": {
+        "max_temp_c": 49,
+        "thermal_guard_c": 80,
+        "power_note": "618.8 W avg, 49 C peak Core, 62 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "Full-VRAM 4x RTX 3090 NemoChonk-Nano-95B with 816.9 tok/s prefill, Vision, and MTP.",
+        "best_for": "Fastest NemoChonk prompt prefill with full Vision support on SM86.",
+        "pros": [
+          "816.9 / 692.5 tok/s prefill (2.1-2.3x faster than 2x 5060 Ti Basalt)",
+          "Zero host-RAM expert offload; 49 C Core / 62 C VRAM"
+        ],
+        "cons": [
+          "Decode trails 2x 5060 Ti Basalt v0.10.0 MXFP4 (107.4 vs 144.3 R1)"
+        ],
+        "key_advantages": [
+          "Full VRAM resident + Vision + 3L MTP at 618.8 W"
+        ]
+      },
+      "launch_recipe": {
+        "title": "llama.cpp a537792 Launch (4x RTX 3090, 262K + Vis + MTP)",
+        "notes": "Keep temp=1.0, top-p=1.0, min-p=0.005.",
+        "command": "MODEL_GGUF=/path/to/UD-Q4_K_XL.gguf MMPROJ_GGUF=/path/to/mmproj-F16.gguf MTP_GGUF=/path/to/mtp-Q8_0.gguf bash examples/launch-nemochonk-4x-3090-llamacpp-q4k-262k-vis-mtp.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "nemochonk-95b-6x-3090-llamacpp-q4k-1m-vis",
+      "name": "NemoChonk-Nano-95B (6x RTX 3090 llama.cpp UD-Q4_K_XL, 1M + Vis)",
+      "tier_champion": false,
+      "badge": "1M + Vision 6x 3090 (782.1 PF, 106.2 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "6x-rtx-3090",
+        "label": "6x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 6,
+        "vram_gb": 144,
+        "power_cap_w_per_gpu": 300,
+        "power_cap_note": "balanced --mem 1700 --worker-cap 1830 (Main 310 W / Worker 280 W, P0 10,601 MHz)",
+        "interconnect": "3x NVLink4 Pairs + BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "NemoChonk-Nano-95B-A7B-Preview",
+        "checkpoint": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF (UD-Q4_K_XL)",
+        "architecture": "95.2B total / 6.7B active hybrid MoE + Vision + 3L MTP",
+        "precision": "Q4_K_XL",
+        "precision_detail": "UD-Q4_K_XL (49.7 GiB GGUF, PPL 4.1916 vs Q8_K_XL 4.1930)",
+        "drafter": "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+        "vision": true,
+        "vision_detail": "mmproj-F16.gguf"
+      },
+      "serving": {
+        "engine": "llama.cpp",
+        "engine_version": "ggml-org/llama.cpp a537792 (sm_86)",
+        "parallelism": "6x Layer Split (-sm layer)",
+        "kv_dtype": "Q8_0",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 1048576,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 105.9,
+        "lmx_c1_tps": 106.2,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 105.9 R1 (782.1 PF, 43.63% acc, cmxuys7dy004ppc01fz7bjpab) / 106.2 C1 (666.5 PF, 44.02% acc, cmxuysa26004spc0125xqffr4).",
+        "lmx_verified_ids": [
+          "cmxuys7dy004ppc01fz7bjpab",
+          "cmxuysa26004spc0125xqffr4"
+        ],
+        "extra_throughput_note": "Maintains flat decode from 262K (4x) to 1M (6x) with 3x higher prefill than 2x 5060 Ti 1M."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (Q8_0 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "llama-perplexity 6x1024t: 4.1916 vs 4.1930 (UD-Q8_K_XL)",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "6x1024t PPL PASS",
+        "agentic_checks": "Vision + MTP ON",
+        "extra_quality_note": "llama-perplexity 6x1024t: 4.1916 vs 4.1930 (UD-Q8_K_XL)"
+      },
+      "thermals": {
+        "max_temp_c": 53,
+        "thermal_guard_c": 80,
+        "power_note": "851.7 W avg, 53 C peak Core, 66 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "Full-VRAM 1M context NemoChonk-Nano-95B on 6x RTX 3090 with 782.1 tok/s prefill.",
+        "best_for": "1M context multimodal NemoChonk on SM86 where prefill speed matters.",
+        "pros": [
+          "1M Q8_0 KV + Vision + MTP completely inside 144 GB VRAM",
+          "782.1 tok/s prefill (3.1x faster than 2x 5060 Ti 1M)"
+        ],
+        "cons": [
+          "851.7 W avg across 6 GPUs"
+        ],
+        "key_advantages": [
+          "Flat decode speed from 262K to 1M with Q8_0 KV"
+        ]
+      },
+      "launch_recipe": {
+        "title": "llama.cpp a537792 1M Launch (6x RTX 3090)",
+        "notes": "Keep temp=1.0, top-p=1.0, min-p=0.005.",
+        "command": "MODEL_GGUF=/path/to/UD-Q4_K_XL.gguf MMPROJ_GGUF=/path/to/mmproj-F16.gguf MTP_GGUF=/path/to/mtp-Q8_0.gguf bash examples/launch-nemochonk-6x-3090-llamacpp-q4k-1m-vis-mtp.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-1x-3090-seppia-47d-scolt-262k",
+      "name": "Qwen4-35B-A3B (1x RTX 3090 seppia 47d07d2e + scoltzero-v2, 262K)",
+      "tier_champion": true,
+      "badge": "1x 3090 Tier Champion (538.9 R1 / 468.7 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "1x-rtx-3090",
+        "label": "1x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 1,
+        "vram_gb": 24,
+        "power_cap_w_per_gpu": 310,
+        "power_cap_note": "balanced --mem 1700 (310 W, +120 core / 1950 cap / live P0 10,601 MHz)",
+        "interconnect": "Single GPU (PCIe Gen4 x16)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "Qwen4-35B-A3B",
+        "checkpoint": "unsloth/Qwen4-35B-A3B-GGUF (UD-IQ4_XS)",
+        "architecture": "40L Hybrid GDN+QSA+PLE MoE (35B total, ~3B active)",
+        "precision": "GGUF",
+        "precision_detail": "UD-IQ4_XS + scoltzero-v2 5L DFlash2 (text-only)",
+        "drafter": "scoltzero/Qwen4-35B-A3B-DFlash2-v2 (k=7)",
+        "vision": false,
+        "vision_detail": "Text-only (--no-vision)"
+      },
+      "serving": {
+        "engine": "seppia",
+        "engine_version": "sfumato-ai/seppia 47d07d2e (#396/#397/#398 + draft_n)",
+        "parallelism": "Single GPU (1-slot)",
+        "kv_dtype": "FP8",
+        "max_context": 262144,
+        "max_context_label": "262K",
+        "kv_tokens": 262144,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 538.9,
+        "lmx_c1_tps": 468.7,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 538.9 R1 (4,722.9 PF, 51.81% acc, cmxuz727r004wpc01y1bturkp) / 468.7 C1 (4,612.1 PF, 40.77% acc, cmxuz76bi004zpc01cn3eyahf).",
+        "lmx_verified_ids": [
+          "cmxuz727r004wpc01y1bturkp",
+          "cmxuz76bi004zpc01cn3eyahf"
+        ],
+        "extra_throughput_note": "+22.1% R1 vs Dec 19 scout seppia 2d65401 (441.3) and +15.8% R1 / +8.2% C1 vs qwen4_fast v0.4.0 (465.3 / 433.3)."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "262K fit (FP8 KV)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Same UD-IQ4_XS weights gated at 0.9823 NLL (+0.0065 vs 6x BF16 gold)",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "UD-IQ4_XS NLL PASS",
+        "agentic_checks": "Text-only",
+        "extra_quality_note": "Same UD-IQ4_XS weights gated at 0.9823 NLL (+0.0065 vs 6x BF16 gold)"
+      },
+      "thermals": {
+        "max_temp_c": 42,
+        "thermal_guard_c": 80,
+        "power_note": "296.7 W avg, 42 C peak Core, 56 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "New 1x RTX 3090 tier champion: 538.9 R1 / 468.7 C1 at 262K FP8 KV via seppia 47d07d2e + scoltzero-v2.",
+        "best_for": "Fastest single RTX 3090 text-only Qwen4-35B-A3B setup.",
+        "pros": [
+          "538.9 R1 / 468.7 C1 beats every prior 1x RTX 3090 engine",
+          "4,722.9 / 4,612.1 tok/s prefill with 54-67 ms TTFT at 296.7 W, 42 C Core / 56 C VRAM"
+        ],
+        "cons": [
+          "Text-only (--no-vision); requires 11-line draft_n patch for LMX verification"
+        ],
+        "key_advantages": [
+          "+22.1% R1 jump from seppia #396/#397/#398 SplitU and multi-chunk prefill"
+        ]
+      },
+      "launch_recipe": {
+        "title": "seppia 47d07d2e + scoltzero-v2 Launch (1x RTX 3090, 262K FP8)",
+        "notes": "Uses seppia 47d07d2e built for sm_86 with patches/seppia-draft-n.patch.",
+        "command": "CUDA_VISIBLE_DEVICES=0 seppia serve /path/to/Qwen4-35B-A3B-UD-IQ4_XS.gguf \\\n  --drafter dflash2 --drafter-path /path/to/scoltzero-Qwen4-35B-A3B-DFlash2-v2 \\\n  --draft-tokens 7 --quant kv=fp8 --ctx 262144 --embed-host --no-vision"
+      },
+      "related_repos": [
+        {
+          "label": "qwen4-35b-a3b-sm86-sm120-tuning",
+          "url": "https://github.com/TheInfamousJrod/qwen4-35b-a3b-sm86-sm120-tuning"
+        }
+      ]
+    },
+    {
+      "id": "inkling2-mini-2x-5060ti-vllm-tp2-160k-dec19",
+      "name": "Inkling-2-Mini (2x RTX 5060 Ti vLLM humming 0.1.21.post1, 160K + Vis)",
+      "tier_champion": false,
+      "badge": "2x 5060 Ti R1 Leader (257.1 R1 / 218.9 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "2x-rtx-5060-ti",
+        "label": "2x RTX 5060 Ti",
+        "arch": "SM120",
+        "gpu_count": 2,
+        "vram_gb": 32,
+        "power_cap_w_per_gpu": 180,
+        "power_cap_note": "180 W/card (Card A +375/+5750 P0 16,876 MHz, Card B stock P0 14,001 MHz)",
+        "interconnect": "PCIe Gen4 x8 PHB + BAR1-P2P (14.05 GB/s uni/bi)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s) for MoE overflow and host tables"
+      },
+      "model": {
+        "family": "Inkling-2-Mini",
+        "checkpoint": "thinkingmachines/Inkling-2-Mini",
+        "architecture": "Official NVFP4 + MXFP8 coda tail + Vision + 3L DFlash2",
+        "precision": "NVFP4",
+        "precision_detail": "Official NVFP4 + RedHatAI Dec 18 FP8 3L DFlash2 + humming 0.1.21.post1",
+        "drafter": "RedHatAI/Inkling-2-Mini-speculator.dflash2-FP8 (k=7)",
+        "vision": true,
+        "vision_detail": "Vision ON"
+      },
+      "serving": {
+        "engine": "vLLM",
+        "engine_version": "vLLM 0.35.0rc1.dev840+g962c5de10 (humming v0.1.21.post1, #75384, #75861=1)",
+        "parallelism": "TP=2 (PCIe BAR1-P2P)",
+        "kv_dtype": "BF16",
+        "max_context": 163840,
+        "max_context_label": "160K",
+        "kv_tokens": 163840,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 257.1,
+        "lmx_c1_tps": 218.9,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): C1 218.9 (2,153.3 PF, 41.99% acc, cmxv67i12008epc01nghlwnm9, +7.3% vs 204.1 scout); local R1 257.1 (2,643.9 PF, 49.13% acc, vs scout 257.7).",
+        "lmx_verified_ids": [
+          "cmxv67i12008epc01nghlwnm9"
+        ],
+        "extra_throughput_note": "Greedy parity vs #75861=0: 128/128 exact tokens, mean_abs_dlogp=0.000000."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "160K fit (BF16 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": 0.8806,
+        "nll_delta_vs_ref": "Same weights as Dec 15 (0.8806 / 96.93% top-1); 128/128 greedy parity",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "128/128 greedy parity PASS",
+        "agentic_checks": "Vision ON + BF16 KV",
+        "extra_quality_note": "Same weights as Dec 15 (0.8806 / 96.93% top-1); 128/128 greedy parity"
+      },
+      "thermals": {
+        "max_temp_c": 46,
+        "thermal_guard_c": 80,
+        "power_note": "201.1 W avg, 46 C peak Core, 50 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "218.9 Verified C1 (+7.3% vs scout) and 257.1 R1 on 2x RTX 5060 Ti 16 GB via humming 0.1.21.post1 + #75384 + #75861.",
+        "best_for": "Dual 16 GB Blackwell cards running official Inkling-2-Mini with lossless BF16 KV and Vision.",
+        "pros": [
+          "+7.3% C1 over Dec 19 scout (204.1) with 128/128 exact greedy parity",
+          "201.1 W avg, 46 C Core / 50 C VRAM junction"
+        ],
+        "cons": [
+          "PR #75861 alone is roughly neutral on 36-SM RTX 5060 Ti vs #75861=0 (253.9/204.8)"
+        ],
+        "key_advantages": [
+          "Stacks humming 0.1.21.post1 + PR#75384 + _w13_align_cache + RedHatAI Dec 18 FP8 drafter"
+        ]
+      },
+      "launch_recipe": {
+        "title": "vLLM dev840 TP=2 Launch (2x RTX 5060 Ti, rh3l-fp8, #75861=1)",
+        "notes": "Use VLLM_SM120_36_SPLITS=4 (splits=9 trailed).",
+        "command": "VLLM_SM120_75861=1 VLLM_SM120_36_SPLITS=4 vllm serve thinkingmachines/Inkling-2-Mini \\\n  -tp 2 --dtype bfloat16 --max-model-len 163840 --enable-prefix-caching"
+      },
+      "related_repos": [
+        {
+          "label": "inkling2-sm120-lossless-tuning",
+          "url": "https://github.com/TheInfamousJrod/inkling2-sm120-lossless-tuning"
+        }
+      ]
+    },
+    {
+      "id": "inkling2-mini-prime-2x-5060ti-vllm-tp2-160k-dec19",
+      "name": "Inkling-2-Mini-Prime (2x RTX 5060 Ti vLLM humming 0.1.21.post1, 160K)",
+      "tier_champion": false,
+      "badge": "2x 5060 Ti C1 Leader (279.1 C1, +31.3% vs Dec 15)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "2x-rtx-5060-ti",
+        "label": "2x RTX 5060 Ti",
+        "arch": "SM120",
+        "gpu_count": 2,
+        "vram_gb": 32,
+        "power_cap_w_per_gpu": 180,
+        "power_cap_note": "180 W/card (Card A +375/+5750 P0 16,876 MHz, Card B stock P0 14,001 MHz)",
+        "interconnect": "PCIe Gen4 x8 PHB + BAR1-P2P (14.05 GB/s uni/bi)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s) for MoE overflow and host tables"
+      },
+      "model": {
+        "family": "Inkling-2-Mini-Prime",
+        "checkpoint": "nokeepai/Inkling-2-Mini-Prime (v1.1 ea1732e3)",
+        "architecture": "Official NVFP4 + MXFP8 coda tail + Vision + 3L DFlash2",
+        "precision": "NVFP4",
+        "precision_detail": "Prime v1.1 + RedHatAI Dec 18 BF16 3L DFlash2 + humming 0.1.21.post1",
+        "drafter": "RedHatAI/Inkling-2-Mini-speculator.dflash2 (BF16, k=7)",
+        "vision": true,
+        "vision_detail": "Vision ON"
+      },
+      "serving": {
+        "engine": "vLLM",
+        "engine_version": "vLLM 0.35.0rc1.dev840+g962c5de10 (humming v0.1.21.post1, #75384, #75861=0)",
+        "parallelism": "TP=2 (PCIe BAR1-P2P)",
+        "kv_dtype": "BF16",
+        "max_context": 163840,
+        "max_context_label": "160K",
+        "kv_tokens": 163840,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 167.7,
+        "lmx_c1_tps": 279.1,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): C1 279.1 (2,084.9 PF, 54.17% acc, cmxv67ixf008ipc01kvmsb19q, +3.6% vs 269.5 scout / +31.3% vs Dec 15 212.5); local R1 167.7 (2,637.4 PF).",
+        "lmx_verified_ids": [
+          "cmxv67ixf008ipc01kvmsb19q"
+        ],
+        "extra_throughput_note": "Highest verified C1 across any model on 2x RTX 5060 Ti 16 GB."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "160K fit (BF16 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": 0.8816,
+        "nll_delta_vs_ref": "Same weights as Dec 15 (0.8816 / 97.54% top-1); 128/128 greedy parity",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "128/128 greedy parity PASS",
+        "agentic_checks": "Vision ON + BF16 KV",
+        "extra_quality_note": "Same weights as Dec 15 (0.8816 / 97.54% top-1); 128/128 greedy parity"
+      },
+      "thermals": {
+        "max_temp_c": 45,
+        "thermal_guard_c": 80,
+        "power_note": "201.8 W avg, 45 C peak Core, 48 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "279.1 Verified C1 (+31.3% vs Dec 15) on 2x RTX 5060 Ti 16 GB for Inkling-2-Mini-Prime v1.1.",
+        "best_for": "Dual 16 GB Blackwell coding workloads with lossless BF16 KV and Vision.",
+        "pros": [
+          "New 2x RTX 5060 Ti C1 peak (279.1 tok/s, 54.17% DFlash2 accept)",
+          "201.8 W avg, 45 C Core / 48 C VRAM junction"
+        ],
+        "cons": [
+          "Prime R1 stays lower (167.7 tok/s) due to lower reasoning acceptance (28.1%)"
+        ],
+        "key_advantages": [
+          "Beat #75861=1 (232.1 C1) on 36-SM RTX 5060 Ti; leave #75861=0 for Prime"
+        ]
+      },
+      "launch_recipe": {
+        "title": "vLLM dev840 TP=2 Launch (2x RTX 5060 Ti, Prime rh3l-bf16, #75861=0)",
+        "notes": "Keep VLLM_SM120_75861=0 and VLLM_SM120_36_SPLITS=4.",
+        "command": "VLLM_SM120_75861=0 VLLM_SM120_36_SPLITS=4 vllm serve nokeepai/Inkling-2-Mini-Prime \\\n  -tp 2 --dtype bfloat16 --max-model-len 163840 --enable-prefix-caching"
+      },
+      "related_repos": [
+        {
+          "label": "inkling2-sm120-lossless-tuning",
+          "url": "https://github.com/TheInfamousJrod/inkling2-sm120-lossless-tuning"
+        }
+      ]
+    },
+    {
+      "id": "hydra-1-flash-6x-3090-llamacpp-q4kxl-32k",
+      "name": "Hydra-1-Flash (6x RTX 3090 llama.cpp Q4_K_XL, 32K + Vis, ot16)",
+      "tier_champion": false,
+      "badge": "321B Hybrid MoE (16.6 R1 / 16.7 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "6x-rtx-3090",
+        "label": "6x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 6,
+        "vram_gb": 144,
+        "power_cap_w_per_gpu": 300,
+        "power_cap_note": "balanced --mem 1700 --worker-cap 1830 (Main 310 W / Worker 280 W, P0 10,601 MHz)",
+        "interconnect": "3x NVLink4 Pairs + BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "Hydra-1-Flash",
+        "checkpoint": "Xylolabs/hydra-1-flash-GGUF (Q4_K_XL, 195.62 GB)",
+        "architecture": "321B total / ~18B active glm5_next MoE + Vision (no MTP)",
+        "precision": "Q4_K_XL",
+        "precision_detail": "Xylolabs Q4_K_XL (195.62 GB) with 16 MoE layers in DDR4 RAM",
+        "drafter": "None (layer-45 MTP omitted on hybrid CPU-MoE)",
+        "vision": true,
+        "vision_detail": "mmproj-F16.gguf"
+      },
+      "serving": {
+        "engine": "llama.cpp",
+        "engine_version": "ggml-org/llama.cpp a537792 (sm_86)",
+        "parallelism": "6x Layer Split + ot16 CPU-MoE",
+        "kv_dtype": "Q8_0",
+        "max_context": 32768,
+        "max_context_label": "32K",
+        "kv_tokens": 32768,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 16.6,
+        "lmx_c1_tps": 16.7,
+        "lmx_peak_note": "Dec 19 Verified iters=3 b=1 (out=1024, Thinking ON): 16.6 R1 (84.6 PF, cmxv13u1k005jpc01hnk7ifkc) / 16.7 C1 (68.0 PF, cmxv13uw8005mpc013bgeb876).",
+        "lmx_verified_ids": [
+          "cmxv13u1k005jpc01hnk7ifkc",
+          "cmxv13uw8005mpc013bgeb876"
+        ],
+        "extra_throughput_note": "--load-mode none (16.6/16.7) beat mmap (15.2/15.4) and -sm tensor no-NCCL (9.7/9.7)."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "32K fit (Q8_0 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "17*23=391 sanity PASS",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "17*23=391 PASS",
+        "agentic_checks": "Vision ON, no MTP",
+        "extra_quality_note": "17*23=391 sanity PASS"
+      },
+      "thermals": {
+        "max_temp_c": 47,
+        "thermal_guard_c": 80,
+        "power_note": "728.1 W avg, 47 C peak Core, 56 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "Fastest tested Hydra-1-Flash (321B) setup on System 5: 16.6 R1 / 16.7 C1 with Vision.",
+        "best_for": "Running 321B glm5_next across 6x 3090 + 256 GB 8-channel DDR4 RAM.",
+        "pros": [
+          "Beats 4x 3090 (12.7) and 2x 5060 Ti Basalt (13.0) with 2.2x faster R1 prefill (84.6 tok/s)",
+          "Cool 47 C Core / 56 C VRAM at 728.1 W"
+        ],
+        "cons": [
+          "CPU-MoE bandwidth-bound at ~16.7 tok/s"
+        ],
+        "key_advantages": [
+          "--load-mode none lifts prefill +63% vs mmap (84.6 vs 52.0 tok/s)"
+        ]
+      },
+      "launch_recipe": {
+        "title": "llama.cpp a537792 Hybrid Launch (6x RTX 3090, ot16)",
+        "notes": "Layer-45 MTP is slower than plain decode when experts live in CPU RAM.",
+        "command": "MODEL_GGUF=/path/to/hydra-Q4_K_XL-00001.gguf MMPROJ_GGUF=/path/to/mmproj-F16.gguf bash examples/launch-hydra-6x-3090-llamacpp-q4k-ot16.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "hydra-1-flash-4x-3090-llamacpp-q4kxl-32k",
+      "name": "Hydra-1-Flash (4x RTX 3090 llama.cpp Q4_K_XL, 32K + Vis, ot26)",
+      "tier_champion": false,
+      "badge": "321B on 4x 3090 + RAM (12.7 R1 / 12.7 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "4x-rtx-3090",
+        "label": "4x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 4,
+        "vram_gb": 96,
+        "power_cap_w_per_gpu": 310,
+        "power_cap_note": "balanced --mem 1700 (310 W/card, live P0 10,601 MHz GDDR6X)",
+        "interconnect": "2x NVLink4 Pairs + BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "Hydra-1-Flash",
+        "checkpoint": "Xylolabs/hydra-1-flash-GGUF (Q4_K_XL, 195.62 GB)",
+        "architecture": "321B total / ~18B active glm5_next MoE + Vision (no MTP)",
+        "precision": "Q4_K_XL",
+        "precision_detail": "Xylolabs Q4_K_XL (195.62 GB) with 26 MoE layers in DDR4 RAM",
+        "drafter": "None",
+        "vision": true,
+        "vision_detail": "mmproj-F16.gguf"
+      },
+      "serving": {
+        "engine": "llama.cpp",
+        "engine_version": "ggml-org/llama.cpp a537792 (sm_86)",
+        "parallelism": "4x Layer Split + ot26 CPU-MoE",
+        "kv_dtype": "Q8_0",
+        "max_context": 32768,
+        "max_context_label": "32K",
+        "kv_tokens": 32768,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 12.7,
+        "lmx_c1_tps": 12.7,
+        "lmx_peak_note": "Dec 19 Verified iters=3 b=1 (out=1024, Thinking ON): 12.7 R1 (38.1 PF, cmxv140ld005ppc01e3m3ggu1) / 12.7 C1 (30.5 PF, cmxv14gnj005spc01qygl0yar).",
+        "lmx_verified_ids": [
+          "cmxv140ld005ppc01e3m3ggu1",
+          "cmxv14gnj005spc01qygl0yar"
+        ],
+        "extra_throughput_note": "Matches 2x 5060 Ti Basalt NVFP4 decode speed (12.7 vs 12.4-13.0 tok/s)."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "32K fit (Q8_0 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "17*23=391 sanity PASS",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "17*23=391 PASS",
+        "agentic_checks": "Vision ON, no MTP",
+        "extra_quality_note": "17*23=391 sanity PASS"
+      },
+      "thermals": {
+        "max_temp_c": 46,
+        "thermal_guard_c": 80,
+        "power_note": "485.5 W avg, 46 C peak Core, 56 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "321B Hydra-1-Flash running on 4x RTX 3090 + 256 GB DDR4 at 12.7 tok/s.",
+        "best_for": "Quad-3090 + large RAM workstations serving 321B glm5_next.",
+        "pros": [
+          "Runs at 485.5 W, 46 C Core / 56 C VRAM",
+          "Includes Vision encoder (mmproj-F16)"
+        ],
+        "cons": [
+          "26 CPU-offloaded MoE layers cap decode at 12.7 tok/s and prefill at 30.5-38.1 tok/s"
+        ],
+        "key_advantages": [
+          "Steady 12.7 tok/s on both reasoning-v1 and code-v1"
+        ]
+      },
+      "launch_recipe": {
+        "title": "llama.cpp a537792 Hybrid Launch (4x RTX 3090, ot26)",
+        "notes": "Uses --load-mode mmap with 26 MoE layers on CPU.",
+        "command": "MODEL_GGUF=/path/to/hydra-Q4_K_XL-00001.gguf MMPROJ_GGUF=/path/to/mmproj-F16.gguf bash examples/launch-hydra-4x-3090-llamacpp-q4k-ot26.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "hydra-1-flash-2x-5060ti-basalt-nvfp4-32k",
+      "name": "Hydra-1-Flash (2x RTX 5060 Ti Basalt v0.10.0 NVFP4, 32K)",
+      "tier_champion": false,
+      "badge": "321B at 92.7 W (13.0 R1 / 12.4 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "2x-rtx-5060-ti",
+        "label": "2x RTX 5060 Ti",
+        "arch": "SM120",
+        "gpu_count": 2,
+        "vram_gb": 32,
+        "power_cap_w_per_gpu": 180,
+        "power_cap_note": "180 W/card (Card A +375/+5750 P0 16,876 MHz, Card B stock P0 14,001 MHz)",
+        "interconnect": "PCIe Gen4 x8 PHB + BAR1-P2P (14.05 GB/s uni/bi)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s) for MoE overflow and host tables"
+      },
+      "model": {
+        "family": "Hydra-1-Flash",
+        "checkpoint": "Xylolabs/hydra-1-flash-Basalt (NVFP4, 173.55 GiB)",
+        "architecture": "321B total / ~18B active glm5_next MoE (no MTP)",
+        "precision": "NVFP4",
+        "precision_detail": "Hydra-1-Flash-NVFP4.basalt (173.55 GiB, 155.8 GB RAM experts)",
+        "drafter": "None (--spec 0)",
+        "vision": false,
+        "vision_detail": "Text-only config"
+      },
+      "serving": {
+        "engine": "Basalt",
+        "engine_version": "jesdga95/basalt v0.10.0",
+        "parallelism": "2x Peer Mode + 155.8 GB RAM",
+        "kv_dtype": "BF16",
+        "max_context": 32768,
+        "max_context_label": "32K",
+        "kv_tokens": 32768,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 13,
+        "lmx_c1_tps": 12.4,
+        "lmx_peak_note": "Dec 19 Verified iters=3 b=1 (out=1024, Thinking ON): 13.0 R1 (38.2 PF, cmxv2d9e50066pc01ai5pd0gz) / 12.4 C1 (45.7 PF, cmxv2d9yy0069pc01kikn74qh).",
+        "lmx_verified_ids": [
+          "cmxv2d9e50066pc01ai5pd0gz",
+          "cmxv2d9yy0069pc01kikn74qh"
+        ],
+        "extra_throughput_note": "Matches 4x RTX 3090 (485.5 W) while pulling only 92.7 W across both 5060 Ti cards."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "32K fit (RAM experts)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "17*23=391 sanity PASS",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "17*23=391 PASS",
+        "agentic_checks": "OpenAI API (--spec 0)",
+        "extra_quality_note": "17*23=391 sanity PASS"
+      },
+      "thermals": {
+        "max_temp_c": 43,
+        "thermal_guard_c": 80,
+        "power_note": "92.7 W avg, 43 C peak Core, 46 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "321B Hydra-1-Flash at 13.0 R1 / 12.4 C1 on 2x RTX 5060 Ti 16 GB pulling just 92.7 W.",
+        "best_for": "Power-efficient 321B inference on dual 16 GB GPUs with 256 GB host RAM.",
+        "pros": [
+          "92.7 W GPU power (5.2x lower than 4x 3090 at equal decode speed)",
+          "43 C Core / 46 C VRAM junction"
+        ],
+        "cons": [
+          "Requires ~188 GiB free host RAM for RAM experts"
+        ],
+        "key_advantages": [
+          "0.14 R1 tok/s per GPU watt on a 321B model"
+        ]
+      },
+      "launch_recipe": {
+        "title": "Basalt v0.10.0 Peer Launch (2x RTX 5060 Ti, --spec 0)",
+        "notes": "Disable MTP (--spec 0) for CPU-MoE hybrid runs.",
+        "command": "MODEL_DIR=/path/to/hydra-basalt bash examples/launch-hydra-2x-5060ti-basalt-peer.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "dsv41-4x-3090-qengine-iq2xxs-262k",
+      "name": "DeepSeek-V4.1-Flash-1214 (4x RTX 3090 QEngine v2.5.0, 262K)",
+      "tier_champion": false,
+      "badge": "763B Leader (94.4 R1 / 91.2 C1 @ 262K)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "4x-rtx-3090",
+        "label": "4x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 4,
+        "vram_gb": 96,
+        "power_cap_w_per_gpu": 310,
+        "power_cap_note": "balanced --mem 1700 (310 W/card, live P0 10,601 MHz GDDR6X)",
+        "interconnect": "2x NVLink4 Pairs + BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "DeepSeek-V4.1-Flash-1214",
+        "checkpoint": "bpx03/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-QEngine (343.7 GB)",
+        "architecture": "763B total incl. Engram table + DSpark",
+        "precision": "UD-IQ2_XXS",
+        "precision_detail": "QEngine v2.5.0 opt-in DSV4_NC=4 (0,5,7,8), cpu-threads=16",
+        "drafter": "Native DSpark",
+        "vision": false,
+        "vision_detail": "Text-only (QEngine)"
+      },
+      "serving": {
+        "engine": "QEngine",
+        "engine_version": "bpx03/QEngine v2.5.0 (2cfbac7, sm_86)",
+        "parallelism": "4x (DSV4_NC=4)",
+        "kv_dtype": "FP8",
+        "max_context": 262144,
+        "max_context_label": "262K",
+        "kv_tokens": 262144,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 94.4,
+        "lmx_c1_tps": 91.2,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 94.4 R1 (326.0 PF, 83.63% acc, cmxv3wvxh006wpc014strafyi) / 91.2 C1 (274.2 PF, 83.35% acc, cmxv3wx72006zpc01aps77spq).",
+        "lmx_verified_ids": [
+          "cmxv3wvxh006wpc014strafyi",
+          "cmxv3wx72006zpc01aps77spq"
+        ],
+        "extra_throughput_note": "7.4x faster than llama.cpp a537792 on 6x 3090 (12.8 / 12.1) with 83.4-83.6% DSpark acceptance."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "262K fit (QEngine)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Route-margin OFF (lossless routing); DSpark acc 83.6% / 83.4%",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "QEngine gguf_set PASS",
+        "agentic_checks": "OpenAI API",
+        "extra_quality_note": "Route-margin OFF (lossless routing); DSpark acc 83.6% / 83.4%"
+      },
+      "thermals": {
+        "max_temp_c": 61,
+        "thermal_guard_c": 80,
+        "power_note": "827.5 W avg, 61 C peak Core, 66 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "763B DeepSeek-V4.1-Flash-1214 at 94.4 R1 / 91.2 C1 on 4x RTX 3090 via QEngine v2.5.0.",
+        "best_for": "Fastest verified DeepSeek-V4.1-Flash-1214 setup on consumer GPUs.",
+        "pros": [
+          "94.4 R1 / 91.2 C1 with 326.0 / 274.2 tok/s prefill",
+          "827.5 W avg, 61 C Core / 66 C VRAM junction"
+        ],
+        "cons": [
+          "UD-IQ2_XXS uses 2-bit-class MoE quantization; 343.7 GB pack on disk"
+        ],
+        "key_advantages": [
+          "83.3-83.6% DSpark speculative acceptance rate on 4x SM86"
+        ]
+      },
+      "launch_recipe": {
+        "title": "QEngine v2.5.0 4x 3090 Launch (DSV4_NC=4, 262K)",
+        "notes": "Set DSV4_NC=4 and --cpu-threads 16.",
+        "command": "CTX=262144 QENGINE_DIR=/path/to/QEngine MODEL_DIR=/path/to/dsv41-qengine bash examples/launch-dsv41-4x-3090-qengine-iq2xxs.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "dsv41-4x-3090-qengine-iq2xxs-1m",
+      "name": "DeepSeek-V4.1-Flash-1214 (4x RTX 3090 QEngine v2.5.0, 1M)",
+      "tier_champion": false,
+      "badge": "763B 1M Context (92.0 R1 / 88.1 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "4x-rtx-3090",
+        "label": "4x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 4,
+        "vram_gb": 96,
+        "power_cap_w_per_gpu": 310,
+        "power_cap_note": "balanced --mem 1700 (310 W/card, live P0 10,601 MHz GDDR6X)",
+        "interconnect": "2x NVLink4 Pairs + BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "DeepSeek-V4.1-Flash-1214",
+        "checkpoint": "bpx03/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-QEngine (343.7 GB)",
+        "architecture": "763B total incl. Engram table + DSpark",
+        "precision": "UD-IQ2_XXS",
+        "precision_detail": "QEngine v2.5.0 opt-in DSV4_NC=4 (0,5,7,8), cpu-threads=16",
+        "drafter": "Native DSpark",
+        "vision": false,
+        "vision_detail": "Text-only (QEngine)"
+      },
+      "serving": {
+        "engine": "QEngine",
+        "engine_version": "bpx03/QEngine v2.5.0 (2cfbac7, sm_86)",
+        "parallelism": "4x (DSV4_NC=4)",
+        "kv_dtype": "FP8",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 1048576,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 92,
+        "lmx_c1_tps": 88.1,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 92.0 R1 (309.7 PF, 83.52% acc, cmxv3x3a30072pc012np9s5bl) / 88.1 C1 (276.4 PF, 83.27% acc, cmxv3x8nl0075pc01e0s74dac).",
+        "lmx_verified_ids": [
+          "cmxv3x3a30072pc012np9s5bl",
+          "cmxv3x8nl0075pc01e0s74dac"
+        ],
+        "extra_throughput_note": "Only -2.5% R1 / -3.4% C1 drop going from 262K to 1M context."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (QEngine)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Route-margin OFF; DSpark acc 83.5% / 83.3%",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "QEngine gguf_set PASS",
+        "agentic_checks": "OpenAI API",
+        "extra_quality_note": "Route-margin OFF; DSpark acc 83.5% / 83.3%"
+      },
+      "thermals": {
+        "max_temp_c": 62,
+        "thermal_guard_c": 80,
+        "power_note": "827.7 W avg, 62 C peak Core, 66 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "Full 1M context DeepSeek-V4.1-Flash-1214 at 92.0 R1 / 88.1 C1 on 4x RTX 3090.",
+        "best_for": "1M context frontier 763B MoE serving on quad RTX 3090 + 256 GB host RAM.",
+        "pros": [
+          "92.0 R1 / 88.1 C1 at full 1M context ceiling",
+          "827.7 W avg, 62 C Core / 66 C VRAM junction"
+        ],
+        "cons": [
+          "UD-IQ2_XXS 2-bit-class MoE quantization"
+        ],
+        "key_advantages": [
+          "Near-flat decode speed across 262K -> 1M context"
+        ]
+      },
+      "launch_recipe": {
+        "title": "QEngine v2.5.0 4x 3090 1M Launch (DSV4_NC=4)",
+        "notes": "Uses opt-in DSV4_NC=4 with --cpu-threads 16.",
+        "command": "CTX=1048576 QENGINE_DIR=/path/to/QEngine MODEL_DIR=/path/to/dsv41-qengine bash examples/launch-dsv41-4x-3090-qengine-iq2xxs.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "dsv41-3x-3090-qengine-iq2xxs-262k",
+      "name": "DeepSeek-V4.1-Flash-1214 (3x RTX 3090 QEngine v2.5.0, 262K)",
+      "tier_champion": false,
+      "badge": "3x 3090 763B (80.9 R1 / 76.7 C1 @ 262K)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "3x-rtx-3090",
+        "label": "3x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 3,
+        "vram_gb": 72,
+        "power_cap_w_per_gpu": 310,
+        "power_cap_note": "balanced --mem 1700 (310 W/card, live P0 10,601 MHz GDDR6X)",
+        "interconnect": "1x NVLink4 Pair + 1x BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), 16C CPU (--cpu-threads 16)"
+      },
+      "model": {
+        "family": "DeepSeek-V4.1-Flash-1214",
+        "checkpoint": "bpx03/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-QEngine (343.7 GB)",
+        "architecture": "763B total incl. Engram table + DSpark",
+        "precision": "UD-IQ2_XXS",
+        "precision_detail": "QEngine v2.5.0 default DSV4_NC=3 (0,5,7), cpu-threads=16",
+        "drafter": "Native DSpark",
+        "vision": false,
+        "vision_detail": "Text-only (QEngine)"
+      },
+      "serving": {
+        "engine": "QEngine",
+        "engine_version": "bpx03/QEngine v2.5.0 (2cfbac7, sm_86)",
+        "parallelism": "3x (DSV4_NC=3)",
+        "kv_dtype": "FP8",
+        "max_context": 262144,
+        "max_context_label": "262K",
+        "kv_tokens": 262144,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 80.9,
+        "lmx_c1_tps": 76.7,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 80.9 R1 (283.8 PF, 84.05% acc, cmxv3x9nb0079pc01vun8kmur) / 76.7 C1 (247.7 PF, 83.40% acc, cmxv3xa75007cpc01sikalzlc).",
+        "lmx_verified_ids": [
+          "cmxv3x9nb0079pc01vun8kmur",
+          "cmxv3xa75007cpc01sikalzlc"
+        ],
+        "extra_throughput_note": "--cpu-threads 16 (82.0 R1 p3) beat --cpu-threads 24 (69.0 R1 p3) on a 16-core CPU."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "262K fit (QEngine)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Route-margin OFF; DSpark acc 84.1% / 83.4%",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "QEngine gguf_set PASS",
+        "agentic_checks": "OpenAI API",
+        "extra_quality_note": "Route-margin OFF; DSpark acc 84.1% / 83.4%"
+      },
+      "thermals": {
+        "max_temp_c": 62,
+        "thermal_guard_c": 80,
+        "power_note": "637.1 W avg, 62 C peak Core, 70 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "763B DeepSeek-V4.1-Flash-1214 at 80.9 R1 / 76.7 C1 on 3x RTX 3090 (72 GB VRAM).",
+        "best_for": "Three-card RTX 3090 + 256 GB RAM hosts running 763B DeepSeek-V4.1-Flash-1214.",
+        "pros": [
+          "Only 637.1 W avg across 3 cards, 62 C Core / 70 C VRAM",
+          "84.1% DSpark acceptance on reasoning-v1"
+        ],
+        "cons": [
+          "23.1 GiB VRAM used per GPU"
+        ],
+        "key_advantages": [
+          "Matches 4x NVLink4 scaling efficiently (85.7% of 4x R1 with 75% of GPUs)"
+        ]
+      },
+      "launch_recipe": {
+        "title": "QEngine v2.5.0 3x 3090 Launch (262K)",
+        "notes": "Keep --cpu-threads equal to physical core count (16).",
+        "command": "CTX=262144 QENGINE_DIR=/path/to/QEngine MODEL_DIR=/path/to/dsv41-qengine bash examples/launch-dsv41-3x-3090-qengine-iq2xxs.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "dsv41-3x-3090-qengine-iq2xxs-1m",
+      "name": "DeepSeek-V4.1-Flash-1214 (3x RTX 3090 QEngine v2.5.0, 1M)",
+      "tier_champion": true,
+      "badge": "3x 3090 Tier Champion (84.5 R1 / 76.8 C1 @ 1M)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "3x-rtx-3090",
+        "label": "3x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 3,
+        "vram_gb": 72,
+        "power_cap_w_per_gpu": 310,
+        "power_cap_note": "balanced --mem 1700 (310 W/card, live P0 10,601 MHz GDDR6X)",
+        "interconnect": "1x NVLink4 Pair + 1x BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), 16C CPU (--cpu-threads 16)"
+      },
+      "model": {
+        "family": "DeepSeek-V4.1-Flash-1214",
+        "checkpoint": "bpx03/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-QEngine (343.7 GB)",
+        "architecture": "763B total incl. Engram table + DSpark",
+        "precision": "UD-IQ2_XXS",
+        "precision_detail": "QEngine v2.5.0 default DSV4_NC=3 (0,5,7), cpu-threads=16",
+        "drafter": "Native DSpark",
+        "vision": false,
+        "vision_detail": "Text-only (QEngine)"
+      },
+      "serving": {
+        "engine": "QEngine",
+        "engine_version": "bpx03/QEngine v2.5.0 (2cfbac7, sm_86)",
+        "parallelism": "3x (DSV4_NC=3)",
+        "kv_dtype": "FP8",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 1048576,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 84.5,
+        "lmx_c1_tps": 76.8,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 84.5 R1 (282.8 PF, 82.84% acc, cmxv3xark007fpc01tv2gqkf0) / 76.8 C1 (244.8 PF, 82.15% acc, cmxv3xbct007ipc01pre3ur5a).",
+        "lmx_verified_ids": [
+          "cmxv3xark007fpc01tv2gqkf0",
+          "cmxv3xbct007ipc01pre3ur5a"
+        ],
+        "extra_throughput_note": "Default 3-GPU QEngine v2.5.0 layout hits 84.5 R1 at full 1M context."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (QEngine)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Route-margin OFF; DSpark acc 82.8% / 82.2%",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "QEngine gguf_set PASS",
+        "agentic_checks": "OpenAI API",
+        "extra_quality_note": "Route-margin OFF; DSpark acc 82.8% / 82.2%"
+      },
+      "thermals": {
+        "max_temp_c": 62,
+        "thermal_guard_c": 80,
+        "power_note": "645.9 W avg, 62 C peak Core, 70 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "3x RTX 3090 tier champion: 763B DeepSeek-V4.1-Flash-1214 at 84.5 R1 / 76.8 C1 with 1M context.",
+        "best_for": "Running 1M-context DeepSeek-V4.1-Flash-1214 on three 24 GB GPUs.",
+        "pros": [
+          "84.5 R1 / 76.8 C1 at full 1M context ceiling",
+          "645.9 W avg, 62 C Core / 70 C VRAM"
+        ],
+        "cons": [
+          "UD-IQ2_XXS 2-bit-class MoE quantization"
+        ],
+        "key_advantages": [
+          "Full 1M context at 72 GB aggregate VRAM"
+        ]
+      },
+      "launch_recipe": {
+        "title": "QEngine v2.5.0 3x 3090 1M Launch",
+        "notes": "Keep --cpu-threads 16 on 16-core hosts.",
+        "command": "CTX=1048576 QENGINE_DIR=/path/to/QEngine MODEL_DIR=/path/to/dsv41-qengine bash examples/launch-dsv41-3x-3090-qengine-iq2xxs.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "dsv41-2x-5060ti-basalt-stq275-1m-vis",
+      "name": "DeepSeek-V4.1-Flash-1214 (2x RTX 5060 Ti Basalt STQ-2.750bpw, 1M + Vis)",
+      "tier_champion": false,
+      "badge": "763B 1M at 104 W (26.7 R1 / 26.1 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "2x-rtx-5060-ti",
+        "label": "2x RTX 5060 Ti",
+        "arch": "SM120",
+        "gpu_count": 2,
+        "vram_gb": 32,
+        "power_cap_w_per_gpu": 180,
+        "power_cap_note": "180 W/card (Card A +375/+5750 P0 16,876 MHz, Card B stock P0 14,001 MHz)",
+        "interconnect": "PCIe Gen4 x8 PHB + BAR1-P2P (14.05 GB/s uni/bi)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s) for MoE overflow and host tables"
+      },
+      "model": {
+        "family": "DeepSeek-V4.1-Flash-1214",
+        "checkpoint": "florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt (STQ-2.750bpw)",
+        "architecture": "763B total incl. Engram table + Vision + DSpark",
+        "precision": "STQ-2.750bpw",
+        "precision_detail": "STQ-2.750bpw (~185 GiB active, 96.71% pub. Top-1, Q6_K Engram)",
+        "drafter": "Bundled DSpark",
+        "vision": true,
+        "vision_detail": "Dynamic Vision ON"
+      },
+      "serving": {
+        "engine": "Basalt",
+        "engine_version": "jesdga95/basalt v0.10.0",
+        "parallelism": "2x Split Mode (--ple-io direct)",
+        "kv_dtype": "FP8",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 1048576,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 26.7,
+        "lmx_c1_tps": 26.1,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 26.7 R1 (40.9 PF, 306/398 = 76.88% acc, cmxv4zaf4007wpc01k87ag7w6) / 26.1 C1 (34.9 PF, 357/417 = 85.61% acc, cmxv4zbcu007zpc01vxwp6ehl).",
+        "lmx_verified_ids": [
+          "cmxv4zaf4007wpc01k87ag7w6",
+          "cmxv4zbcu007zpc01vxwp6ehl"
+        ],
+        "extra_throughput_note": "2.1x faster than 6x 3090 llama.cpp (12.8 / 12.1) at 6.7x lower GPU wattage (104.0 vs 692.7 W)."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (FP8 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "Published 10-domain Top-1: 96.71% (Q6_K Engram)",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "STQ-2.750bpw pack",
+        "agentic_checks": "Dynamic Vision + DSpark",
+        "extra_quality_note": "Published 10-domain Top-1: 96.71% (Q6_K Engram)"
+      },
+      "thermals": {
+        "max_temp_c": 42,
+        "thermal_guard_c": 80,
+        "power_note": "104.0 W avg, 42 C peak Core, 42 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "763B DeepSeek-V4.1-Flash-1214 with 1M context and Vision at 26.7 R1 / 26.1 C1 on 104 W.",
+        "best_for": "Whisper-quiet, low-wattage 1M + Vision 763B inference on dual 16 GB Blackwell cards.",
+        "pros": [
+          "104.0 W avg, <= 42 C Core and VRAM junction",
+          "85.61% DSpark accept on code-v1; 2.1x faster than 6x 3090 llama.cpp"
+        ],
+        "cons": [
+          "Must use --gpu-mode split (peer mode OOMs on 2x 16 GB)",
+          "35-41 tok/s prompt prefill"
+        ],
+        "key_advantages": [
+          "Zero-spill ~185 GiB active footprint inside 247 GiB usable RAM"
+        ]
+      },
+      "launch_recipe": {
+        "title": "Basalt v0.10.0 Split 1M Launch (2x RTX 5060 Ti)",
+        "notes": "Uses --ple-io direct and --vision dynamic.",
+        "command": "MODEL_DIR=/path/to/dsv41-stq bash examples/launch-dsv41-2x-5060ti-basalt-stq275-1m.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "dsv41-6x-3090-llamacpp-iq2xxs-262k-vis",
+      "name": "DeepSeek-V4.1-Flash-1214 (6x RTX 3090 llama.cpp UD-IQ2_XXS, 262K + Vis)",
+      "tier_champion": false,
+      "badge": "Reference llama.cpp + DSpark (12.8 R1 / 12.1 C1)",
+      "verified_date": "2026-12-19",
+      "hardware": {
+        "tier_id": "6x-rtx-3090",
+        "label": "6x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 6,
+        "vram_gb": 144,
+        "power_cap_w_per_gpu": 300,
+        "power_cap_note": "balanced --mem 1700 --worker-cap 1830 (Main 310 W / Worker 280 W, P0 10,601 MHz)",
+        "interconnect": "3x NVLink4 Pairs + BAR1 PCIe P2P (32 GiB ReBAR)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "DeepSeek-V4.1-Flash-1214",
+        "checkpoint": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF (UD-IQ2_XXS + Q5_K Engram)",
+        "architecture": "763B total incl. Q5_K Engram mmap + Vision + DSpark",
+        "precision": "UD-IQ2_XXS",
+        "precision_detail": "Unsloth shards 1-5 + Q5_K Engram (--ple mmap, --lazy-mode on, ot15w)",
+        "drafter": "dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf",
+        "vision": true,
+        "vision_detail": "mmproj-F16.gguf"
+      },
+      "serving": {
+        "engine": "llama.cpp",
+        "engine_version": "ggml-org/llama.cpp a537792 (sm_86)",
+        "parallelism": "6x Layer Split + ot15w CPU-MoE",
+        "kv_dtype": "Q8_0",
+        "max_context": 262144,
+        "max_context_label": "262K",
+        "kv_tokens": 262144,
+        "max_num_seqs": 1
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 12.8,
+        "lmx_c1_tps": 12.1,
+        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 12.8 R1 (126.0 PF, 656/1099 = 59.69% acc, cmxv8twfq008rpc01kbhour9d) / 12.1 C1 (104.4 PF, 628/1181 = 53.18% acc, cmxv8tx98008upc01ku9cmix8).",
+        "lmx_verified_ids": [
+          "cmxv8twfq008rpc01kbhour9d",
+          "cmxv8tx98008upc01ku9cmix8"
+        ],
+        "extra_throughput_note": "3x faster prefill than 2x 5060 Ti Basalt STQ (126.0 vs 40.9 tok/s), 7.4x slower decode than QEngine v2.5.0."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "262K fit (Q8_0 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": null,
+        "nll_delta_vs_ref": "17*23=391 sanity PASS",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "17*23=391 PASS",
+        "agentic_checks": "Vision + DSpark Q8_0 ON",
+        "extra_quality_note": "17*23=391 sanity PASS"
+      },
+      "thermals": {
+        "max_temp_c": 42,
+        "thermal_guard_c": 80,
+        "power_note": "692.7 W avg, 42 C peak Core, 52 C peak VRAM junction, 0 Xids"
+      },
+      "summary": {
+        "headline": "Upstream llama.cpp reference for DeepSeek-V4.1-Flash-1214 with Vision and DSpark Q8_0 on 6x RTX 3090.",
+        "best_for": "Reproducible upstream llama.cpp baseline with Vision and Q5_K mmap Engram.",
+        "pros": [
+          "126.0 / 104.4 tok/s prefill, 42 C Core / 52 C VRAM at 692.7 W",
+          "Reuses shards 2-5 from the QEngine pack"
+        ],
+        "cons": [
+          "12.8 / 12.1 tok/s decode; ot10w/ot12w and 1M OOM'd",
+          "Cannot use MXFP8 Engram in llama.cpp"
+        ],
+        "key_advantages": [
+          "First verified 6x RTX 3090 llama.cpp + DSpark + Vision DSv4.1-1214 run"
+        ]
+      },
+      "launch_recipe": {
+        "title": "llama.cpp a537792 Reference Launch (6x RTX 3090, ot15w)",
+        "notes": "Use Q5_K/Q6_K/Q8_0 Engram via --ple (never MXFP8).",
+        "command": "MODEL_SHARD1=/path/to/00001-of-00006.gguf PLE_SHARD6=/path/to/Q5_K-00006.gguf DSPARK_GGUF=/path/to/dspark-Q8_0.gguf MMPROJ_GGUF=/path/to/mmproj-F16.gguf bash examples/launch-dsv41-6x-3090-llamacpp-ot15w-262k-dspark.sh"
+      },
+      "related_repos": [
+        {
+          "label": "sm86-sm120-frontier-moe-tuning",
+          "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
         }
       ]
     }

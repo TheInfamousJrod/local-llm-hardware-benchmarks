@@ -31,6 +31,7 @@ TIER_ORDER = [
     "2x-rtx-5060-ti",
     "1x-rtx-3090",
     "2x-rtx-3090",
+    "3x-rtx-3090",
     "4x-rtx-3090",
     "6x-rtx-3090",
     "1x-rtx-5090",

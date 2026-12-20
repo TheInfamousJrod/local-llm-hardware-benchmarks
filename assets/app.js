@@ -6,6 +6,7 @@
     "2x-rtx-5060-ti": "#c026d3",
     "1x-rtx-3090": "#f97316",
     "2x-rtx-3090": "#10b981",
+    "3x-rtx-3090": "#14b8a6",
     "4x-rtx-3090": "#0ea5e9",
     "6x-rtx-3090": "#eab308",
     "1x-rtx-5090": "#f43f5e",
@@ -292,7 +293,7 @@
     });
 
     // Model families
-    const famOrder = ["Qwen4-35B-A3B", "Inkling-2-Mini", "Inkling-2-Mini-Prime", "Muse-Glimmer-1.5-30B", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
+    const famOrder = ["Qwen4-35B-A3B", "Inkling-2-Mini", "Inkling-2-Mini-Prime", "Muse-Glimmer-1.5-30B", "NemoChonk-Nano-95B-A7B-Preview", "DeepSeek-V4.1-Flash-1214", "Hydra-1-Flash", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
     const famIdx = (x) => {
       const i = famOrder.indexOf(x);
       return i === -1 ? 99 : i;
@@ -313,7 +314,7 @@
     });
 
     // Precision
-    const precOrder = ["BF16", "FP8", "INT8", "INT6", "NVFP4", "GGUF", "EXL3", "AWQ"];
+    const precOrder = ["BF16", "FP8", "INT8", "INT6", "NVFP4", "MXFP4", "STQ-2.750bpw", "Q8_0", "Q6_K", "Q4_K_XL", "Q4_K", "UD-IQ2_XXS", "GGUF", "EXL3", "AWQ"];
     const precIdx = (x) => {
       const i = precOrder.indexOf(x);
       return i === -1 ? 99 : i;
