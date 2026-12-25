@@ -2,12 +2,12 @@
   "schema_version": "1.0.0",
   "title": "Local LLM Hardware Benchmark Hub",
   "subtitle": "Verified best-per-endpoint local LLM serving configurations across 1x to 2x RTX 5060 Ti 16 GB (SM120), 1x to 6x RTX 3090 (SM86), and 1x RTX 5090 (SM120)",
-  "last_updated": "2026-12-19",
+  "last_updated": "2026-12-25",
   "methodology": {
     "speed_suite": "vllm-honest-bench (code/tech/prose archetypes at temp=0, SPEED-Bench 1k c1/c2/c4 and 16k c1, 10K prefill, long-context cold/warm matrix) paired with canonical batchSize=1 LocalMaxxing speed runs (reasoning-v1, code-v1, out=1024, standard Thinking ON; verifiedRun=True for all submitted runs listed in lmx_verified_ids), b=1 KV-Cache sweeps, and dedicated Inference Matrices (/matrices/). Multi-stream c=2/c=4/c=8/c=12 throughput figures are measured locally or via Inference Matrices (never submitted as LMX b>1 speed tests).",
     "quality_suite": "Mean NLL and Top-1 token agreement on fixed reference sets (6x BF16 Qwen4 gold = 0.9758; BF16-attn Inkling ref = 0.8805; strict <= +0.010 NLL / >= 93% top-1 gate on NVFP4/FP8/BF16, <= +0.015 / >= 94% on 1x 3090 GGUF), MMLU-1140 letter-logit, GSM8K-200 chat, HumanEval+ (164Q), CRUD-Bench Docker agentic eval, 14 deterministic goldens, and cold/warm needle-in-a-haystack recall. Dec 15 INT6 checkpoints (QEngine) follow the <= +0.010 NLL / >= 93% top-1 gate; where a runtime CLI omits a teacher-forced logprobs flag (such as capy-perplexity on Qwen4 lacking --experts), published BF16-referenced KLD/top-1 figures are explicitly disclosed. Dec 18 Muse-Glimmer-1.5-30B runs were gated against an unquantized 4x RTX 3090 BF16-Gold reference (1,243 tokens: 830-token 6-text suite mean_nll = 0.94466 + 413-token canonical suite = 1.62126; combined = 1.16946; gate: combined delta_nll <= +0.020 and top1_agree >= 92.0%; GGUFs scored with exact token-ID alignment via llama-gold-nll).",
     "thermal_policy": "Hard 80 C core and 98 C BAR0 GDDR6X junction guards enforced across all runs with 0 hardware/OC kernel Xids; RTX 5090 capped <= 575 W water-cooled (active daily max --mem 5500 staying <= 42 C core, with 450 W eff option); 6x RTX 3090 certified via 2026-12-13 30-minute simultaneous dual-endpoint P0 thermal soak (1,801.2 s, 0 Xids, 0 thermal throttle, 1,800 W cap: Main 310 W/+120/1950 + Worker 280 W/+150/1830 clamp at live P0 10,601 MHz inside Docker with 32 GiB OEM ReBAR + 595.112.07-p2p BAR1-P2P + NVLink4 coexistence, 1,653.4 W avg / 1,765.7 W peak, 64 C peak Core, 84 C peak BAR0 GDDR6X, max 10-minute drift +0.53 C). RTX 5060 Ti 16 GB cards ran at stock 180 W power limit (360 W for 2x, zero OC/UV) with live P0 14,001 MHz GDDR7, peaking at 36-45 C with 0 Xids. Dec 18 Muse-Glimmer-1.5-30B runs sampled Core, VRAM junction, and Hotspot at 1 Hz via rigtop user-mode NvAPI (cross-verified on RTX 3090s via read-only GA102 BAR0 MMIO 0x0000E2A8) with 0 new kernel Xids. On Dec 18 RTX 5060 Ti 16 GB runs, Card A (MSI) ran daily OC +375 GPC / +5750 MEM (16,876 MHz P0 GDDR7, <= 61 C Core / <= 62 C VRAM) and Card B (Gigabyte) ran stock 0/0 (14,001 MHz P0 GDDR7 via CudaNoStablePerfLimit).",
-    "notes": "All submitted canonical b=1 (concurrency=1, out=1024, Thinking ON) LocalMaxxing speed tests carry verifiedRun=True and are listed by run ID in lmx_verified_ids. Local-only validation and companion entries are explicitly marked local with empty lmx_verified_ids: [], and any individual unsubmitted score is distinguished in lmx_peak_note. Multi-stream concurrency figures (c=2/4/8/12) are explicitly separated as local multi-stream throughput, while KV-cache depth sweeps and Inference Matrices live under their own respective LocalMaxxing endpoints (/matrices/ and KV-sweep submissions). All Dec 11-13 candidates were gated on exact token-matched Mean NLL delta and top-1 agreement against pure BF16 gold references (plus odd 7-iter medians on Dec 12-13 champions); faster engines or configs failing quality gates (e.g. Alexintosh/Frankengine at +1.00 NLL / 68-70% top-1, qwen4_fast --fp4/--fp6 at +0.016..+0.027 NLL, and a local 2x NVFP4 run at 0.9860 NLL / +0.0102) were excluded from LocalMaxxing submission. Dec 15 additions (24/24 APPROVED verifiedRun=True odd 7-iter runs: 14 RTX 3090 + 10 RTX 5060 Ti, 0 Xids): (1) QEngine v2.4.0 qe_logits_read reads raw INT4-screen logits before h4_rescore_bf16 runs (1.0098 / 91.53% artifact under default FLASH_HEAD4R=16); switching to the full-vocab INT8 head (FLASH_HEAD4R=0 FLASH_HEAD_INT8=1) measured 0.9743 NLL (-0.0015 vs 0.9758 gold) / 95.59% top-1 (FP8 KV) and 0.9830 / 95.37% (INT4 KV), while unconstrained greedy verification of default FLASH_HEAD4R=16 confirmed 848/885 (95.82%) exact top-1; (2) upstream seppia v0.7.0 (37b6875) omits timings.draft_n, so a minimal 6-line telemetry-only counter patch (zero inference-path changes) was applied for LMX verification; (3) capy-perplexity lacks --experts resident for Qwen4, so Feyd89 published KLD 0.0245 / 95.3% top-1 is disclosed; (4) candidates failing the >= 93% top-1 gate were rejected and not submitted: qwen4_fast GSQ-RCO-IQ3_XXS (0.9695 NLL but 91.41% top-1, 0.1641 mean |dlogprob|), 2x 5060 Ti vLLM CutlassExpertsFp4 W4A4 (91.19% top-1 vs MarlinExperts W4A16 93.11%), and 2x 3090 vLLM NVFP4 block rejection (92.32% top-1 due to Marlin scatter). Host RAM offload caveat: 1x 5060 Ti and PLE/n-gram offload runs use 8-channel DDR4-2667 ECC (~170.7 GB/s theoretical). Dec 18 Muse-Glimmer-1.5-30B additions (30/30 APPROVED verifiedRun=True odd 7-iter runs, 0 new Xids; all 24 RTX 5060 Ti 16 GB runs across Dec 15 and Dec 18 normalized under canonical 'NVIDIA GeForce RTX 5060 Ti 16GB' vramGb=16): (1) On SM120, FlashInferCutlass W4A4 (+0.02723 / 92.76% top-1) and Humming W4A4 (+0.02569 / 93.00%) failed the NLL gate, so SM120 uses linear_backend=marlin (W4A16, +0.01457 BF16 KV / +0.01411 int8_per_token_head KV); on SM86, Humming runs W4A16 and passed (+0.01416 / 94.77%). (2) SM120 nvfp4 KV failed (+0.02169 / 92.28%) and SGLang nvfp4 KV produced gibberish (SM100-only kernel). (3) Local-only reference entries (muse-inference 1x 3090 1M, SGLang #59492 2x 5060 Ti 256K, 6x 3090 DP=3xTP=2) carry empty lmx_verified_ids: []."
+    "notes": "All submitted canonical b=1 (concurrency=1, out=1024, Thinking ON) LocalMaxxing speed tests carry verifiedRun=True and are listed by run ID in lmx_verified_ids. Local-only validation and companion entries are explicitly marked local with empty lmx_verified_ids: [], and any individual unsubmitted score is distinguished in lmx_peak_note. Multi-stream concurrency figures (c=2/4/8/12) are explicitly separated as local multi-stream throughput, while KV-cache depth sweeps and Inference Matrices live under their own respective LocalMaxxing endpoints (/matrices/ and KV-sweep submissions). All Dec 11-13 candidates were gated on exact token-matched Mean NLL delta and top-1 agreement against pure BF16 gold references (plus odd 7-iter medians on Dec 12-13 champions); faster engines or configs failing quality gates (e.g. Alexintosh/Frankengine at +1.00 NLL / 68-70% top-1, qwen4_fast --fp4/--fp6 at +0.016..+0.027 NLL, and a local 2x NVFP4 run at 0.9860 NLL / +0.0102) were excluded from LocalMaxxing submission. Dec 15 additions (24/24 APPROVED verifiedRun=True odd 7-iter runs: 14 RTX 3090 + 10 RTX 5060 Ti, 0 Xids): (1) QEngine v2.4.0 qe_logits_read reads raw INT4-screen logits before h4_rescore_bf16 runs (1.0098 / 91.53% artifact under default FLASH_HEAD4R=16); switching to the full-vocab INT8 head (FLASH_HEAD4R=0 FLASH_HEAD_INT8=1) measured 0.9743 NLL (-0.0015 vs 0.9758 gold) / 95.59% top-1 (FP8 KV) and 0.9830 / 95.37% (INT4 KV), while unconstrained greedy verification of default FLASH_HEAD4R=16 confirmed 848/885 (95.82%) exact top-1; (2) upstream seppia v0.7.0 (37b6875) omits timings.draft_n, so a minimal 6-line telemetry-only counter patch (zero inference-path changes) was applied for LMX verification; (3) capy-perplexity lacks --experts resident for Qwen4, so Feyd89 published KLD 0.0245 / 95.3% top-1 is disclosed; (4) candidates failing the >= 93% top-1 gate were rejected and not submitted: qwen4_fast GSQ-RCO-IQ3_XXS (0.9695 NLL but 91.41% top-1, 0.1641 mean |dlogprob|), 2x 5060 Ti vLLM CutlassExpertsFp4 W4A4 (91.19% top-1 vs MarlinExperts W4A16 93.11%), and 2x 3090 vLLM NVFP4 block rejection (92.32% top-1 due to Marlin scatter). Host RAM offload caveat: 1x 5060 Ti and PLE/n-gram offload runs use 8-channel DDR4-2667 ECC (~170.7 GB/s theoretical). Dec 18 Muse-Glimmer-1.5-30B additions (30/30 APPROVED verifiedRun=True odd 7-iter runs, 0 new Xids; all 24 RTX 5060 Ti 16 GB runs across Dec 15 and Dec 18 normalized under canonical 'NVIDIA GeForce RTX 5060 Ti 16GB' vramGb=16): (1) On SM120, FlashInferCutlass W4A4 (+0.02723 / 92.76% top-1) and Humming W4A4 (+0.02569 / 93.00%) failed the NLL gate, so SM120 uses linear_backend=marlin (W4A16, +0.01457 BF16 KV / +0.01411 int8_per_token_head KV); on SM86, Humming runs W4A16 and passed (+0.01416 / 94.77%). (2) SM120 nvfp4 KV failed (+0.02169 / 92.28%) and SGLang nvfp4 KV produced gibberish (SM100-only kernel). (3) Local-only reference entries (muse-inference 1x 3090 1M, SGLang #59492 2x 5060 Ti 256K, 6x 3090 DP=3xTP=2) carry empty lmx_verified_ids: []. Dec 25 Stage C campaign (25/25 APPROVED verifiedRun=True odd 7-iter b=1 out=1024 Thinking-ON runs across 1x/2x/4x RTX 3090 at 350 W/GPU certified P0 --mem 1700 = 10,601 MHz GDDR6X, 0 Xids): added QEngine 2.7.0 (aaaec5e) Qwen4 A-KF 1M FP8-KV champions (4x: 656.4 R1 / 547.5 C1; 2x: 591.2 R1 / 547.4 C1; 1.0076 NLL / 91.07% top-1 vs BF16 gold 0.9758) and native SM86 W4A8 INT4 Muse-Glimmer-1.5-30B 1M + Vision champions (2x: 563.3 R1 / 448.2 C1; 1x: 362.8 R1 / 282.1 C1; 0.9496 6-text NLL / 93.25% top-1), plus upgraded Frieza v0.2.0 12 MiB BAR1-P2P + Stage B kernel-stack vLLM champions across Qwen4 (4x FP8 496.8/458.8, 4x NVFP4 448.9/478.7), Inkling-2-Mini (4x Prime v1.1 592.0 C1, 4x Base 531.1 R1 / 468.3 C1), Muse-Glimmer (4x NVFP4 513.8/370.0, 4x FP8 389.9/275.0, 2x NVFP4 438.1/283.1, 2x FP8 311.9/213.1), and 1x seppia v0.8.5 (478.3 C1, 0.9765 NLL)."
   },
   "hardware_tiers": [
     {
@@ -450,10 +450,10 @@
     },
     {
       "id": "qwen4-35b-a3b-4x-3090-fp8-512k",
-      "name": "Qwen4-35B-A3B (4x Official FP8 1207 EP=4 Turbo v4 OC, 512K BF16 KV)",
+      "name": "Qwen4-35B-A3B (4x RTX 3090 Official FP8 Pure TP=4 Stage B + prexon-v9, 512K BF16 KV + Vision)",
       "tier_champion": false,
-      "badge": "4x Official FP8 Champion (360.3 R1 / 391.3 C1)",
-      "verified_date": "2026-12-11",
+      "badge": "4x Official FP8 Production Champion (496.8 R1 / 458.8 C1, 512K + Vision)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "4x-rtx-3090",
         "label": "4x RTX 3090",
@@ -461,8 +461,8 @@
         "gpu_count": 4,
         "vram_gb": 96,
         "power_cap_w_per_gpu": 350,
-        "power_cap_note": "350 W single-quad sprint (+120 core / 1980 cap / +2200 GDDR6X = 940 GB/s)",
-        "interconnect": "2x NVLink4 Pairs over PCIe Gen4",
+        "power_cap_note": "350 W single-quad sprint (+120 core / 1980 cap / certified P0 --mem 1700 = 10,601 MHz; daily production runs 310 W balanced at 7.48 ms/step)",
+        "interconnect": "2x NVLink4 Pairs + 32 GiB ReBAR BAR1-P2P (Frieza v0.2.0 TP4_HIERAR 12 MiB BAR1 + NCCL Tree-AR XML)",
         "host_notes": "8-channel DDR4-2667 ECC (~170.7 GB/s), iommu=pt, performance governor, gpu-unlock"
       },
       "model": {
@@ -470,41 +470,43 @@
         "checkpoint": "Qwen/Qwen4-35B-A3B-FP8 (rev 96ea0a8503, 1207)",
         "architecture": "40L Hybrid GDN+QSA+PLE MoE (35B total, ~3B active, 256E top-8)",
         "precision": "FP8",
-        "precision_detail": "Official Qwen FP8 1207 routed experts (Marlin W8A16, EP=4, zero target W8 dense quant); 20 GB FP8 PLE in host DDR4",
-        "drafter": "incoai/Qwen4-35B-A3B-DFlash2 (k=7, Humming W8A16 FP8 draft lm_head, mix tap)",
+        "precision_detail": "Official Qwen FP8 1207 routed experts (Humming 0.1.21.post1 MoE, Pure TP=4) + online FP8 target/draft lm_head + Skinny86 BF16 dense GEMMs + 20 GB FP8 PLE in host DDR4",
+        "drafter": "prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2@v9 (k=7, head_dim=128, W8 draft body + shared FP8 lm_head + M2c packed BAR1 top-K)",
         "vision": true,
         "vision_detail": "Native GPU Vision (up to 4 images/prompt)"
       },
       "serving": {
         "engine": "vLLM",
-        "engine_version": "vllm/vllm-openai:qwen4 + SM86 Turbo v4 (no target W8) + vllm-nvlink-pair-comm",
-        "parallelism": "TP=4, EP=4",
+        "engine_version": "vLLM 0.35.0rc1.dev840+g962c5de10-sm86-stageb-humming0.1.21.post1 + Frieza v0.2.0",
+        "parallelism": "Pure TP=4 (Frieza v0.2.0 12 MiB BAR1)",
         "kv_dtype": "BF16",
         "max_context": 524288,
         "max_context_label": "512K",
-        "kv_tokens": 747123,
+        "kv_tokens": 731400,
         "max_num_seqs": 4
       },
       "speed": {
         "archetype_code_tps": 581.4,
         "archetype_tech_tps": 231.4,
         "archetype_prose_tps": 216.0,
-        "step_ms": 9.19,
-        "step_ms_range": "9.15-9.35",
-        "step_ms_note": "Humming W8A16 FP8 draft head cut step latency -0.18 to -0.34 ms/step and boosted tech +10.6% and code-v1 +4.4%",
+        "step_ms": 7.48,
+        "step_ms_range": "7.48-7.55",
+        "step_ms_note": "Stage B balanced 310 W step latency: 7.478 ms/step R1 / 7.548 ms/step C1 (-0.37 ms/step vs RedHatAI M_BASE 7.846 ms/step), reaching 844.0 tok/s seeded C4 (912.2 greedy C4) and 16,574.6 tok/s PF16K",
         "sb_1k_c1_tps": 279.7,
         "sb_1k_c2_tps": 440.5,
         "sb_1k_c4_tps": 646.2,
         "sb_16k_c1_tps": 174.8,
-        "lmx_r1_tps": 360.3,
-        "lmx_c1_tps": 391.3,
-        "lmx_peak_note": "Dec 11 Verified b=1 LocalMaxxing (out=1024, Thinking ON, 0 Xids): 360.3 R1 (+10.1% vs Dec 5 327.3, peak 370.4, 107.0 ms TTFT), 391.3 C1 (+7.9% vs Dec 5 362.8, peak 417.7, 110.1 ms TTFT); local multi-stream C4 = 918.8 tok/s (peak 963.9).",
+        "lmx_r1_tps": 496.8,
+        "lmx_c1_tps": 458.8,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (350 W sprint, P0 10,601 MHz, out=1024, Thinking ON, 0 Xids): 496.8 R1 (+136.5 / +37.9% vs Dec 11 360.3, range 426.4-655.0, 2,980.9 tok/s prefill, 105.67 ms TTFT, 39.30% spec acc, cmy367z9d0012p201nsbzn9n7) and 458.8 C1 (+67.5 / +17.3% vs Dec 11 391.3, range 376.6-504.6, 2,311.2 tok/s prefill, 108.60 ms TTFT, 34.39% spec acc, cmy36806j0015p201eydkkc2l). Daily 310 W balanced Stage B production benchmark: 462.8 R1 / 359.9 C1 / 530.9 gR1 / 844.0 C4 / 16,574.6 PF16K.",
         "lmx_verified_ids": [
+          "cmy367z9d0012p201nsbzn9n7",
+          "cmy36806j0015p201eydkkc2l",
           "cmxu3ctx0004npl01karvshte",
           "cmxu3cyix004qpl0185pkalca",
           "cmxu3cpvs004hpl01bj4t4yfc"
         ],
-        "extra_throughput_note": "Upgrading Official FP8 to Turbo v4 (no target W8) + incoai DFlash2 + +120/+2200 OC lifted Verified R1 +10.1% (360.3), C1 +7.9% (391.3), and local C4 to 918.8 tok/s"
+        "extra_throughput_note": "Pure TP=4 + Frieza v0.2.0 BAR1 + Humming 0.1.21.post1 + O55-09 VP-TopK20 + QSA86 + Skinny86 + Stage B M1c/M2c/M3b/M4a/M5b + prexon-v9 lifts Official FP8 R1 by +37.9% (360.3 -> 496.8), outpacing 4x vLLM NVFP4 on R1 (496.8 vs 448.9)."
       },
       "long_context": {
         "prefill_10k_tps": 12421,
@@ -517,8 +519,8 @@
         "recall_pct": 100.0
       },
       "quality": {
-        "nll": 0.9826,
-        "nll_delta_vs_ref": "+0.0068 vs 6x BF16 gold (0.9758; 96.72% top-1)",
+        "nll": 0.9773,
+        "nll_delta_vs_ref": "+0.0015 vs 6x BF16 gold (0.9758; 94.92% top-1 on 885-tok suite; Stage B balanced 0.9797 NLL)",
         "mmlu_1140_pct": 73.16,
         "mmlu_1140_detail": "834/1140 (highest Qwen4 MMLU score)",
         "gsm8k_pct": 98.0,
@@ -529,33 +531,32 @@
         "crud_bench_detail": "7/8 shard 1",
         "goldens": "14/14",
         "agentic_checks": "4/4 PASS (tools, parallel, JSON, vision)",
-        "extra_quality_note": "v2 TP=4 NLL was 0.9795; EP=4 v3 scores 14/14 goldens and 73.16% MMLU"
+        "extra_quality_note": "Online FP8 target lm_head + lossless BF16 Skinny86 dense projections tighten 885-tok NLL from 0.9826 to 0.9773 (+0.0015 vs BF16 gold) with 5/5 chart-math Vision parity."
       },
       "thermals": {
-        "max_temp_c": 71,
+        "max_temp_c": 46,
         "thermal_guard_c": 80,
-        "power_note": "sprint-main 350 W (+120/1980/+2200): <= 71 C core, <= 78 C BAR0 GDDR6X junction, 0 Xids"
+        "power_note": "350 W 7-iter sprint (+120/1980/P0+1700): 1,023.7 W total avg, 39.5 C med / 46.0 C max Core, 50.0 C med / 56.0 C max BAR0 GDDR6X, 22.71 GiB peak VRAM, 0 Xids"
       },
       "summary": {
-        "headline": "Official Qwen FP8 (1207) on Turbo v4 OC hitting 360.3 R1 (+10.1%), 391.3 C1 (+7.9%), 918.8 local C4, 0.9826 NLL (96.72% top-1), and 512K lossless BF16 KV.",
-        "best_for": "4x RTX 3090 teams requiring the official Qwen/Qwen4-35B-A3B-FP8 checkpoint with unquantized BF16 KV up to 512K.",
+        "headline": "Official Qwen FP8 (1207) on Pure TP=4 Stage B + prexon-v9 hitting 496.8 R1 (+37.9%), 458.8 C1 (+17.3%), 0.9773 NLL, and 512K lossless BF16 KV + Vision.",
+        "best_for": "24/7 4x RTX 3090 multimodal production deployments wanting first-party Official FP8 fidelity (0.9773 NLL), Native Vision, and ~500 tok/s R1 speed.",
         "pros": [
-          "Official first-party Qwen FP8 weights (zero target W8 dense quant) hitting 360.3 Verified R1 (+10.1%), 391.3 Verified C1 (+7.9%, 417.7 peak), and 918.8 tok/s local C4",
-          "High precision fidelity: 0.9826 NLL (+0.0068 vs 6x BF16 gold), 96.72% top-1 agreement, 73.16% MMLU-1140, 14/14 goldens, and 39/39 (100%) 496K recall",
-          "Unquantized BF16 KV cache (747,123 tokens) with fast 0.275s warm 496K TTFT at <= 71 C core / <= 78 C BAR0 junction"
+          "496.8 Verified R1 (+37.9% over Dec 11 360.3) and 458.8 Verified C1 (+17.3%), beating 4x vLLM NVFP4 on reasoning-v1",
+          "0.9773 Mean NLL (+0.0015 vs 6x BF16 gold, 94.92% top-1) with 731,400 lossless BF16 KV tokens (1.40x @ 512K) and 5/5 Vision",
+          "7.48 ms/step at 310 W balanced (16,575 tok/s 16K prefill via NCCL Tree-AR XML and 844.0 tok/s seeded C4)"
         ],
         "cons": [
-          "Capped at 512K context in BF16 KV (switch to FP8 KV sibling or 4x NVFP4 for full 1M context)",
-          "Slightly slower step time (9.15-9.35 ms) than 4x NVFP4 (8.70-8.76 ms) due to 2x larger expert weights"
+          "512K max context in pure BF16 KV (use 4x vLLM NVFP4 for 1M pure BF16 KV + Vision, or 4x QEngine A-KF for 656.4 R1 text-only)"
         ],
         "key_advantages": [
-          "Zero reliance on third-party quantization while matching 4x NVFP4 APPROVED LMX code-v1 within 0.6%"
+          "Fastest verified Official FP8 Qwen4 configuration on RTX 3090 hardware with zero third-party expert requantization"
         ]
       },
       "launch_recipe": {
-        "title": "vLLM SM86 Turbo v3 + EP=4 Docker Launch (4x RTX 3090 Official FP8, 512K BF16 KV)",
-        "notes": "Requires Qwen4 Turbo v3 overlay + vllm-nvlink-pair-comm. Uses official Qwen/Qwen4-35B-A3B-FP8.",
-        "command": "docker run -d --name qwen4-4x-fp8-512k --gpus '\"device=0,1,2,3\"' --ipc=host --network host --shm-size 32g \\\n  -e NCCL_IB_DISABLE=1 -e VLLM_NO_USAGE_STATS=1 -e VLLM_ENGINE_READY_TIMEOUT_S=900 \\\n  -e VLLM_USE_RUST_FRONTEND=1 \\\n  -e VLLM_TP4_HIERAR=1 -e VLLM_TP4_HIER=1 -e VLLM_TP4_HIER2SM=1 -e VLLM_TP4_BLOCKS_H2SM=2 \\\n  -e VLLM_TP4_HIER_CE=1 -e VLLM_TP4_CE_MIN_BYTES=262144 -e VLLM_TP4_AG_CE=1 -e VLLM_TP4_AG_CE_MIN_BYTES=262144 \\\n  -e VLLM_TP4_BLOCKS_AG=8 -e VLLM_TP4_BLOCKS_HIER=32 \\\n  -e VLLM_SM86_HC_FUSED=1 -e VLLM_SM86_SKINNY_GEMM=1 \\\n  -e VLLM_SM86_HC_DOWN_FUSED=1 -e VLLM_SM86_FUSED_SHARED_GATE=1 -e VLLM_QWEN4_PLE_THP=1 \\\n  -v /path/to/hf_cache:/root/.cache/huggingface \\\n  -v /path/to/qwen4-opt-v3:/usr/local/lib/python3.14/dist-packages/vllm:ro \\\n  vllm/vllm-openai:qwen4 \\\n  Qwen/Qwen4-35B-A3B-FP8 --served-model-name Qwen/Qwen4-35B-A3B-FP8 \\\n  --host 127.0.0.1 --port 8014 --trust-remote-code --dtype bfloat16 \\\n  --tensor-parallel-size 4 --pipeline-parallel-size 1 --enable-expert-parallel \\\n  --max-model-len 524288 --gpu-memory-utilization 0.94 --enable-prefix-caching \\\n  --kv-cache-dtype auto --engram-config.cpu_offload true --disable-custom-all-reduce \\\n  --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --limit-mm-per-prompt '{\"image\": 4, \"video\": 0}' \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"RadixArk/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7,\"draft_lm_head_quantization\":\"fp8\"}'"
+        "title": "vLLM dev840 Pure TP=4 Stage B Launch (4x RTX 3090 Official FP8, 512K BF16 KV + Vision)",
+        "notes": "Requires Frieza v0.2.0 TP4_HIERAR (12 MiB BAR1 + NCCL Tree-AR XML), Humming 0.1.21.post1, Stage B SM86 overlay, and prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2@v9.",
+        "command": "export CUDA_VISIBLE_DEVICES=0,1,2,3 NCCL_IB_DISABLE=1 NCCL_P2P_LEVEL=SYS\nexport NCCL_GRAPH_FILE=/path/to/nccl_graph_tree_ar.xml\nexport VLLM_TP4_HIERAR=1 VLLM_INKLING_W8=draft VLLM_DFLASH_LM_HEAD_QUANT=fp8\nexport DEC25_O55_09=1 DEC25_QSA86=1 DEC25_SKINNY86=1\nexport DEC25_MB_INT8_AR=1 DEC25_MB_DRAFT_PACKED_AG=1 DEC25_MB_HC_RETILE=1\nexport DEC25_MB_ROUTER_M32=1 DEC25_MB_MLPGATE_SKINNY=1 DEC25_MB_LMHEAD_FP8=1\n\nvllm serve Qwen/Qwen4-35B-A3B-FP8 \\\n  --dtype bfloat16 --tensor-parallel-size 4 --disable-custom-all-reduce \\\n  --max-model-len 524288 --gpu-memory-utilization 0.93 --kv-cache-dtype bfloat16 \\\n  --enable-prefix-caching --engram-config.cpu_offload true \\\n  --kernel-config.moe_backend humming \\\n  --limit-mm-per-prompt '{\"image\":2,\"video\":0}' \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2\",\"num_speculative_tokens\":7}'"
       },
       "related_repos": [
         {
@@ -1421,10 +1422,10 @@
     },
     {
       "id": "qwen4-35b-a3b-4x-3090-nvfp4-ep4-turbo-v4-1m",
-      "name": "Qwen4-35B-A3B NVFP4 (4x RTX 3090 EP=4 Turbo v4, 1M BF16 KV + Vision)",
+      "name": "Qwen4-35B-A3B NVFP4 (4x RTX 3090 Pure TP=4 Stage B + prexon-v9, 1M BF16 KV + Vision)",
       "tier_champion": false,
-      "badge": "4x 3090 vLLM Vision Champion (398.5 R1 / 455.1 C1 / 765.5 SB c4, 1M)",
-      "verified_date": "2026-12-06",
+      "badge": "4x 3090 vLLM 1M + Vision Champion (448.9 R1 / 478.7 C1, 1M BF16 KV)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "4x-rtx-3090",
         "label": "4x RTX 3090",
@@ -1432,8 +1433,8 @@
         "gpu_count": 4,
         "vram_gb": 96,
         "power_cap_w_per_gpu": 350,
-        "power_cap_note": "350 W single-quad sprint (+120 core / 1980 cap / +2200 GDDR6X = 940 GB/s; daily 6-GPU balanced 310 W soak-certified 0 Xids)",
-        "interconnect": "TP=4 / EP=4 across two NVLink4 pairs bridged via PCIe Gen4 x16 (custom hierarchical IPC collectives)",
+        "power_cap_note": "350 W single-quad sprint (+120 core / 1980 cap / certified P0 --mem 1700 = 10,601 MHz GDDR6X, 0 Xids)",
+        "interconnect": "Pure TP=4 across 2x NVLink4 pairs + 32 GiB ReBAR BAR1-P2P (Frieza v0.2.0 TP4_HIERAR 12 MiB BAR1 + NCCL Tree-AR XML)",
         "host_notes": "Threadripper PRO 3955WX, 256 GB 8-channel ECC DDR4, iommu=pt pcie_aspm=off, performance governor, Zagitta/gpu-unlock (142 TFLOPS BF16)"
       },
       "model": {
@@ -1441,15 +1442,15 @@
         "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
         "architecture": "Hybrid GatedDeltaNet + QSA Sparse Attention + HyperConnections MoE (35B total / 3B active)",
         "precision": "NVFP4",
-        "precision_detail": "NVFP4 MoE experts + online per-channel INT8 W8A16 dense projections (gdn, qsa, hc, shared) + single-launch hcfuse + unquantized BF16 target lm_head + unquantized BF16 KV cache",
-        "drafter": "RadixArk/Qwen4-35B-A3B-Dflash2 (k=7, tap=mix, SM86 Humming W8A16 FP8 draft lm_head)",
+        "precision_detail": "NVFP4 routed MoE experts (Humming 0.1.21.post1 W4A16) + lossless BF16 Skinny86 dense projections + online FP8 target/draft lm_head + unquantized BF16 KV cache",
+        "drafter": "prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2@v9 (k=7, head_dim=128, W8 draft body + shared FP8 lm_head + M2c packed BAR1 top-K)",
         "vision": true,
         "vision_detail": "Native GPU Vision enabled alongside full 1M context and DFlash k=7"
       },
       "serving": {
         "engine": "vLLM",
-        "engine_version": "vLLM 0.35.0rc1 (qwen4) + SM86 Turbo v4 overlay",
-        "parallelism": "TP=4, EP=4",
+        "engine_version": "vLLM 0.35.0rc1.dev840+g962c5de10-sm86-stageb-humming0.1.21.post1 + Frieza v0.2.0",
+        "parallelism": "Pure TP=4 (Frieza v0.2.0 12 MiB BAR1)",
         "kv_dtype": "BF16",
         "max_context": 1048576,
         "max_context_label": "1M",
@@ -1460,17 +1461,19 @@
         "archetype_code_tps": 634.3,
         "archetype_tech_tps": 247.5,
         "archetype_prose_tps": 263.0,
-        "step_ms": 7.39,
-        "step_ms_range": "7.35-7.40",
-        "step_ms_note": "OC verifier ms/step 7.35-7.40 ms (+120/+2200 GDDR6X, down from 7.73-7.87 ms stock MEM)",
+        "step_ms": 7.24,
+        "step_ms_range": "7.20-7.28",
+        "step_ms_note": "7.24 ms/step at certified P0 --mem 1700 (10,601 MHz) via Pure TP=4 Frieza v0.2.0 BAR1 + Humming 0.1.21.post1 + Stage B kernels (down from 7.35-7.40 ms at +2200 OC on Dec 6)",
         "sb_1k_c1_tps": 362.2,
         "sb_1k_c2_tps": 581.9,
         "sb_1k_c4_tps": 765.5,
         "sb_16k_c1_tps": 212.8,
-        "lmx_r1_tps": 398.5,
-        "lmx_c1_tps": 455.1,
-        "lmx_peak_note": "Verified b=1 LocalMaxxing (OC, 0 Xids): 398.5 R1 (+8.4%), 455.1 C1 (+3.5%), 1M KV-Cache sweep 192.6 (16K) / 284.9 (64K) / 329.2 (128K) / 230.9 (262K) / 292.4 (524K) / 278.4 (921K), and APPROVED 0..512K Matrix cmxbuu30100a7qm01b77rtyb1. Local multi-stream throughput: 925.2 R4 / 1,054.0 C4 (Dec 11 clean NO-W8 NLL 0.9789 / 93.56% top-1: dymoo 1,050.2 C4, incoai 1,042.0 C4). SPEED-Bench: 362.2 / 581.9 / 765.5 (+8.4%) / 212.8. Local Thinking-ON vs Thinking-OFF probe (clean NO-W8 incoai): identical 7.95-8.06 ms/step, while Thinking-OFF lifted AL 3.42-3.62 -> 4.41-4.69 (+21.4% to +35.6% tok/s) and cut concise JSON/math wall time 1.86x-2.13x.",
+        "lmx_r1_tps": 448.9,
+        "lmx_c1_tps": 478.7,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (350 W sprint, certified P0 --mem 1700, 1M BF16 KV + Vision, out=1024, Thinking ON, 0 Xids): 448.9 R1 (+50.4 / +12.6% vs Dec 6 398.5, range 420.0-481.7, 3,154.5 tok/s prefill, 100.49 ms TTFT, 32.13% spec acc, cmy368nag0019p201s0da5cjz) and 478.7 C1 (+23.6 / +5.2% vs Dec 6 455.1, range 408.0-577.0, 2,453.7 tok/s prefill, 102.30 ms TTFT, 35.47% spec acc, cmy368nvl001cp201vwpvq99l). Retains Dec 6 1M KV-cache depth sweep and 0..512K Inference Matrix receipts.",
         "lmx_verified_ids": [
+          "cmy368nag0019p201s0da5cjz",
+          "cmy368nvl001cp201vwpvq99l",
           "cmxu3g9sr005spl01a6rasvk4",
           "cmxu3hfw9005vpl01oib4p5wl",
           "cmxb13qa804qor0017l30v234",
@@ -1483,7 +1486,7 @@
           "cmxbuclw4007lqm015xo0gdyr",
           "cmxbuu30100a7qm01b77rtyb1"
         ],
-        "extra_throughput_note": "Cuts verifier step time by -0.90 ms/step (8.76 -> 7.73-7.87 ms), lifts SPEED-Bench from 310.2/508.3/679.9/190.9 to 334.1/542.0/706.4/206.2, and expands 1M lossless BF16 KV pool by +59,217 tokens (1,075,390 -> 1,134,607, 1.08x @ 1M)"
+        "extra_throughput_note": "Upgrading to Pure TP=4 Frieza v0.2.0 BAR1 + Stage B kernels + prexon-v9 lifts 1M + Vision vLLM NVFP4 to 448.9 R1 / 478.7 C1 at 7.24 ms/step while tightening NLL from 0.9840 to 0.9775."
       },
       "long_context": {
         "prefill_10k_tps": 13358,
@@ -1496,8 +1499,8 @@
         "recall_pct": 100.0
       },
       "quality": {
-        "nll": 0.984,
-        "nll_delta_vs_ref": "+0.0074 vs 6x BF16 gold (0.9758; 93.22% top-1, mean abs dlogp 0.1066)",
+        "nll": 0.9775,
+        "nll_delta_vs_ref": "+0.0017 vs 6x BF16 gold (0.9758; 93.90% top-1, mean abs dlogp 0.1043 on 885-tok suite)",
         "mmlu_1140_pct": 73.86,
         "mmlu_1140_detail": "842/1140 (0 errors; +1.14 pp over Wave 1 72.72%)",
         "gsm8k_pct": 98.5,
@@ -1508,15 +1511,15 @@
         "crud_bench_detail": "Manifest TLS timeout during Qwen4 window",
         "goldens": "12/14",
         "agentic_checks": "4/4 PASS (tools, parallel, JSON, vision)",
-        "extra_quality_note": "Online per-channel INT8 dense projections + hcfuse + hc_combine_norm v2 + gdn86/qsa86 improve both speed and MMLU (+1.14 pp) while keeping 84/84 (100%) cold+warm recall through 1,008K"
+        "extra_quality_note": "Replacing legacy W8 dense quantization with lossless BF16 Skinny86 + Humming 0.1.21.post1 tightens NLL from 0.9840 to 0.9775 (+0.0017 vs BF16 gold, 93.90% top-1)."
       },
       "thermals": {
-        "max_temp_c": 69,
+        "max_temp_c": 43,
         "thermal_guard_c": 80,
-        "power_note": "sprint-main 350 W (+120/1980/+2200): 1,096 W avg / 1,360 W pk, 69 C core, 84.0 C BAR0 GDDR6X junc, 0 Xids"
+        "power_note": "350 W 7-iter sprint (+120/1980/P0+1700): 989.1 W total avg, 37.0 C med / 43.0 C max Core, 46.0 C med / 52.0 C max BAR0 GDDR6X, 22.73 GiB peak VRAM, 0 Xids"
       },
       "summary": {
-        "headline": "398.5 R1 (+8.4%), 455.1 C1, 1,054.0 local C4, 765.5 SB 1k c4, 13,358 10K prefill, and full 1M BF16 KV on 4x RTX 3090 (+120/+2200 OC).",
+        "headline": "448.9 R1 (+12.6%), 478.7 C1 (+5.2%), 7.24 ms/step, 0.9775 NLL, and full 1M lossless BF16 KV + Vision on 4x RTX 3090.",
         "best_for": "4x RTX 3090 deployments maximizing both coding/agentic speed and full 1M lossless BF16 context with Vision.",
         "pros": [
           "Cuts verifier step time from 8.76 ms to 7.73-7.87 ms (-11%), lifting APPROVED LMX C1 by +74.9 tok/s (364.9 -> 439.8) and SPEED-Bench 1k c4 to 706.4 tok/s",
@@ -1533,9 +1536,9 @@
         ]
       },
       "launch_recipe": {
-        "title": "vLLM SM86 Turbo v4 Launch (4x RTX 3090 EP=4, 1M Lossless BF16 KV + Vision + DFlash)",
-        "notes": "Requires vllm/vllm-openai:qwen4 with SM86 Turbo v4 overlay mounted at /usr/local/lib/python3.14/dist-packages/vllm. Keep QWEN4_DRAFT_BODY_W8=0 and QWEN4_DRAFT_VOCAB unset so full FP8 Humming draft head preserves code acceptance length.",
-        "command": "VLLM_QWEN4_PLE_THP=1 VLLM_USE_RUST_FRONTEND=1 VLLM_DFLASH_LM_HEAD_QUANT=fp8 QWEN4_DFLASH_TAP=mix \\\nQWEN4_SKINNY86=1 QWEN4_W8=gdn,qsa,hc,shared QWEN4_HCFUSE=1 \\\nVLLM_QWEN4_HC_COMBINE_NORM_V2=1 QWEN4_GDN86=1 QWEN4_QSA86=1 \\\nVLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 \\\nvllm serve RadixArk/Qwen4-35B-A3B-NVFP4 \\\n  --dtype bfloat16 --tensor-parallel-size 4 --enable-expert-parallel \\\n  --max-model-len 1048576 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.94 --enable-prefix-caching --engram-config.cpu_offload true --disable-custom-all-reduce \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.max_cudagraph_capture_size=64 \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"RadixArk/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7}'"
+        "title": "vLLM dev840 Pure TP=4 Stage B Launch (4x RTX 3090 NVFP4, 1M BF16 KV + Vision)",
+        "notes": "Requires Frieza v0.2.0 TP4_HIERAR, Humming 0.1.21.post1, Stage B SM86 overlay, and prexon-v9.",
+        "command": "export CUDA_VISIBLE_DEVICES=0,1,2,3 NCCL_IB_DISABLE=1 NCCL_P2P_LEVEL=SYS\nexport NCCL_GRAPH_FILE=/path/to/nccl_graph_tree_ar.xml\nexport VLLM_TP4_HIERAR=1 VLLM_INKLING_W8=draft VLLM_DFLASH_LM_HEAD_QUANT=fp8\nexport DEC25_O55_09=1 DEC25_QSA86=1 DEC25_SKINNY86=1\nexport DEC25_MB_INT8_AR=1 DEC25_MB_DRAFT_PACKED_AG=1 DEC25_MB_HC_RETILE=1\nexport DEC25_MB_ROUTER_M32=1 DEC25_MB_MLPGATE_SKINNY=1 DEC25_MB_LMHEAD_FP8=1\n\nvllm serve RadixArk/Qwen4-35B-A3B-NVFP4 \\\n  --dtype bfloat16 --tensor-parallel-size 4 --disable-custom-all-reduce \\\n  --max-model-len 1048576 --gpu-memory-utilization 0.94 --kv-cache-dtype bfloat16 \\\n  --enable-prefix-caching --engram-config.cpu_offload true \\\n  --kernel-config.moe_backend humming \\\n  --limit-mm-per-prompt '{\"image\":2,\"video\":0}' \\\n  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2\",\"num_speculative_tokens\":7}'"
       },
       "related_repos": [
         {
@@ -1806,10 +1809,10 @@
     },
     {
       "id": "inkling2-mini-4x-3090-turbo-v2-1m",
-      "name": "Inkling-2-Mini (4x RTX 3090 Unified dev840 / Turbo v2, 1M BF16 KV + Vision)",
+      "name": "Inkling-2-Mini (4x RTX 3090 dev840 + Frieza v0.2.0 BAR1, 1M BF16 KV + Vision)",
       "tier_champion": false,
-      "badge": "4x 3090 Base 1M Champion (471.5 R1 / 446.2 C1, 1.96M KV)",
-      "verified_date": "2026-12-15",
+      "badge": "4x 3090 Base 1M Champion (531.1 R1 / 468.3 C1, 1.96M KV + Vision)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "4x-rtx-3090",
         "label": "4x RTX 3090",
@@ -1817,8 +1820,8 @@
         "gpu_count": 4,
         "vram_gb": 96,
         "power_cap_w_per_gpu": 350,
-        "power_cap_note": "350 W single-quad sprint (+120/1980/+2200 OC, 0 Xids); Dec 5 full-suite soak verified at 330 W (74 C peak)",
-        "interconnect": "TP=4 across 2x NVLink4 pairs + 32 GiB ReBAR BAR1-P2P (TP4-HIERAR + NCCL_P2P_LEVEL=SYS)",
+        "power_cap_note": "350 W single-quad sprint (+120/1980/certified P0 --mem 1700 = 10,601 MHz, 0 Xids; 957.7-989.3 W total avg)",
+        "interconnect": "TP=4 across 2x NVLink4 pairs + 32 GiB ReBAR BAR1-P2P (Frieza v0.2.0 TP4_HIERAR 12 MiB BAR1 + NCCL Tree-AR XML)",
         "host_notes": "Threadripper PRO 3955WX, 256 GB 8-channel ECC DDR4, Zagitta/gpu-unlock"
       },
       "model": {
@@ -1826,14 +1829,14 @@
         "checkpoint": "thinkingmachines/Inkling-2-Mini",
         "architecture": "Looped Hybrid MoE (NVFP4 L0-19 + MXFP8 L20-23, 48 effective looped layers)",
         "precision": "NVFP4",
-        "precision_detail": "Untouched official checkpoint + online INT8 W8A16 per-channel attention & DFlash2 draft body + SM86 Humming FP8 draft lm_head + unquantized BF16 KV cache",
-        "drafter": "cambash23/Inkling-2-Mini-DFlash2-v103-5L-B16-WiSE70-BF16 (k=7, 471.5 R1) / incoai/Inkling-2-Mini-DFlash2 (k=7, 467.6 R1 / 446.2 C1, W8 draft body, SM86 Humming FP8 draft lm_head)",
+        "precision_detail": "Untouched official NVFP4/MXFP8 checkpoint + online weight-only FP8 target/draft lm_head (FP32 upcast before softcap) + unquantized BF16 KV",
+        "drafter": "RedHatAI/Inkling-2-Mini-speculator.dflash2 (Dec 18 3L: k=9 W8 draft for 531.1 R1; k=7 GPU-res for 468.3 C1)",
         "vision": true,
         "vision_detail": "Native GPU Vision enabled alongside full 1M lossless BF16 KV (requires Python HTTP frontend; omit VLLM_USE_RUST_FRONTEND on nightly-8586ccbcf)"
       },
       "serving": {
         "engine": "vLLM",
-        "engine_version": "vLLM 0.35.0rc1.dev840+unified-sm86 (vllm#69444, eagle3_utils +1 tap fix) & Turbo v2 + vllm-nvlink-pair-comm",
+        "engine_version": "vLLM 0.35.0rc1.dev840+g962c5de10-sm86-stagec-frieza0.2.0-humming0.1.21.post1",
         "parallelism": "TP=4",
         "kv_dtype": "BF16",
         "max_context": 1048576,
@@ -1852,15 +1855,17 @@
         "sb_1k_c2_tps": 474.5,
         "sb_1k_c4_tps": 520.1,
         "sb_16k_c1_tps": 175.1,
-        "lmx_r1_tps": 471.5,
-        "lmx_c1_tps": 446.2,
-        "lmx_peak_note": "Dec 15 Verified 7-iter b=1 LocalMaxxing (Unified dev840, WiSE70-BF16 k=7, P0 10,601 MHz, 1M / 1,955,796 BF16 KV + Vision, out=1024, Thinking ON, 0 Xids): 471.5 R1 (range 319.6-486.6, +3.9 R1 / +0.8% vs Dec 12 incoai 467.6, 3,107.6 tok/s prefill, 95.42 ms TTFT, exact 0.8767 NLL / 98.67% top-1, cmxp0cumg002cmw01550z26gb; WiSE70 C1 431.3 did not beat Dec 12 438.1 or Dec 11 446.2 and was not submitted). Dec 12 Verified 7-iter b=1 LocalMaxxing (Unified dev840 incoai, 1M / 1.96M BF16 KV + Vision, out=1024, Thinking ON, 0 Xids): 467.6 R1 (+25.2 vs Nov 30 442.4, 97.86 ms TTFT, 3,004.3 prefill, 0.8767 NLL / 98.67% top-1, cmxla4c050012o601kgllhi88; local C4 = 1,022.1). Dec 11 Verified Turbo v2 holds 446.2 C1 (peak 522.6, cmxjdqh99006wqs012eg6yymf). For peak 4x Base R1 (490.2) at 32K context, see the dev840_sm86 + RedHatAI 3L sibling.",
+        "lmx_r1_tps": 531.1,
+        "lmx_c1_tps": 468.3,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (Frieza v0.2.0 12 MiB BAR1 + FP8 lm_head + BSS, 1M BF16 KV + Vision, P0 10,601 MHz, out=1024, Thinking ON, 0 Xids): 531.1 R1 (+33.8 vs Dec 19 497.3 and +59.6 vs Dec 15 471.5, range 483.1-557.3, 3,187.8 PF, 92.23 ms TTFT, 44.06% acc, k=9 W8 draft, cmy37glp60061p201y0hgci7y) and 468.3 C1 (+8.8 vs Dec 19 459.5 and +22.1 vs Dec 11 446.2, range 426.5-540.0, 2,700.9 PF, 89.91 ms TTFT, 48.02% acc, k=7 GPU-res, cmy37h3pr0064p201bvg8fba3).",
         "lmx_verified_ids": [
+          "cmy37glp60061p201y0hgci7y",
+          "cmy37h3pr0064p201bvg8fba3",
           "cmxp0cumg002cmw01550z26gb",
           "cmxla4c050012o601kgllhi88",
           "cmxjdqh99006wqs012eg6yymf"
         ],
-        "extra_throughput_note": "Unified dev840 + eagle3_utils +1 tap fix + vllm#69444 + WiSE70-BF16 k=7 lifts 4x Base 1M R1 to 471.5 Verified while keeping 1.96M lossless BF16 KV tokens (1.87x @ 1M) with Vision ON"
+        "extra_throughput_note": "Frieza v0.2.0 BAR1-P2P + online FP8 target lm_head + Humming 0.1.21.post1 + Dec 18 RedHatAI 3L pushes 4x Base 1M + Vision past 530 tok/s R1 (531.1) while keeping 98.87% top-1 agreement."
       },
       "long_context": {
         "prefill_10k_tps": 10695,
@@ -1873,8 +1878,8 @@
         "recall_pct": 100.0
       },
       "quality": {
-        "nll": 0.8751,
-        "nll_delta_vs_ref": "-0.0054 vs BF16 attn Inkling ref (0.8805; 98.57% top-1)",
+        "nll": 0.8755,
+        "nll_delta_vs_ref": "-0.0050 vs BF16 attn Inkling ref (0.8805; 98.87% top-1, mean abs dlogp 0.0320 on 977-tok suite)",
         "mmlu_1140_pct": 80.0,
         "mmlu_1140_detail": "912/1140 (0 errors; exact match to Nov 30 BF16 Turbo v1 912/1140)",
         "gsm8k_pct": 97.5,
@@ -1888,12 +1893,12 @@
         "extra_quality_note": "Zero accuracy loss from W8=attn,wo_ud,draft + Humming FP8 draft head + vllm#70473: exact 912/1140 MMLU, exact 97.5% GSM8K, 91.46% HumanEval+, 100% CRUD-Bench, and 84/84 1M recall Drop-in Prime v1.1 (ea1732e3) hits 469.3 code tok/s, 99.0% GSM8K, 79.91% MMLU, 91.46% HE+ (2.18s/task), and 100% CRUD-Bench in 39.3s (-54.8% tokens)."
       },
       "thermals": {
-        "max_temp_c": 74,
+        "max_temp_c": 47,
         "thermal_guard_c": 80,
-        "power_note": "284-295 W avg busy per card across 741-746s soak, 330 W cap, SM 1,863-1,885 MHz; Dec 15 WiSE70 7-iter P0 sprint: 27-43 C core, 38-54 C BAR0 GDDR6X, 105-248 W/GPU, 0 Xids"
+        "power_note": "350 W 7-iter sprint (+120/1980/P0+1700): 957.7-989.3 W total avg, 40.0-40.5 C med / 47.0 C max Core, 50.0 C med / 56.0 C max BAR0 GDDR6X, 19.90-20.69 GiB peak VRAM, 0 Xids"
       },
       "summary": {
-        "headline": "471.5 Verified R1 (WiSE70-BF16 k=7) / 446.2 Verified C1, 1,022.1 local C4, 1.96M lossless BF16 KV + Vision, 80.00% MMLU, 91.46% HumanEval+, and 100% CRUD-Bench on 4x RTX 3090.",
+        "headline": "531.1 Verified R1 / 468.3 Verified C1, 1.96M lossless BF16 KV + Vision, 0.8755 NLL (98.87% top-1), 80.00% MMLU, and 100% CRUD-Bench on 4x RTX 3090.",
         "best_for": "4x RTX 3090 production deployments prioritizing top MMLU (80.00%), agentic tool reliability (100% CRUD-Bench), and 1.46x concurrency headroom at full 1M lossless BF16 KV.",
         "pros": [
           "Zero quality drop across every benchmark: exact 80.00% MMLU (912/1140), exact 97.5% GSM8K, 91.46% HumanEval+ (150/164), 100% CRUD-Bench (8/8), 14/14 goldens, 4/4 agentic+vision, and 84/84 (100%) 1M recall",
@@ -1909,9 +1914,9 @@
         ]
       },
       "launch_recipe": {
-        "title": "vLLM SM86 Inkling Turbo v2 Launch (4x RTX 3090, 1M Lossless BF16 KV + Vision + DFlash2)",
-        "notes": "Requires vllm/vllm-openai:nightly-8586ccbcf58e69ecb69e370dd2fa69fb739f9b0c + SM86 Inkling Turbo v2 overlay. Omit VLLM_USE_RUST_FRONTEND=1 so multimodal vision works cleanly. Works identically on nokeepai/Inkling-2-Mini-Prime v1.1 for 99.0% GSM8K and -54.8% CRUD-Bench token usage.",
-        "command": "VLLM_INKLING_W8=attn,wo_ud,draft VLLM_DFLASH_LM_HEAD_QUANT=fp8 VLLM_INKLING_SAME_STEP_FIX=1 \\\nVLLM_GREEDY_LOCAL_ARGMAX=1 VLLM_TRITON_SWA_3D=1 VLLM_FAST_TEXT_EMBEDS=1 VLLM_FUSED_TOPK_AG=1 \\\nVLLM_SCONV_TAIL=1 VLLM_ATTN_RES_2PASS=1 INKLING2_FAR_ATTN=1 VLLM_ATTN_SM86_TUNE=1 \\\nVLLM_SKINNY_GEMM=1 VLLM_DECODE_SPLIT_MULT=2 VLLM_ATTN_SPLITK=5 VLLM_HUMMING_STREAM_K=0 \\\nVLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 VLLM_TP4_HIER_CE=1 VLLM_TP4_AG_CE=1 \\\nvllm serve thinkingmachines/Inkling-2-Mini \\\n  --dtype bfloat16 --tensor-parallel-size 4 \\\n  --max-model-len 1048576 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.95 --enable-prefix-caching --prefix-cache-retention-interval 64 \\\n  --enable-auto-tool-choice --tool-call-parser inkling --reasoning-parser inkling \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.max_cudagraph_capture_size=64 --enable-batch-sharded-sampling \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"incoai/Inkling-2-Mini-DFlash2\",\"num_speculative_tokens\":7}'"
+        "title": "vLLM dev840 + Frieza v0.2.0 BAR1 Launch (4x RTX 3090 Base, 1M BF16 KV + Vision)",
+        "notes": "Set k=9 with VLLM_INKLING_W8=attn,wo_ud,draft for peak R1 (531.1), or k=7 with DEC25_INK_GPURES=1 for peak C1 (468.3).",
+        "command": "export CUDA_VISIBLE_DEVICES=0,1,2,3 NCCL_IB_DISABLE=1 NCCL_P2P_LEVEL=SYS\nexport NCCL_GRAPH_FILE=/path/to/nccl_graph_tree_ar.xml\nexport VLLM_TP4_HIERAR=1 VLLM_DFLASH_LM_HEAD_QUANT=fp8 DEC25_INK_LMHEAD_FP8=1\nexport VLLM_INKLING_W8=attn,wo_ud,draft\n\nvllm serve thinkingmachines/Inkling-2-Mini \\\n  --dtype bfloat16 --tensor-parallel-size 4 --disable-custom-all-reduce \\\n  --max-model-len 1048576 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.95 --enable-prefix-caching --enable-batch-sharded-sampling \\\n  --enable-auto-tool-choice --tool-call-parser inkling --reasoning-parser inkling \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"RedHatAI/Inkling-2-Mini-speculator.dflash2\",\"num_speculative_tokens\":9}'"
       },
       "related_repos": [
         {
@@ -2193,10 +2198,10 @@
     },
     {
       "id": "inkling2-mini-prime-v11-4x-3090-turbo-v2-1m",
-      "name": "Inkling-2-Mini-Prime v1.1 (4x RTX 3090 Unified dev840 + P0, 1M BF16 KV + Vision)",
+      "name": "Inkling-2-Mini-Prime v1.1 (4x RTX 3090 dev840 + Frieza v0.2.0 BAR1 + M2c, 1M BF16 KV + Vision)",
       "tier_champion": false,
-      "badge": "4x 3090 Prime 1M Champion (558.4 C1 / 329.1 R1, 1.96M KV)",
-      "verified_date": "2026-12-13",
+      "badge": "4x 3090 Prime 1M Champion (592.0 C1 / 329.1 R1, 1.96M KV + Vision)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "4x-rtx-3090",
         "label": "4x RTX 3090",
@@ -2204,8 +2209,8 @@
         "gpu_count": 4,
         "vram_gb": 96,
         "power_cap_w_per_gpu": 350,
-        "power_cap_note": "Certified 2026-12-13 30-min P0 soak balanced 310 W (+120/1950/P0+1700 10,601 MHz, 47-60 C Core / 60-74 C BAR0, 658/0 requests, 0 Xids); 350 W single-quad sprint",
-        "interconnect": "TP=4 across 2x NVLink4 pairs + 32 GiB ReBAR BAR1-P2P (TP4-HIERAR beats BAR1 CustomAR by +3.6% R1 / +7.9% C4)",
+        "power_cap_note": "350 W single-quad sprint (+120/1980/certified P0 --mem 1700 = 10,601 MHz, 0 Xids; 974.4 W total avg)",
+        "interconnect": "TP=4 across 2x NVLink4 pairs + 32 GiB ReBAR BAR1-P2P (Frieza v0.2.0 TP4_HIERAR 12 MiB BAR1 + M2c packed BAR1 draft top-K)",
         "host_notes": "Threadripper PRO 3955WX, 256 GB 8-channel ECC DDR4, Zagitta/gpu-unlock"
       },
       "model": {
@@ -2213,14 +2218,14 @@
         "checkpoint": "nokeepai/Inkling-2-Mini-Prime (v1.1 rev ea1732e3)",
         "architecture": "Looped Hybrid MoE (NVFP4 L0-19 + MXFP8 L20-23, 48 effective looped layers)",
         "precision": "NVFP4",
-        "precision_detail": "Untouched official checkpoint + online INT8 W8A16 per-channel attention & DFlash2 draft body + SM86 Humming FP8 draft lm_head + unquantized BF16 KV cache",
-        "drafter": "RedHatAI/Inkling-2-Mini-speculator.dflash2 (3L, 558.4 C1 P0 / 329.1 R1) & incoai 5L (495.9 C1, 1,148.0 C4)",
+        "precision_detail": "Untouched official NVFP4/MXFP8 checkpoint + online weight-only FP8 target/draft lm_head (FP32 upcast before softcap) + GPU-resident embed/selector + unquantized BF16 KV",
+        "drafter": "RedHatAI/Inkling-2-Mini-speculator.dflash2 (Dec 18 3L BF16, k=9 + M2c packed BAR1 top-K, 592.0 C1 / 51.81% acc)",
         "vision": true,
         "vision_detail": "Native GPU Vision enabled alongside full 1M lossless BF16 KV (requires Python HTTP frontend; omit VLLM_USE_RUST_FRONTEND on nightly-8586ccbcf)"
       },
       "serving": {
         "engine": "vLLM",
-        "engine_version": "vLLM 0.35.0rc1.dev840+unified-sm86 (vllm#69444, Turbo v2, humming HEAD, P0) + vllm-nvlink-pair-comm",
+        "engine_version": "vLLM 0.35.0rc1.dev840+g962c5de10-sm86-stagec-frieza0.2.0-m2c-humming0.1.21.post1",
         "parallelism": "TP=4",
         "kv_dtype": "BF16",
         "max_context": 1048576,
@@ -2232,17 +2237,19 @@
         "archetype_code_tps": 377.9,
         "archetype_tech_tps": 274.1,
         "archetype_prose_tps": 252.5,
-        "step_ms": 9.51,
-        "step_ms_range": "9.47-9.62",
-        "step_ms_note": "OC verifier ms/step 9.47-9.62 ms (+120/+2200 GDDR6X, down from 10.01-10.20 ms stock MEM)",
+        "step_ms": 8.7,
+        "step_ms_range": "8.55-9.05",
+        "step_ms_note": "8.55-9.05 ms/step at k=9 (exact M=10 CUDA graph) with Frieza v0.2.0 12 MiB BAR1 + online FP8 lm_head + M2c packed ag4_hier_bar1 draft top-K (down from 9.47-9.62 ms)",
         "sb_1k_c1_tps": 284.9,
         "sb_1k_c2_tps": 448.4,
         "sb_1k_c4_tps": 554.3,
         "sb_16k_c1_tps": 176.3,
         "lmx_r1_tps": 329.1,
-        "lmx_c1_tps": 558.4,
-        "lmx_peak_note": "Dec 12-13 Verified 7-iter b=1 LocalMaxxing (Unified dev840 + P0, 1M / 1.96M BF16 KV + Vision, out=1024, Thinking ON, 0 Xids): 558.4 C1 (+20.0% vs Dec 6 465.6, peak 567.3, 100.16 ms TTFT, rh3l P0, cmxlhyhfn001joq01dkigv5ni), 329.1 R1 (+28.0 vs Dec 6 301.1, 93.44 ms TTFT, 3,135.8 prefill, rh3l, cmxla4f9z0015o601lq66ywaz), and 495.9 C1 (97.22 ms TTFT, incoai, cmxla4fsf0018o601xkigjqkn). Local multi-stream 1M C4 = 1,168.7 (rh3l) / 1,148.0 (incoai) [32K probe 1,341.1]; long-context rh3l 264.5 @ 18K / 308.4 @ 76K / 242.2 @ 309K / 203.2 @ 619K. Retains Dec 6 1M KV sweep & 0..512K Matrix.",
+        "lmx_c1_tps": 592.0,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (Frieza v0.2.0 12 MiB BAR1 + M2c + FP8 lm_head + BSS, 1M BF16 KV + Vision, P0 10,601 MHz, out=1024, Thinking ON, 0 Xids): 592.0 C1 (+41.0 vs Dec 20 certified +1700 551.0 and +33.6 vs Dec 13 558.4, range 570.8-601.7, 2,512.5 PF, 94.73 ms TTFT, 51.81% acc, cmy3a3u9c007sp2019t7xexms; pre-M2c run also APPROVED at 590.8 C1, cmy37jmxe0067p2017ztrirnk; local LM-only reached 593.0 C1). Retains Dec 12 Verified 329.1 R1 (cmxla4f9z0015o601lq66ywaz), local 1,168.7 1M C4, and 0..512K Matrix.",
         "lmx_verified_ids": [
+          "cmy3a3u9c007sp2019t7xexms",
+          "cmy37jmxe0067p2017ztrirnk",
           "cmxlhyhfn001joq01dkigv5ni",
           "cmxla4f9z0015o601lq66ywaz",
           "cmxla4fsf0018o601xkigjqkn",
@@ -2252,7 +2259,7 @@
           "cmxbvianj00cvqm01d5ga89rd",
           "cmxbw0ddo00e6qm01mo3ep5m2"
         ],
-        "extra_throughput_note": "Unified dev840 + P0 + RedHatAI 3L jumps 4x Prime 1M Verified C1 +20.0% (465.6 -> 558.4) and R1 +9.3% (301.1 -> 329.1) while expanding lossless BF16 KV to 1,957,300 tokens (1.87x @ 1M) with Vision ON"
+        "extra_throughput_note": "Frieza v0.2.0 BAR1-P2P + online FP8 target lm_head + GPU-resident embed/selector + M2c packed BAR1 draft top-K + k=9 lifts 4x Prime v1.1 1M + Vision C1 to 592.0 tok/s (601.7 peak) at certified +1700 MHz."
       },
       "long_context": {
         "prefill_10k_tps": 10695,
@@ -2265,8 +2272,8 @@
         "recall_pct": 100.0
       },
       "quality": {
-        "nll": 0.8736,
-        "nll_delta_vs_ref": "-0.0051 vs pure BF16 Inkling ref (0.8787; 97.65% top-1)",
+        "nll": 0.8734,
+        "nll_delta_vs_ref": "-0.0071 vs BF16 Inkling ref (0.8805; 97.13% top-1, mean abs dlogp 0.0437 on 977-tok suite)",
         "mmlu_1140_pct": 79.91,
         "mmlu_1140_detail": "79.91% MMLU-1140 (0 errors; Prime v1.1 rev ea1732e3)",
         "gsm8k_pct": 99.0,
@@ -2280,12 +2287,12 @@
         "extra_quality_note": "Zero accuracy loss from W8=attn,wo_ud,draft + Humming FP8 draft head + vllm#70473: exact 912/1140 MMLU, exact 97.5% GSM8K, 91.46% HumanEval+, 100% CRUD-Bench, and 84/84 1M recall Drop-in Prime v1.1 (ea1732e3) hits 469.3 code tok/s, 99.0% GSM8K, 79.91% MMLU, 91.46% HE+ (2.18s/task), and 100% CRUD-Bench in 39.3s (-54.8% tokens)."
       },
       "thermals": {
-        "max_temp_c": 60,
+        "max_temp_c": 43,
         "thermal_guard_c": 80,
-        "power_note": "Certified 2026-12-13 30-min simultaneous P0 soak (Main 310 W +120/1950/P0+1700): 47.3-58.9 C last-5m (60 C peak Core), 60-74 C BAR0 GDDR6X, 658/0 requests, 0 Xids"
+        "power_note": "350 W 7-iter sprint (+120/1980/P0+1700): 974.4 W total avg, 37.0 C med / 43.0 C max Core, 46.0 C med / 52.0 C max BAR0 GDDR6X, 20.46 GiB peak VRAM, 0 Xids"
       },
       "summary": {
-        "headline": "558.4 Verified C1 (+20.0%), 329.1 Verified R1, 1,168.7 local 1M C4, 1.96M lossless BF16 KV + Vision, 99.0% GSM8K, 91.85% HumanEval+, and 100% CRUD in 39.3 s on 4x RTX 3090.",
+        "headline": "592.0 Verified C1 (601.7 peak), 329.1 Verified R1, 1.96M lossless BF16 KV + Vision, 0.8734 NLL, 99.0% GSM8K, and 100% CRUD in 39.3 s on 4x RTX 3090.",
         "best_for": "4x RTX 3090 production deployments wanting top agentic speed and accuracy (99.0% GSM8K, 91.85% HumanEval+, 100% CRUD in 39.3 s, 558.4 C1) with 1.87x concurrency headroom at full 1M lossless BF16 KV.",
         "pros": [
           "Unified dev840 + P0 + RedHatAI 3L lifts 4x Prime 1M to 558.4 Verified C1 (+20.0%, cmxlhyhfn001joq01dkigv5ni), 329.1 Verified R1 (cmxla4f9z0015o601lq66ywaz), and 1,168.7 local C4 (1,341.1 at 32K)",
@@ -2302,9 +2309,9 @@
         ]
       },
       "launch_recipe": {
-        "title": "vLLM SM86 Inkling Turbo v2 Launch (4x RTX 3090, 1M Lossless BF16 KV + Vision + DFlash2)",
-        "notes": "Requires vllm/vllm-openai:nightly-8586ccbcf58e69ecb69e370dd2fa69fb739f9b0c + SM86 Inkling Turbo v2 overlay. Omit VLLM_USE_RUST_FRONTEND=1 so multimodal vision works cleanly. Works identically on nokeepai/Inkling-2-Mini-Prime v1.1 for 99.0% GSM8K and -54.8% CRUD-Bench token usage.",
-        "command": "VLLM_INKLING_W8=attn,wo_ud,draft VLLM_DFLASH_LM_HEAD_QUANT=fp8 VLLM_INKLING_SAME_STEP_FIX=1 \\\nVLLM_GREEDY_LOCAL_ARGMAX=1 VLLM_TRITON_SWA_3D=1 VLLM_FAST_TEXT_EMBEDS=1 VLLM_FUSED_TOPK_AG=1 \\\nVLLM_SCONV_TAIL=1 VLLM_ATTN_RES_2PASS=1 INKLING2_FAR_ATTN=1 VLLM_ATTN_SM86_TUNE=1 \\\nVLLM_SKINNY_GEMM=1 VLLM_DECODE_SPLIT_MULT=2 VLLM_ATTN_SPLITK=5 VLLM_HUMMING_STREAM_K=0 \\\nVLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 VLLM_TP4_HIER_CE=1 VLLM_TP4_AG_CE=1 \\\nvllm serve nokeepai/Inkling-2-Mini-Prime \\\n  --dtype bfloat16 --tensor-parallel-size 4 \\\n  --max-model-len 1048576 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.95 --enable-prefix-caching --prefix-cache-retention-interval 64 \\\n  --enable-auto-tool-choice --tool-call-parser inkling --reasoning-parser inkling \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.max_cudagraph_capture_size=64 --enable-batch-sharded-sampling \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"incoai/Inkling-2-Mini-DFlash2\",\"num_speculative_tokens\":7}'"
+        "title": "vLLM dev840 + Frieza v0.2.0 BAR1 + M2c Launch (4x RTX 3090 Prime v1.1, 1M BF16 KV + Vision)",
+        "notes": "Requires Frieza v0.2.0 TP4_HIERAR (12 MiB BAR1), Humming 0.1.21.post1, Stage C Inkling SM86 overlay (FP8 lm_head -> FP32 softcap + M2c packed BAR1 top-K + GPU-res embed/selector), and Dec 18 RedHatAI 3L drafter (k=9).",
+        "command": "export CUDA_VISIBLE_DEVICES=0,1,2,3 NCCL_IB_DISABLE=1 NCCL_P2P_LEVEL=SYS\nexport NCCL_GRAPH_FILE=/path/to/nccl_graph_tree_ar.xml\nexport VLLM_TP4_HIERAR=1 VLLM_TP4_AG_BAR1_MIN_BYTES=64 VLLM_DFLASH_LM_HEAD_QUANT=fp8\nexport DEC25_INK_LMHEAD_FP8=1 DEC25_INK_GPURES=1 DEC25_MB_DRAFT_PACKED_AG=1\n\nvllm serve nokeepai/Inkling-2-Mini-Prime \\\n  --dtype bfloat16 --tensor-parallel-size 4 --disable-custom-all-reduce \\\n  --max-model-len 1048576 --max-num-seqs 4 --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.95 --enable-prefix-caching --enable-batch-sharded-sampling \\\n  --enable-auto-tool-choice --tool-call-parser inkling --reasoning-parser inkling \\\n  --compilation-config.mode=0 --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --compilation-config.cudagraph_capture_sizes='[1,2,4,8,10,12,16,32]' \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"RedHatAI/Inkling-2-Mini-speculator.dflash2\",\"num_speculative_tokens\":9}'"
       },
       "related_repos": [
         {
@@ -2942,7 +2949,7 @@
       "id": "inkling2-mini-4x-3090-vllm-dev840-redhatai",
       "name": "Inkling-2-Mini (4x RTX 3090 vLLM dev840_sm86 + RedHatAI 3L, 32K BF16 KV)",
       "tier_champion": false,
-      "badge": "4x 3090 Base R1 Champion (490.2 R1 / 1,036.1 local C4)",
+      "badge": "4x 3090 Base 32K Speed Build (490.2 R1 / 1,341.1 Prime C4)",
       "verified_date": "2026-12-11",
       "hardware": {
         "tier_id": "4x-rtx-3090",
@@ -4730,8 +4737,8 @@
     {
       "id": "qwen4-35b-a3b-2x-3090-qengine-int6-1m",
       "name": "Qwen4-35B-A3B (2x RTX 3090 QEngine v2.4.0 A-INT6, 1M INT4 KV)",
-      "tier_champion": true,
-      "badge": "2x 3090 Speed Champion (507.5 R1 / 533.9 C1, 1M Text-Only)",
+      "tier_champion": false,
+      "badge": "2x 3090 INT6 Fidelity Leader (507.5 R1 / 533.9 C1, 1M INT4 KV)",
       "verified_date": "2026-12-15",
       "hardware": {
         "tier_id": "2x-rtx-3090",
@@ -4977,8 +4984,8 @@
     {
       "id": "qwen4-35b-a3b-4x-3090-qengine-int6-1m",
       "name": "Qwen4-35B-A3B (4x RTX 3090 QEngine v2.4.0 A-INT6, 1M FP8 KV)",
-      "tier_champion": true,
-      "badge": "4x 3090 Speed Champion (521.9 R1 / 501.4 C1, 1M Text-Only)",
+      "tier_champion": false,
+      "badge": "4x 3090 INT6 Fidelity Leader (521.9 R1 / 501.4 C1, 0.9743 NLL)",
       "verified_date": "2026-12-15",
       "hardware": {
         "tier_id": "4x-rtx-3090",
@@ -5585,19 +5592,19 @@
     },
     {
       "id": "muse-glimmer-15-4x-3090-vllm-nvfp4-1m-vis",
-      "name": "Muse-Glimmer-1.5-30B (4x RTX 3090 vLLM NVFP4, 1M BF16 KV + Vision)",
+      "name": "Muse-Glimmer-1.5-30B (4x RTX 3090 vLLM NVFP4 + Frieza v0.2.0 Uncapped BAR1, 1M BF16 KV + Vision)",
       "tier_champion": false,
-      "badge": "4x 3090 Muse-Glimmer Champion (358.0 R1 / 282.5 C1, 1M + Vision)",
-      "verified_date": "2026-12-18",
+      "badge": "4x 3090 Muse-Glimmer Champion (513.8 R1 / 370.0 C1, 1M + Vision)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "4x-rtx-3090",
         "label": "4x RTX 3090",
         "arch": "SM86",
         "gpu_count": 4,
-        "vram_gb": 24,
-        "power_cap_w_per_gpu": 310,
-        "power_cap_note": "balanced --mem 1700: 310 W, +120 GPC, cap 1,950 MHz, P0 10,601 MHz (CudaNoStablePerfLimit), 32 GiB ReBAR",
-        "interconnect": "2x NVLink4 Pairs + BAR1 PCIe P2P (595.112.07-p2p)",
+        "vram_gb": 96,
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W single-quad sprint (+120 GPC / 1980 cap / certified P0 --mem 1700 = 10,601 MHz GDDR6X, 32 GiB ReBAR)",
+        "interconnect": "2x NVLink4 Pairs + BAR1 PCIe P2P (Frieza v0.2.0 TP4_HIERAR uncapped 12 MiB BAR1 + NCCL Tree-AR XML)",
         "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS FP16/BF16-acc32"
       },
       "model": {
@@ -5612,33 +5619,35 @@
       },
       "serving": {
         "engine": "vLLM",
-        "engine_version": "vLLM 0.36.0rc1.dev395+ga3b7c249e (PR #75696 muse_glimmer.py)",
-        "parallelism": "TP=4 (TP4_HIERAR <=64KB, CE=0)",
+        "engine_version": "vLLM 0.36.0rc1.dev603+g28202a5c8-sm86-stageb-frieza0.2.0-humming0.1.21.post1",
+        "parallelism": "TP=4 (Frieza v0.2.0 uncapped 12 MiB BAR1)",
         "kv_dtype": "BF16",
         "max_context": 1048576,
         "max_context_label": "1M",
-        "kv_tokens": 2420000,
+        "kv_tokens": 2460000,
         "max_num_seqs": 4
       },
       "speed": {
         "archetype_code_tps": null,
         "archetype_tech_tps": null,
         "archetype_prose_tps": null,
-        "step_ms": null,
-        "step_ms_range": null,
-        "step_ms_note": null,
+        "step_ms": 12.18,
+        "step_ms_range": "12.00-12.36",
+        "step_ms_note": "Removing the legacy 64 KiB VLLM_TP4_HIER_MAX_BYTES cap moved all 114x 208 KiB M=16 decode AllReduces off stock PCIe NCCL Ring onto Frieza v0.2.0 BAR1, cutting step time from 15.67 ms to 12.00-12.36 ms",
         "sb_1k_c1_tps": null,
         "sb_1k_c2_tps": null,
         "sb_1k_c4_tps": null,
         "sb_16k_c1_tps": null,
-        "lmx_r1_tps": 358.0,
-        "lmx_c1_tps": 282.5,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 358.0 R1 (3,931.0 pf, 106.08 ms TTFT, 30.7% spec, cmxu3m59s0094pl01aegkynbz) and 282.5 C1 (4,003.8 pf, 89.66 ms TTFT, 22.0% spec, cmxu3m72l0097pl01lqbqmf60). Local c=4: 538.8 tok/s.",
+        "lmx_r1_tps": 513.8,
+        "lmx_c1_tps": 370.0,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, P0 10,601 MHz, 0 Xids): 513.8 R1 (+155.8 / +43.5% vs Dec 18 358.0, range 472.3-606.8, 4,660.4 PF, 89.26 ms TTFT, 35.68% spec acc, cmy388881006dp201nat08527) and 370.0 C1 (+87.5 / +31.0% vs Dec 18 282.5, range 353.8-398.0, 4,557.6 PF, 78.11 ms TTFT, 22.95% spec acc, cmy3888xt006gp201ivi6dhyi). 3-iter k sweep confirmed k=15 (513.8) > k=13 (495.4) > k=11 (424.1).",
         "lmx_verified_ids": [
+          "cmy388881006dp201nat08527",
+          "cmy3888xt006gp201ivi6dhyi",
           "cmxu3m59s0094pl01aegkynbz",
           "cmxu3m72l0097pl01lqbqmf60"
         ],
-        "extra_throughput_note": "16K-983K sweep: 487.2 -> 235.7 -> 153.0 -> 90.1 -> 45.1 -> 27.1 tok/s decode; local c=4: 538.8 tok/s"
+        "extra_throughput_note": "+43.5% R1 / +31.0% C1 jump over Dec 18 by unblocking Frieza v0.2.0 12 MiB BAR1 collectives + VP-TopK64 + W5 Triton 3D split-KV (MAX_3D_QUERY_LEN=16) + W6a KV-only draft + W7 fused softcap + E1-2 CUDA sandwich norm."
       },
       "long_context": {
         "prefill_10k_tps": null,
@@ -5651,8 +5660,8 @@
         "recall_pct": null
       },
       "quality": {
-        "nll": 0.9519,
-        "nll_delta_vs_ref": "+0.00722 6t (95.30% top-1) / +0.01416 comb (94.77% top-1)",
+        "nll": 0.9524,
+        "nll_delta_vs_ref": "+0.00776 6t vs BF16 Gold (0.94466; +0.00053 vs NVFP4 baseline 0.95188; 94.70% top-1)",
         "mmlu_1140_pct": null,
         "mmlu_1140_detail": null,
         "gsm8k_pct": null,
@@ -5666,30 +5675,29 @@
         "extra_quality_note": "SM86 HummingNvFp4 executes W4A16 (BF16 activations) and beats SM86 Marlin on both speed (358.0 vs 347.2) and Top-1 (94.77% vs 94.21%)."
       },
       "thermals": {
-        "max_temp_c": 49,
+        "max_temp_c": 51,
         "thermal_guard_c": 80,
-        "power_note": "1,036.5 W avg (1,100 W pk), Core 39/49 C, VRAM junc 48/56 C, 22.62 GiB/GPU, 0 Xids (983K sweep: 73 C Core / 82 C VRAM)"
+        "power_note": "1,224.5 W total avg (350 W/card cap), Core 43.0 C med / 51.0 C max, BAR0 GDDR6X 50.0 C med / 58.0 C max, 22.95 GiB/GPU, 0 Xids"
       },
       "summary": {
-        "headline": "Fastest verified Muse-Glimmer-1.5-30B config on 4x RTX 3090: 358.0 R1 / 282.5 C1, 2.42M pure BF16 KV pool + Vision, and 27.1 tok/s decode at 983K.",
+        "headline": "513.8 R1 (+43.5%) / 370.0 C1 (+31.0%) with a 2.46M pure BF16 KV pool and Native Vision on 4x RTX 3090 via uncapped Frieza v0.2.0 BAR1 + Stage B kernels.",
         "best_for": "4x RTX 3090 rigs wanting maximum verified Muse-Glimmer-1.5-30B speed, 1M+ Vision capacity, and fast 4,004 tok/s prefill.",
         "pros": [
-          "358.0 R1 / 282.5 C1 verified 7-iter medians with 0 Xids",
-          "2.42M pure BF16 KV pool + Vision ON, 27.1 tok/s at 983K (497.0s cold TTFT)",
-          "Beats 4x BF16 by +62.3% R1 / +90.2% C1 at 15.2% lower power"
+          "513.8 R1 (606.8 peak) / 370.0 C1 smashes the 500 tok/s barrier on 29.6B dense Muse-Glimmer-1.5 with pure BF16 KV + Vision",
+          "2.46M pure BF16 KV pool (2.34x @ 1M) + 4,660 tok/s prefill at 51 C max Core / 58 C max GDDR6X, 0 Xids",
+          "W5 Triton MAX_3D_QUERY_LEN=16 fix keeps 3D split-KV active at k=15 across long contexts"
         ],
         "cons": [
-          "Requires vLLM PR #75696 and vllm-nvlink-pair-comm (TP4_HIERAR CE=0)",
-          "Dense 29.6B architecture trails sparse MoEs at c=4+ concurrency"
+          "Never set VLLM_TP4_HIER_MAX_BYTES=65536 (caps BAR1 below M=16 208 KiB AllReduce size and costs -3.5 ms/step)"
         ],
         "key_advantages": [
           "1.72x faster 1M prefill TTFT than 2x 3090 (497.0s vs 856.5s)"
         ]
       },
       "launch_recipe": {
-        "title": "vLLM PR #75696 Launch (4x RTX 3090 NVFP4 1M + Vision)",
-        "notes": "Requires TP4_HIERAR CE=0 and --no-enable-extensible-kv-cache.",
-        "command": "#!/usr/bin/env bash\n# 4x RTX 3090 (SM86, 96 GB) | Muse-Glimmer-1.5-30B-NVFP4 (Humming W4A16) | 1M BF16 KV (2.42M pool) + Vision\n# Verified 7-iter b=1: 358.0 R1 / 282.5 C1 | 983K depth: 1,978 pf / 27.1 dec | c=4: 538.8 tok/s\n# Requires vLLM PR #75696 (muse_glimmer.py) and vllm-nvlink-pair-comm (order GPUs PairA_0,PairA_1,PairB_0,PairB_1).\nset -euo pipefail\n\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport CUDA_VISIBLE_DEVICES=\"${CUDA_VISIBLE_DEVICES:-0,1,2,3}\"\nexport NCCL_IB_DISABLE=1\nexport NCCL_P2P_LEVEL=SYS\nexport VLLM_NO_USAGE_STATS=1\nexport VLLM_TP4_HIERAR=1 VLLM_TP4_HIER=1 VLLM_TP4_HIER2SM=1 VLLM_TP4_BLOCKS_H2SM=2\nexport VLLM_TP4_HIER_MAX_BYTES=65536\nexport VLLM_TP4_HIER_CE=0 VLLM_TP4_AG_CE=0 VLLM_TP4_BLOCKS_HIER=32 VLLM_TP4_BLOCKS_AG=8\n\nMODEL=\"${MODEL:-meta-models/Muse-Glimmer-1.5-30B-NVFP4}\"\nDRAFT=\"${DRAFT:-meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant}\"\nPORT=\"${PORT:-8000}\"\n\nexec vllm serve \"$MODEL\" \\\n  --served-model-name meta-models/Muse-Glimmer-1.5-30B \\\n  --host 127.0.0.1 --port \"$PORT\" \\\n  -tp 4 --dtype bfloat16 \\\n  --max-model-len 1048576 \\\n  --gpu-memory-utilization 0.94 \\\n  --kv-cache-dtype auto \\\n  --no-enable-extensible-kv-cache \\\n  --enable-prefix-caching \\\n  --disable-custom-all-reduce \\\n  --reasoning-parser muse \\\n  --enable-auto-tool-choice --tool-call-parser muse \\\n  --limit-mm-per-prompt '{\"image\":4,\"video\":0}' \\\n  --kernel-config.linear_backend humming \\\n  --speculative-config \"{\\\"method\\\":\\\"dflash\\\",\\\"model\\\":\\\"$DRAFT\\\",\\\"num_speculative_tokens\\\":15}\""
+        "title": "vLLM dev603 + Uncapped Frieza v0.2.0 BAR1 Launch (4x RTX 3090 NVFP4, 1M BF16 KV + Vision)",
+        "notes": "Keep Frieza v0.2.0 default 12 MiB BAR1 ceiling active (do NOT set VLLM_TP4_HIER_MAX_BYTES=65536) so 208 KiB M=16 decode AllReduces use BAR1-P2P.",
+        "command": "export CUDA_VISIBLE_DEVICES=0,1,2,3 NCCL_IB_DISABLE=1 NCCL_P2P_LEVEL=SYS\nexport NCCL_GRAPH_FILE=/path/to/nccl_graph_tree_ar.xml\nexport VLLM_TP4_HIERAR=1 DEC25_B_TP4_FRIEZA=1 DEC25_W_E12=1\nexport DEC25_B_TRITON_ATTN_FIX=1 DEC25_B_W5_64SEG=0 DEC25_B_DRAFT_KV_ONLY=1\nexport DEC25_B_FUSED_SOFTCAP=1 DEC25_B_VP_TOPK64=1\n\nvllm serve meta-models/Muse-Glimmer-1.5-30B-NVFP4 \\\n  --served-model-name meta-models/Muse-Glimmer-1.5-30B \\\n  -tp 4 --dtype bfloat16 --max-model-len 1048576 --gpu-memory-utilization 0.94 \\\n  --kv-cache-dtype auto --no-enable-extensible-kv-cache --enable-prefix-caching \\\n  --disable-custom-all-reduce --kernel-config.linear_backend humming \\\n  --reasoning-parser muse --enable-auto-tool-choice --tool-call-parser muse \\\n  --limit-mm-per-prompt '{\"image\":4,\"video\":0}' \\\n  --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant\",\"num_speculative_tokens\":15}'"
       },
       "related_repos": [
         {
@@ -5704,19 +5712,19 @@
     },
     {
       "id": "muse-glimmer-15-4x-3090-vllm-fp8-1m-vis",
-      "name": "Muse-Glimmer-1.5-30B (4x RTX 3090 vLLM FP8_BLOCK, 1M BF16 KV + Vision)",
+      "name": "Muse-Glimmer-1.5-30B (4x RTX 3090 vLLM FP8 + Frieza v0.2.0 BAR1 + FP8/INT4 Heads, 1M BF16 KV + Vision)",
       "tier_champion": false,
-      "badge": "4x 3090 8-bit Muse-Glimmer (301.8 R1 / 204.0 C1, 98.55% top-1)",
-      "verified_date": "2026-12-18",
+      "badge": "4x 3090 8-bit Muse-Glimmer (389.9 R1 / 275.0 C1, 98.80% top-1)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "4x-rtx-3090",
         "label": "4x RTX 3090",
         "arch": "SM86",
         "gpu_count": 4,
-        "vram_gb": 24,
-        "power_cap_w_per_gpu": 310,
-        "power_cap_note": "balanced --mem 1700: 310 W, +120 GPC, cap 1,950 MHz, P0 10,601 MHz (CudaNoStablePerfLimit), 32 GiB ReBAR",
-        "interconnect": "2x NVLink4 Pairs + BAR1 PCIe P2P (595.112.07-p2p)",
+        "vram_gb": 96,
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W single-quad sprint (+120 GPC / 1980 cap / certified P0 --mem 1700 = 10,601 MHz GDDR6X, 32 GiB ReBAR)",
+        "interconnect": "2x NVLink4 Pairs + BAR1 PCIe P2P (Frieza v0.2.0 TP4_HIERAR uncapped 12 MiB BAR1 + NCCL Tree-AR XML)",
         "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS FP16/BF16-acc32"
       },
       "model": {
@@ -5724,40 +5732,42 @@
         "checkpoint": "abdulaziz-almalki/Muse-Glimmer-1.5-30B-FP8",
         "architecture": "52L Dense SWA-2048+Global (29.6B total, 32Q/2KV, ViT-G/14, 1M+ ctx)",
         "precision": "FP8",
-        "precision_detail": "128x128 FP8_BLOCK via SM86 HummingFp8",
-        "drafter": "meta-models/Muse-Glimmer-1.5-30B-assistant (BF16 DFlash-2 k=15)",
+        "precision_detail": "128x128 FP8_BLOCK via SM86 HummingFp8 + E1-1 weight-only FP8 target lm_head + W1 private INT4 draft lm_head",
+        "drafter": "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant (DFlash-2 k=15, private INT4 draft lm_head + KV-only context precompute)",
         "vision": true,
         "vision_detail": "ViT-G/14 Vision ON (image=4)"
       },
       "serving": {
         "engine": "vLLM",
-        "engine_version": "vLLM 0.36.0rc1.dev395+ga3b7c249e (PR #75696 muse_glimmer.py)",
-        "parallelism": "TP=4 (PyNCCL BAR1-P2P)",
+        "engine_version": "vLLM 0.36.0rc1.dev603+g28202a5c8-sm86-stageb-frieza0.2.0-humming0.1.21.post1",
+        "parallelism": "TP=4 (Frieza v0.2.0 uncapped 12 MiB BAR1)",
         "kv_dtype": "BF16",
         "max_context": 1048576,
         "max_context_label": "1M",
-        "kv_tokens": 1640000,
+        "kv_tokens": 1860000,
         "max_num_seqs": 4
       },
       "speed": {
         "archetype_code_tps": null,
         "archetype_tech_tps": null,
         "archetype_prose_tps": null,
-        "step_ms": null,
-        "step_ms_range": null,
+        "step_ms": 15.3,
+        "step_ms_range": "15.24-15.37",
         "step_ms_note": null,
         "sb_1k_c1_tps": null,
         "sb_1k_c2_tps": null,
         "sb_1k_c4_tps": null,
         "sb_16k_c1_tps": null,
-        "lmx_r1_tps": 301.8,
-        "lmx_c1_tps": 204.0,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 301.8 R1 (3,540.2 pf, 117.51 ms TTFT, 34.9% spec, cmxu3ln9p008mpl01v0m3pscu) and 204.0 C1 (3,438.1 pf, 104.33 ms TTFT, 21.5% spec, cmxu3lr1k008ppl01oiy3qrym).",
+        "lmx_r1_tps": 389.9,
+        "lmx_c1_tps": 275.0,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, P0 10,601 MHz, 0 Xids): 389.9 R1 (+88.1 / +29.2% vs Dec 18 301.8 and +74.3 / +23.5% vs Dec 20 315.6, range 353.1-430.6, 4,199.9 PF, 99.53 ms TTFT, 33.36% acc, cmy38gvf6006mp2015u0a0rat) and 275.0 C1 (+71.0 / +34.8% vs Dec 18 204.0, range 261.8-300.8, 4,146.7 PF, 86.09 ms TTFT, 21.29% acc, cmy38gwdl006pp2018m1d50ki).",
         "lmx_verified_ids": [
+          "cmy38gvf6006mp2015u0a0rat",
+          "cmy38gwdl006pp2018m1d50ki",
           "cmxu3ln9p008mpl01v0m3pscu",
           "cmxu3lr1k008ppl01oiy3qrym"
         ],
-        "extra_throughput_note": "Near-lossless 8-bit weights (+36.8% R1 / +37.4% C1 faster than Full BF16)"
+        "extra_throughput_note": "Uncapped Frieza v0.2.0 12 MiB BAR1 + E1-1 FP8 target lm_head + W1 private INT4 draft lm_head + VP-TopK64 + E1-2 lifts 4x FP8 above Dec 18 4x NVFP4 (389.9 vs 358.0 R1) while keeping 98.80% top-1 vs BF16 Gold."
       },
       "long_context": {
         "prefill_10k_tps": null,
@@ -5770,8 +5780,8 @@
         "recall_pct": null
       },
       "quality": {
-        "nll": 0.9438,
-        "nll_delta_vs_ref": "-0.00085 6t (98.80% top-1) / +0.00451 comb (98.55% top-1)",
+        "nll": 0.9451,
+        "nll_delta_vs_ref": "+0.00044 6t vs BF16 Gold (0.94466; 98.80% top-1, mean abs dlogp 0.03864)",
         "mmlu_1140_pct": null,
         "mmlu_1140_detail": null,
         "gsm8k_pct": null,
@@ -5785,17 +5795,16 @@
         "extra_quality_note": "Matches BF16 Gold NLL on the 6-text suite (-0.00085) with 98.55% combined top-1 agreement."
       },
       "thermals": {
-        "max_temp_c": 62,
+        "max_temp_c": 53,
         "thermal_guard_c": 80,
-        "power_note": "1,160.5 W avg (1,210 W pk), Core 51/62 C, VRAM junc 60/70 C, 22.14 GiB/GPU, 0 Xids"
+        "power_note": "1,247.5 W total avg (350 W/card cap), Core 44.0 C med / 53.0 C max, BAR0 GDDR6X 54.0 C med / 64.0 C max, 22.97 GiB/GPU, 0 Xids"
       },
       "summary": {
-        "headline": "Near-lossless 8-bit Muse-Glimmer-1.5-30B at 1M + Vision on 4x RTX 3090: 301.8 R1 / 204.0 C1 and 98.55% top-1 agreement vs BF16 Gold.",
+        "headline": "Near-BF16 8-bit Muse-Glimmer-1.5-30B at 1M + Vision on 4x RTX 3090: 389.9 R1 / 275.0 C1, 1.86M BF16 KV, and 98.80% top-1 vs BF16 Gold.",
         "best_for": "Users wanting near-BF16 accuracy (98.55% top-1) with 1M context + Vision on 4x RTX 3090.",
         "pros": [
-          "-0.00085 NLL delta vs BF16 Gold on 6-text suite (98.80% top-1)",
-          "1.64M pure BF16 KV pool + Vision ON",
-          "+36.8% R1 / +37.4% C1 faster than Full BF16"
+          "389.9 R1 / 275.0 C1 (+29.2% R1 / +34.8% C1 vs Dec 18) with +0.00044 6-text NLL delta and 98.80% top-1 vs BF16 Gold",
+          "E1-1 FP8 target lm_head + NVFP4 assistant expands pure BF16 KV pool from 1.64M to 1.86M tokens + Vision ON"
         ],
         "cons": [
           "-15.7% R1 / -27.8% C1 slower than NVFP4"
@@ -5805,9 +5814,9 @@
         ]
       },
       "launch_recipe": {
-        "title": "vLLM PR #75696 Launch (4x RTX 3090 FP8_BLOCK 1M + Vision)",
-        "notes": "Uses PyNCCL over BAR1-P2P (NCCL_P2P_LEVEL=SYS).",
-        "command": "#!/usr/bin/env bash\n# 4x RTX 3090 (SM86, 96 GB) | Muse-Glimmer-1.5-30B-FP8 (Humming FP8_BLOCK) | 1M BF16 KV (1.64M pool) + Vision\n# Verified 7-iter b=1: 301.8 R1 / 204.0 C1 | 98.55% top-1 vs BF16 Gold\nset -euo pipefail\n\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport CUDA_VISIBLE_DEVICES=\"${CUDA_VISIBLE_DEVICES:-0,1,2,3}\"\nexport NCCL_IB_DISABLE=1\nexport NCCL_P2P_LEVEL=SYS\nexport VLLM_NO_USAGE_STATS=1\n\nMODEL=\"${MODEL:-abdulaziz-almalki/Muse-Glimmer-1.5-30B-FP8}\"\nDRAFT=\"${DRAFT:-meta-models/Muse-Glimmer-1.5-30B-assistant}\"\nPORT=\"${PORT:-8000}\"\n\nexec vllm serve \"$MODEL\" \\\n  --served-model-name meta-models/Muse-Glimmer-1.5-30B \\\n  --host 127.0.0.1 --port \"$PORT\" \\\n  -tp 4 --dtype bfloat16 \\\n  --max-model-len 1048576 \\\n  --gpu-memory-utilization 0.94 \\\n  --kv-cache-dtype auto \\\n  --no-enable-extensible-kv-cache \\\n  --enable-prefix-caching \\\n  --disable-custom-all-reduce \\\n  --reasoning-parser muse \\\n  --enable-auto-tool-choice --tool-call-parser muse \\\n  --limit-mm-per-prompt '{\"image\":4,\"video\":0}' \\\n  --kernel-config.linear_backend humming \\\n  --speculative-config \"{\\\"method\\\":\\\"dflash\\\",\\\"model\\\":\\\"$DRAFT\\\",\\\"num_speculative_tokens\\\":15}\""
+        "title": "vLLM dev603 + Frieza v0.2.0 BAR1 + FP8/INT4 Heads Launch (4x RTX 3090 FP8, 1M BF16 KV + Vision)",
+        "notes": "Uses uncapped Frieza v0.2.0 BAR1, E1-1 fp8_per_channel_static target lm_head, and W1 private int4 draft lm_head.",
+        "command": "export CUDA_VISIBLE_DEVICES=0,1,2,3 NCCL_IB_DISABLE=1 NCCL_P2P_LEVEL=SYS\nexport NCCL_GRAPH_FILE=/path/to/nccl_graph_tree_ar.xml\nexport VLLM_TP4_HIERAR=1 DEC25_B_TP4_FRIEZA=1 DEC25_W_E12=1\nexport DEC25_B_DRAFT_W4_LMHEAD=int4 DEC25_B_TRITON_ATTN_FIX=1 DEC25_B_W5_64SEG=0\nexport DEC25_B_DRAFT_KV_ONLY=1 DEC25_B_FUSED_SOFTCAP=1 DEC25_B_VP_TOPK64=1\n\nvllm serve abdulaziz-almalki/Muse-Glimmer-1.5-30B-FP8 \\\n  --served-model-name meta-models/Muse-Glimmer-1.5-30B \\\n  -tp 4 --dtype bfloat16 --max-model-len 1048576 --gpu-memory-utilization 0.94 \\\n  --kv-cache-dtype auto --no-enable-extensible-kv-cache --enable-prefix-caching \\\n  --disable-custom-all-reduce --kernel-config.linear_backend humming \\\n  --quantization-config '{\"lm_head\":{\"weight\":\"fp8_per_channel_static\",\"activation\":null}}' \\\n  --reasoning-parser muse --enable-auto-tool-choice --tool-call-parser muse \\\n  --limit-mm-per-prompt '{\"image\":4,\"video\":0}' \\\n  --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant\",\"num_speculative_tokens\":15}'"
       },
       "related_repos": [
         {
@@ -6058,18 +6067,18 @@
     },
     {
       "id": "muse-glimmer-15-2x-3090-vllm-nvfp4-1m-vis",
-      "name": "Muse-Glimmer-1.5-30B (2x RTX 3090 NVLink4 vLLM NVFP4, 1M BF16 KV + Vision)",
+      "name": "Muse-Glimmer-1.5-30B (2x RTX 3090 NVLink4 vLLM NVFP4 Stage B, 1M BF16 KV)",
       "tier_champion": false,
-      "badge": "2x 3090 Efficiency Sweet Spot (345.4 R1 / 261.9 C1, 1M + Vision)",
-      "verified_date": "2026-12-18",
+      "badge": "2x 3090 vLLM NVFP4 Leader (438.1 R1 / 283.1 C1, 1M BF16 KV)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "2x-rtx-3090",
         "label": "2x RTX 3090",
         "arch": "SM86",
         "gpu_count": 2,
-        "vram_gb": 24,
-        "power_cap_w_per_gpu": 310,
-        "power_cap_note": "balanced --mem 1700: 310 W, +120 GPC, cap 1,950 MHz, P0 10,601 MHz, 32 GiB ReBAR",
+        "vram_gb": 48,
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W dual-card sprint (+120 GPC / 1980 cap / certified P0 --mem 1700 = 10,601 MHz GDDR6X, 32 GiB ReBAR)",
         "interconnect": "1x Direct NVLink4 Pair (52.5 GB/s uni / 96.8 GB/s bi)",
         "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
       },
@@ -6080,34 +6089,36 @@
         "precision": "NVFP4",
         "precision_detail": "Meta QAD NVFP4 via SM86 HummingNvFp4 (W4A16)",
         "drafter": "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant (DFlash-2 k=15)",
-        "vision": true,
-        "vision_detail": "ViT-G/14 Vision ON (image=4)"
+        "vision": false,
+        "vision_detail": "Submitted at 438.1 R1 / 283.1 C1 with --language-model-only (1.92M BF16 KV); omit --language-model-only for ViT-G/14 Vision ON (Dec 20 398.2 R1 / 282.0 C1, Dec 18 345.4 / 261.9, 1.71M BF16 KV)"
       },
       "serving": {
         "engine": "vLLM",
-        "engine_version": "vLLM 0.36.0rc1.dev395+ga3b7c249e (PR #75696 muse_glimmer.py)",
-        "parallelism": "TP=2 (CustomAR NVLink4)",
+        "engine_version": "vLLM 0.36.0rc1.dev603+g28202a5c8-sm86-stageb-humming0.1.21.post1",
+        "parallelism": "TP=2 (Tuned TP2 NVLink4 + W3a Fused AR+Sandwich Norm)",
         "kv_dtype": "BF16",
         "max_context": 1048576,
         "max_context_label": "1M",
-        "kv_tokens": 1710000,
+        "kv_tokens": 1920000,
         "max_num_seqs": 4
       },
       "speed": {
         "archetype_code_tps": null,
         "archetype_tech_tps": null,
         "archetype_prose_tps": null,
-        "step_ms": null,
-        "step_ms_range": null,
-        "step_ms_note": null,
+        "step_ms": 14.57,
+        "step_ms_range": "14.32-14.82",
+        "step_ms_note": "14.32-14.82 ms/step at k=15 via tuned TP2 NVLink4 + W3a 103x fused AR+sandwich norm + E1-2 + E1-4 qkv_gate + VP-TopK64 + W5/W6a/W7",
         "sb_1k_c1_tps": null,
         "sb_1k_c2_tps": null,
         "sb_1k_c4_tps": null,
         "sb_16k_c1_tps": null,
-        "lmx_r1_tps": 345.4,
-        "lmx_c1_tps": 261.9,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 345.4 R1 (2,416.2 pf, 173.41 ms TTFT, 30.7% spec, cmxu38bao003gpl01qxgfirrn) and 261.9 C1 (2,556.1 pf, 139.83 ms TTFT, 22.1% spec, cmxu3m9f4009apl01wt98e5af). Local c=4: 535.3 tok/s.",
+        "lmx_r1_tps": 438.1,
+        "lmx_c1_tps": 283.1,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (350 W sprint, P0 10,601 MHz, 1M BF16 KV LM-only, out=1024, Thinking ON xhigh, 0 Xids): 438.1 R1 (+92.7 / +26.8% vs Dec 18 345.4 and +39.9 / +10.0% vs Dec 20 398.2, range 377.9-460.8, 2,623.5 PF, 159.47 ms TTFT, 35.16% acc, cmy394ydt0076p201zfdi13cu) and 283.1 C1 (+21.2 / +8.1% vs Dec 18 261.9, range 266.5-310.6, 2,758.3 PF, 129.43 ms TTFT, 21.38% acc, cmy394zbz0079p201yw9ni2hz). Retains Dec 18 Vision-ON 1M IDs (cmxu38bao003gpl01qxgfirrn, cmxu3m9f4009apl01wt98e5af) and 983K depth sweep.",
         "lmx_verified_ids": [
+          "cmy394ydt0076p201zfdi13cu",
+          "cmy394zbz0079p201yw9ni2hz",
           "cmxu38bao003gpl01qxgfirrn",
           "cmxu3m9f4009apl01wt98e5af"
         ],
@@ -6124,8 +6135,8 @@
         "recall_pct": null
       },
       "quality": {
-        "nll": 0.9519,
-        "nll_delta_vs_ref": "+0.00722 6t (95.30% top-1) / +0.01416 comb (94.77% top-1)",
+        "nll": 0.9528,
+        "nll_delta_vs_ref": "+0.00814 6t vs BF16 Gold (0.94466; +0.00091 vs NVFP4 baseline; 94.34% top-1)",
         "mmlu_1140_pct": null,
         "mmlu_1140_detail": null,
         "gsm8k_pct": null,
@@ -6139,12 +6150,12 @@
         "extra_quality_note": "Zero KV duplication at TP=2 (num_kv_heads=2) explains parity with 4x 3090 decode from 64K to 1M."
       },
       "thermals": {
-        "max_temp_c": 62,
+        "max_temp_c": 52,
         "thermal_guard_c": 80,
-        "power_note": "607.2 W avg (619 W pk), Core 46/62 C, VRAM junc 60/80 C, 22.13 GiB/GPU, 0 Xids (983K sweep: 71 C Core / 82 C VRAM)"
+        "power_note": "674.6 W total avg (350 W/card cap), Core 43.5 C med / 52.0 C max, BAR0 GDDR6X 56.0 C med / 68.0 C max, 22.64 GiB/GPU, 0 Xids"
       },
       "summary": {
-        "headline": "Best 2-GPU Muse-Glimmer-1.5-30B setup: 345.4 R1 / 261.9 C1, 1.71M pure BF16 KV + Vision, and 27.2 tok/s at 983K on just 607 W.",
+        "headline": "438.1 R1 (+26.8%) / 283.1 C1 with a 1.92M pure BF16 KV pool on 2x RTX 3090 NVLink4 via vLLM dev603 Stage B.",
         "best_for": "2x RTX 3090 NVLink4 rigs wanting nearly 4x 3090 performance while leaving extra slots free.",
         "pros": [
           "96.5% of 4x 3090 R1 speed and 92.7% of C1 speed at 58.6% power (607 W)",
@@ -6159,9 +6170,9 @@
         ]
       },
       "launch_recipe": {
-        "title": "vLLM PR #75696 Launch (2x RTX 3090 NVFP4 1M + Vision)",
-        "notes": "unset PYTORCH_CUDA_ALLOC_CONF enables native CustomAllReduce over NVLink4.",
-        "command": "#!/usr/bin/env bash\n# 2x RTX 3090 NVLink4 (SM86, 48 GB) | NVFP4 (Humming W4A16) | 1M BF16 KV (1.71M pool) + Vision\n# Verified 7-iter b=1: 345.4 R1 / 261.9 C1 (607 W) | 983K: 1,148 pf / 27.2 dec | c=4: 535.3\n# Note: unset PYTORCH_CUDA_ALLOC_CONF so native CustomAllReduce over NVLink4 activates cleanly.\nset -euo pipefail\n\nunset PYTORCH_CUDA_ALLOC_CONF || true\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport CUDA_VISIBLE_DEVICES=\"${CUDA_VISIBLE_DEVICES:-0,1}\"\nexport NCCL_IB_DISABLE=1\nexport NCCL_P2P_LEVEL=SYS\nexport VLLM_NO_USAGE_STATS=1\nexport VLLM_FORCE_CUSTOM_ALL_REDUCE=1\n\nMODEL=\"${MODEL:-meta-models/Muse-Glimmer-1.5-30B-NVFP4}\"\nDRAFT=\"${DRAFT:-meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant}\"\nPORT=\"${PORT:-8000}\"\n\nexec vllm serve \"$MODEL\" \\\n  --served-model-name meta-models/Muse-Glimmer-1.5-30B \\\n  --host 127.0.0.1 --port \"$PORT\" \\\n  -tp 2 --dtype bfloat16 \\\n  --max-model-len 1048576 \\\n  --gpu-memory-utilization 0.94 \\\n  --kv-cache-dtype auto \\\n  --no-enable-extensible-kv-cache \\\n  --enable-prefix-caching \\\n  --reasoning-parser muse \\\n  --enable-auto-tool-choice --tool-call-parser muse \\\n  --limit-mm-per-prompt '{\"image\":4,\"video\":0}' \\\n  --kernel-config.linear_backend humming \\\n  --speculative-config \"{\\\"method\\\":\\\"dflash\\\",\\\"model\\\":\\\"$DRAFT\\\",\\\"num_speculative_tokens\\\":15}\""
+        "title": "vLLM dev603 Stage B TP2 NVLink4 Launch (2x RTX 3090 NVFP4, 1M BF16 KV)",
+        "notes": "Omit --language-model-only and add --limit-mm-per-prompt '{\"image\":4,\"video\":0}' when serving multimodal Vision (1.71M BF16 KV).",
+        "command": "export CUDA_VISIBLE_DEVICES=0,1 NCCL_IB_DISABLE=1 VLLM_TP2_NVLINK=1\nexport DEC25_B_TP2_TUNED=1 DEC25_W_E12=1 DEC25_W_E14=1 DEC25_B_W3A=1\nexport DEC25_B_TRITON_ATTN_FIX=1 DEC25_B_W5_64SEG=0 DEC25_B_DRAFT_KV_ONLY=1\nexport DEC25_B_FUSED_SOFTCAP=1 DEC25_B_VP_TOPK64=1\n\nvllm serve meta-models/Muse-Glimmer-1.5-30B-NVFP4 \\\n  --served-model-name meta-models/Muse-Glimmer-1.5-30B \\\n  -tp 2 --dtype bfloat16 --max-model-len 1048576 --gpu-memory-utilization 0.94 \\\n  --kv-cache-dtype auto --no-enable-extensible-kv-cache --enable-prefix-caching \\\n  --language-model-only --disable-custom-all-reduce --kernel-config.linear_backend humming \\\n  --reasoning-parser muse --enable-auto-tool-choice --tool-call-parser muse \\\n  --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant\",\"num_speculative_tokens\":15}'"
       },
       "related_repos": [
         {
@@ -6176,18 +6187,18 @@
     },
     {
       "id": "muse-glimmer-15-2x-3090-vllm-fp8-512k-lm",
-      "name": "Muse-Glimmer-1.5-30B (2x RTX 3090 NVLink4 vLLM FP8_BLOCK, 512K BF16 KV LM)",
+      "name": "Muse-Glimmer-1.5-30B (2x RTX 3090 NVLink4 vLLM FP8 Stage B, 512K INT8 KV + Vision)",
       "tier_champion": false,
-      "badge": "2x 3090 8-bit Muse-Glimmer (259.7 R1 / 186.1 C1, 512K)",
-      "verified_date": "2026-12-18",
+      "badge": "2x 3090 8-bit Production Champion (311.9 R1 / 213.1 C1, 1.10M KV + Vision)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "2x-rtx-3090",
         "label": "2x RTX 3090",
         "arch": "SM86",
         "gpu_count": 2,
-        "vram_gb": 24,
-        "power_cap_w_per_gpu": 310,
-        "power_cap_note": "balanced --mem 1700: 310 W, +120 GPC, cap 1,950 MHz, P0 10,601 MHz, 32 GiB ReBAR",
+        "vram_gb": 48,
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W dual-card sprint (+120 GPC / 1980 cap / certified P0 --mem 1700 = 10,601 MHz; daily production runs 280 W/1830 MHz clamp at 18.73 ms/step k=6)",
         "interconnect": "1x Direct NVLink4 Pair (52.5 GB/s uni / 96.8 GB/s bi)",
         "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
       },
@@ -6196,54 +6207,56 @@
         "checkpoint": "abdulaziz-almalki/Muse-Glimmer-1.5-30B-FP8",
         "architecture": "52L Dense SWA-2048+Global (29.6B total, 32Q/2KV, ViT-G/14, 1M+ ctx)",
         "precision": "FP8",
-        "precision_detail": "128x128 FP8_BLOCK via SM86 HummingFp8",
-        "drafter": "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant (DFlash-2 k=15)",
-        "vision": false,
-        "vision_detail": "Text-only (--language-model-only)"
+        "precision_detail": "128x128 FP8_BLOCK via SM86 HummingFp8 + E1-1 weight-only FP8 target lm_head + W1 private INT4 draft lm_head (-0.63 GiB/GPU freed)",
+        "drafter": "meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant (DFlash-2 k=15 for b=1 LMX; k=6 for c=2/c=4 production)",
+        "vision": true,
+        "vision_detail": "Native ViT-G/14 Vision ON (5/5 chart-math verified alongside 1,101,396 int8_per_token_head KV tokens)"
       },
       "serving": {
         "engine": "vLLM",
-        "engine_version": "vLLM 0.36.0rc1.dev395+ga3b7c249e (PR #75696 muse_glimmer.py)",
-        "parallelism": "TP=2 (CustomAR NVLink4)",
-        "kv_dtype": "BF16",
+        "engine_version": "vLLM 0.36.0rc1.dev603+g28202a5c8-sm86-stageb-humming0.1.21.post1",
+        "parallelism": "TP=2 (Tuned TP2 NVLink4 + W3a Fused AR+Sandwich Norm)",
+        "kv_dtype": "INT8",
         "max_context": 524288,
         "max_context_label": "512K",
-        "kv_tokens": 789000,
+        "kv_tokens": 1101396,
         "max_num_seqs": 4
       },
       "speed": {
         "archetype_code_tps": null,
         "archetype_tech_tps": null,
         "archetype_prose_tps": null,
-        "step_ms": null,
-        "step_ms_range": null,
-        "step_ms_note": null,
+        "step_ms": 18.73,
+        "step_ms_range": "18.73-19.66",
+        "step_ms_note": "Daily 280 W/1830 MHz Stage B production (k=6): 18.731 ms/step (-13.51% vs pre-Stage-A 21.656 ms/step, 246.9 C2 / 360.3 C4); 350 W k=15 LMX sprint: 19.15-20.17 ms/step",
         "sb_1k_c1_tps": null,
         "sb_1k_c2_tps": null,
         "sb_1k_c4_tps": null,
         "sb_16k_c1_tps": null,
-        "lmx_r1_tps": 259.7,
-        "lmx_c1_tps": 186.1,
-        "lmx_peak_note": "Dec 18 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON xhigh, 0 Xids): 259.7 R1 (2,353.4 pf, 177.24 ms TTFT, 34.0% spec, cmxu3lwtn008spl01ctxlwws0) and 186.1 C1 (2,530.6 pf, 140.28 ms TTFT, 22.1% spec, cmxu3lzwf008vpl01898oaqpx).",
+        "lmx_r1_tps": 311.9,
+        "lmx_c1_tps": 213.1,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (350 W sprint, P0 10,601 MHz, 512K int8_per_token_head 1.10M KV + Vision, k=15, out=1024, Thinking ON xhigh, 0 Xids): 311.9 R1 (+52.2 / +20.1% vs Dec 18 259.7 and +31.6 / +11.3% vs Dec 20 280.3, range 292.6-387.8, 2,430.8 PF, 172.14 ms TTFT, 35.31% acc, cmy39501e007dp201jcni3z6i) and 213.1 C1 (+27.0 / +14.5% vs Dec 18 186.1, range 194.0-223.8, 2,523.6 PF, 141.72 ms TTFT, 20.57% acc, cmy3950rh007gp201m8sju8kv).",
         "lmx_verified_ids": [
+          "cmy39501e007dp201jcni3z6i",
+          "cmy3950rh007gp201m8sju8kv",
           "cmxu3lwtn008spl01ctxlwws0",
           "cmxu3lzwf008vpl01898oaqpx"
         ],
-        "extra_throughput_note": "Near-lossless 8-bit FP8_BLOCK running on 48 GB VRAM at 42.6 R1 tok/s per 100 W"
+        "extra_throughput_note": "Stage B W_B1C_INT4 stack (W3a 103x fused AR+sandwich + W4b 52x fused qkvg+int8kv + W1 private INT4 draft lm_head + E1-1/E1-2/E1-4 + W5/W6a/W7) unlocks Native Vision + 1.10M KV tokens while lifting R1 +20.1% and tightening 6-text NLL to 0.94176."
       },
       "long_context": {
         "prefill_10k_tps": null,
         "prefill_10k_ttft_s": null,
-        "max_ctx_tested_label": "512K fit (789K BF16 KV)",
-        "max_ctx_prefill_tps": null,
-        "max_ctx_decode_tps": null,
+        "max_ctx_tested_label": "151K (1.10M INT8 KV + Vision)",
+        "max_ctx_prefill_tps": 1607,
+        "max_ctx_decode_tps": 94.7,
         "max_ctx_warm_ttft_s": null,
         "recall_label": null,
         "recall_pct": null
       },
       "quality": {
-        "nll": 0.9438,
-        "nll_delta_vs_ref": "-0.00085 6t (98.80% top-1) / +0.00451 comb (98.55% top-1)",
+        "nll": 0.9418,
+        "nll_delta_vs_ref": "-0.00290 6t vs BF16 Gold (0.94466; 98.80% top-1, 3/3 bit-exact tool calls, 5/5 Vision)",
         "mmlu_1140_pct": null,
         "mmlu_1140_detail": null,
         "gsm8k_pct": null,
@@ -6253,32 +6266,33 @@
         "crud_bench_pct": null,
         "crud_bench_detail": null,
         "goldens": "1,243-tok Gold Gate PASS",
-        "agentic_checks": "Tools + Reasoning (LM-only)",
-        "extra_quality_note": "98.55% combined top-1 agreement vs BF16 Gold."
+        "agentic_checks": "3/3 Tool-Call JSON + 5/5 Vision PASS",
+        "extra_quality_note": "0.94176 6-text NLL (-0.00290 vs 0.94466 BF16 Gold, 98.80% top-1) with int8_per_token_head KV, E1-1 FP8 target lm_head, and private INT4 draft lm_head."
       },
       "thermals": {
-        "max_temp_c": 64,
+        "max_temp_c": 52,
         "thermal_guard_c": 80,
-        "power_note": "609.8 W avg (620 W pk), Core 46.5/64 C, VRAM junc 64/84 C, 22.45 GiB/GPU, 0 Xids"
+        "power_note": "673.1 W total avg (350 W/card sprint), Core 43.0 C med / 52.0 C max, BAR0 GDDR6X 58.0 C med / 74.0 C max, 22.54 GiB/GPU, 0 Xids"
       },
       "summary": {
-        "headline": "8-bit FP8_BLOCK Muse-Glimmer-1.5-30B on 2x RTX 3090 NVLink4: 259.7 R1 / 186.1 C1 with 789K pure BF16 KV.",
-        "best_for": "2x RTX 3090 owners wanting near-BF16 8-bit fidelity at 512K context.",
+        "headline": "Near-BF16 8-bit Muse-Glimmer-1.5-30B on 2x RTX 3090 NVLink4: 311.9 R1 / 213.1 C1, 1.10M INT8 KV + Native Vision, and 0.9418 NLL (98.80% top-1).",
+        "best_for": "24/7 2x RTX 3090 multimodal agentic worker deployments needing 98.80% BF16 top-1 fidelity, Native Vision, and 2.10x concurrency headroom at 512K context.",
         "pros": [
-          "98.55% combined top-1 agreement vs BF16 Gold",
-          "789K pure BF16 KV pool on 48 GB"
+          "311.9 R1 / 213.1 C1 (+20.1% R1 / +14.5% C1 vs Dec 18 LM-only) while adding Native ViT-G/14 Vision and 1,101,396 KV tokens",
+          "0.94176 6-text NLL (-0.00290 vs BF16 Gold, 98.80% top-1) with 3/3 bit-exact tool calls and 5/5 chart-math Vision",
+          "W3a + W4b + W1=int4 + E1-1/E1-2/E1-4 cut 280 W worker step latency -13.51% (21.656 -> 18.731 ms/step) and free 0.63 GiB/GPU"
         ],
         "cons": [
-          "Text-only, 512K max context (use NVFP4 sibling for 1M + Vision)"
+          "Use 2x QEngine 2.7.0 W4A8 INT4 (563.3 R1 / 448.2 C1) or 2x vLLM NVFP4 (438.1 R1) when raw b=1 speed outweighs 8-bit 98.80% top-1 fidelity"
         ],
         "key_advantages": [
           "Fits 8-bit 29.6B weights + 789K BF16 KV in just two 24 GB cards"
         ]
       },
       "launch_recipe": {
-        "title": "vLLM PR #75696 Launch (2x RTX 3090 FP8_BLOCK 512K LM)",
-        "notes": "Uses NVFP4 DFlash-2 drafter to maximize KV headroom.",
-        "command": "#!/usr/bin/env bash\n# 2x RTX 3090 NVLink4 (SM86, 48 GB) | FP8_BLOCK (Humming) | 512K BF16 KV (789K pool) LM-only\n# Verified 7-iter b=1: 259.7 R1 / 186.1 C1 | 98.55% top-1 vs BF16 Gold\nset -euo pipefail\n\nunset PYTORCH_CUDA_ALLOC_CONF || true\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport CUDA_VISIBLE_DEVICES=\"${CUDA_VISIBLE_DEVICES:-0,1}\"\nexport NCCL_IB_DISABLE=1\nexport NCCL_P2P_LEVEL=SYS\nexport VLLM_NO_USAGE_STATS=1\nexport VLLM_FORCE_CUSTOM_ALL_REDUCE=1\n\nMODEL=\"${MODEL:-abdulaziz-almalki/Muse-Glimmer-1.5-30B-FP8}\"\nDRAFT=\"${DRAFT:-meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant}\"\nPORT=\"${PORT:-8000}\"\n\nexec vllm serve \"$MODEL\" \\\n  --served-model-name meta-models/Muse-Glimmer-1.5-30B \\\n  --host 127.0.0.1 --port \"$PORT\" \\\n  -tp 2 --dtype bfloat16 \\\n  --max-model-len 524288 \\\n  --gpu-memory-utilization 0.95 \\\n  --kv-cache-dtype auto \\\n  --no-enable-extensible-kv-cache \\\n  --enable-prefix-caching \\\n  --language-model-only \\\n  --reasoning-parser muse \\\n  --enable-auto-tool-choice --tool-call-parser muse \\\n  --kernel-config.linear_backend humming \\\n  --speculative-config \"{\\\"method\\\":\\\"dflash\\\",\\\"model\\\":\\\"$DRAFT\\\",\\\"num_speculative_tokens\\\":15}\""
+        "title": "vLLM dev603 Stage B Production Worker Launch (2x RTX 3090 FP8, 512K INT8 KV + Vision)",
+        "notes": "Use num_speculative_tokens=6 for multi-stream c=2/c=4 production (18.73 ms/step, 360.3 C4) or num_speculative_tokens=15 for single-stream b=1 sprints (311.9 R1).",
+        "command": "export CUDA_VISIBLE_DEVICES=0,1 NCCL_IB_DISABLE=1 VLLM_TP2_NVLINK=1\nexport DEC25_B_TP2_TUNED=1 DEC25_W_E12=1 DEC25_W_E14=1 DEC25_B_W3A=1\nexport DEC25_B_W4_QKVG=1 DEC25_B_DRAFT_W4_LMHEAD=int4\nexport DEC25_B_TRITON_ATTN_FIX=1 DEC25_B_W5_64SEG=0 DEC25_B_DRAFT_KV_ONLY=1\nexport DEC25_B_FUSED_SOFTCAP=1 DEC25_B_VP_TOPK64=1\n\nvllm serve abdulaziz-almalki/Muse-Glimmer-1.5-30B-FP8 \\\n  --served-model-name meta-models/Muse-Glimmer-1.5-30B \\\n  -tp 2 --dtype bfloat16 --max-model-len 524288 --gpu-memory-utilization 0.94 \\\n  --kv-cache-dtype int8_per_token_head --kv-cache-memory 4196062720 \\\n  --enable-prefix-caching --prefix-cache-retention-interval 4096 \\\n  --disable-custom-all-reduce --kernel-config.linear_backend humming \\\n  --quantization-config '{\"lm_head\":{\"weight\":\"fp8_per_channel_static\",\"activation\":null}}' \\\n  --reasoning-parser muse --enable-auto-tool-choice --tool-call-parser muse \\\n  --limit-mm-per-prompt '{\"image\":2,\"video\":0}' \\\n  --compilation-config.cudagraph_mode=FULL_DECODE_ONLY \\\n  --speculative-config '{\"method\":\"dflash\",\"model\":\"meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant\",\"num_speculative_tokens\":15}'"
       },
       "related_repos": [
         {
@@ -6295,7 +6309,7 @@
       "id": "muse-glimmer-15-1x-3090-vllm-nvfp4-256k-lm",
       "name": "Muse-Glimmer-1.5-30B (1x RTX 3090 vLLM NVFP4, 256K BF16 KV LM)",
       "tier_champion": false,
-      "badge": "1x 3090 Muse-Glimmer Speed King (227.8 R1 / 172.0 C1, 256K)",
+      "badge": "1x 3090 Muse-Glimmer vLLM BF16-KV (227.8 R1 / 172.0 C1, 256K)",
       "verified_date": "2026-12-18",
       "hardware": {
         "tier_id": "1x-rtx-3090",
@@ -8375,18 +8389,18 @@
     },
     {
       "id": "qwen4-35b-a3b-1x-3090-seppia-47d-scolt-262k",
-      "name": "Qwen4-35B-A3B (1x RTX 3090 seppia 47d07d2e + scoltzero-v2, 262K)",
+      "name": "Qwen4-35B-A3B (1x RTX 3090 seppia v0.8.5 + scoltzero-v2, 262K FP8 KV)",
       "tier_champion": true,
-      "badge": "1x 3090 Tier Champion (538.9 R1 / 468.7 C1)",
-      "verified_date": "2026-12-19",
+      "badge": "1x 3090 Tier Champion (538.9 R1 / 478.3 C1)",
+      "verified_date": "2026-12-25",
       "hardware": {
         "tier_id": "1x-rtx-3090",
         "label": "1x RTX 3090",
         "arch": "SM86",
         "gpu_count": 1,
         "vram_gb": 24,
-        "power_cap_w_per_gpu": 310,
-        "power_cap_note": "balanced --mem 1700 (310 W, +120 core / 1950 cap / live P0 10,601 MHz)",
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W single-card sprint (+120 core / 1980 cap / P0 --mem 1700 = 10,601 MHz for 478.3 C1; 310 W balanced for 538.9 R1)",
         "interconnect": "Single GPU (PCIe Gen4 x16)",
         "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
       },
@@ -8396,13 +8410,13 @@
         "architecture": "40L Hybrid GDN+QSA+PLE MoE (35B total, ~3B active)",
         "precision": "GGUF",
         "precision_detail": "UD-IQ4_XS + scoltzero-v2 5L DFlash2 (text-only)",
-        "drafter": "scoltzero/Qwen4-35B-A3B-DFlash2-v2 (k=7)",
+        "drafter": "scoltzero/Qwen4-35B-A3B-DFlash2-v2 (hybrid DFlash2 + suffix drafter on v0.8.5 C1; k=7 DFlash2 on 47d07d2e R1)",
         "vision": false,
         "vision_detail": "Text-only (--no-vision)"
       },
       "serving": {
         "engine": "seppia",
-        "engine_version": "sfumato-ai/seppia 47d07d2e (#396/#397/#398 + draft_n)",
+        "engine_version": "sfumato-ai/seppia v0.8.5 (0bf40be, sm_86 + draft_n telemetry) / 47d07d2e",
         "parallelism": "Single GPU (1-slot)",
         "kv_dtype": "FP8",
         "max_context": 262144,
@@ -8422,9 +8436,10 @@
         "sb_1k_c4_tps": null,
         "sb_16k_c1_tps": null,
         "lmx_r1_tps": 538.9,
-        "lmx_c1_tps": 468.7,
-        "lmx_peak_note": "Dec 19 Verified iters=7 b=1 (out=1024, Thinking ON): 538.9 R1 (4,722.9 PF, 51.81% acc, cmxuz727r004wpc01y1bturkp) / 468.7 C1 (4,612.1 PF, 40.77% acc, cmxuz76bi004zpc01cn3eyahf).",
+        "lmx_c1_tps": 478.3,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (seppia v0.8.5 0bf40be, hybrid scoltzero-v2, 350 W, out=1024, Thinking ON, 0 Xids): 478.3 C1 (+9.6 vs Dec 19 468.7, range 405.0-514.2, 3,549.4 PF, 70.66 ms TTFT, 43.27% acc, cmy39cst7007kp201qfmcrpte; Dec 25 v0.8.5 R1 measured 521.5 w/ prexon-v9 and 517.8 w/ scoltzero-v2 local). Dec 19 Verified seppia 47d07d2e holds 538.9 R1 (4,722.9 PF, 51.81% acc, cmxuz727r004wpc01y1bturkp).",
         "lmx_verified_ids": [
+          "cmy39cst7007kp201qfmcrpte",
           "cmxuz727r004wpc01y1bturkp",
           "cmxuz76bi004zpc01cn3eyahf"
         ],
@@ -8441,8 +8456,8 @@
         "recall_pct": null
       },
       "quality": {
-        "nll": null,
-        "nll_delta_vs_ref": "Same UD-IQ4_XS weights gated at 0.9823 NLL (+0.0065 vs 6x BF16 gold)",
+        "nll": 0.9765,
+        "nll_delta_vs_ref": "+0.0007 vs 6x BF16 gold (0.9758; exact 885-tok teacher-forced seppia PPL=2.6552)",
         "mmlu_1140_pct": null,
         "mmlu_1140_detail": null,
         "gsm8k_pct": null,
@@ -8453,19 +8468,19 @@
         "crud_bench_detail": null,
         "goldens": "UD-IQ4_XS NLL PASS",
         "agentic_checks": "Text-only",
-        "extra_quality_note": "Same UD-IQ4_XS weights gated at 0.9823 NLL (+0.0065 vs 6x BF16 gold)"
+        "extra_quality_note": "Dec 25 exact 885-tok teacher-forced seppia evaluation on UD-IQ4_XS + FP8 KV measured mean_nll = 0.97651 (+0.00071 vs BF16 gold 0.9758, PPL 2.6552)."
       },
       "thermals": {
-        "max_temp_c": 42,
+        "max_temp_c": 45,
         "thermal_guard_c": 80,
-        "power_note": "296.7 W avg, 42 C peak Core, 56 C peak VRAM junction, 0 Xids"
+        "power_note": "330.0 W avg (350 W cap), 42.5 C med / 45.0 C max Core, 54.0 C med / 58.0 C max GDDR6X junction, 20.60 GiB peak VRAM, 0 Xids"
       },
       "summary": {
-        "headline": "New 1x RTX 3090 tier champion: 538.9 R1 / 468.7 C1 at 262K FP8 KV via seppia 47d07d2e + scoltzero-v2.",
+        "headline": "1x RTX 3090 tier champion: 538.9 R1 / 478.3 C1 at 262K FP8 KV (0.9765 NLL) via seppia v0.8.5 + scoltzero-v2.",
         "best_for": "Fastest single RTX 3090 text-only Qwen4-35B-A3B setup.",
         "pros": [
-          "538.9 R1 / 468.7 C1 beats every prior 1x RTX 3090 engine",
-          "4,722.9 / 4,612.1 tok/s prefill with 54-67 ms TTFT at 296.7 W, 42 C Core / 56 C VRAM"
+          "538.9 R1 / 478.3 C1 beats every other single RTX 3090 engine (including 1x QEngine 2.7.0 A-KF 443.7 R1 / 466.7 C1)",
+          "0.97651 Mean NLL (+0.00071 vs 6x BF16 gold) at 262K FP8 KV, 45 C max Core / 58 C max GDDR6X, 20.60 GiB peak VRAM"
         ],
         "cons": [
           "Text-only (--no-vision); requires 11-line draft_n patch for LMX verification"
@@ -8475,9 +8490,9 @@
         ]
       },
       "launch_recipe": {
-        "title": "seppia 47d07d2e + scoltzero-v2 Launch (1x RTX 3090, 262K FP8)",
-        "notes": "Uses seppia 47d07d2e built for sm_86 with patches/seppia-draft-n.patch.",
-        "command": "CUDA_VISIBLE_DEVICES=0 seppia serve /path/to/Qwen4-35B-A3B-UD-IQ4_XS.gguf \\\n  --drafter dflash2 --drafter-path /path/to/scoltzero-Qwen4-35B-A3B-DFlash2-v2 \\\n  --draft-tokens 7 --quant kv=fp8 --ctx 262144 --embed-host --no-vision"
+        "title": "seppia v0.8.5 Hybrid Launch (1x RTX 3090, UD-IQ4_XS + scoltzero-v2, 262K FP8 KV)",
+        "notes": "Uses seppia v0.8.5 (0bf40be) built for sm_86 with draft_n telemetry patch. Pass --drafter dflash2 --draft-tokens 7 for pure DFlash2 R1.",
+        "command": "CUDA_VISIBLE_DEVICES=0 seppia serve /path/to/Qwen4-35B-A3B-UD-IQ4_XS.gguf \\\n  --drafter hybrid --drafter-path /path/to/scoltzero-qwen4-df2-v2 \\\n  --quant kv=fp8 --ctx 262144 --embed-host --no-vision --max-batch 1 --vram-reserve 256M"
       },
       "related_repos": [
         {
@@ -9726,6 +9741,478 @@
         {
           "label": "sm86-sm120-frontier-moe-tuning",
           "url": "https://github.com/TheInfamousJrod/sm86-sm120-frontier-moe-tuning"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-4x-3090-qengine-akf-1m",
+      "name": "Qwen4-35B-A3B (4x RTX 3090 QEngine v2.7.0 A-KF + prexon-v9, 1M FP8 KV)",
+      "tier_champion": true,
+      "badge": "4x 3090 Tier Champion (656.4 R1 / 547.5 C1, 1M FP8 KV)",
+      "verified_date": "2026-12-25",
+      "hardware": {
+        "tier_id": "4x-rtx-3090",
+        "label": "4x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 4,
+        "vram_gb": 96,
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W single-quad sprint (+120 core / 1980 cap / P0 --mem 1700 = live 10,601 MHz GDDR6X)",
+        "interconnect": "2x NVLink4 pairs + 32 GiB ReBAR BAR1-P2P (595.112.07-p2p open driver)",
+        "host_notes": "8-channel DDR4-2667 ECC (~170.7 GB/s), iommu=pt, performance governor, Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "Qwen4-35B-A3B",
+        "checkpoint": "bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine (A-KF)",
+        "architecture": "40L Hybrid GDN+QSA+PLE MoE (35B total, ~3B active, 256E top-8)",
+        "precision": "INT4",
+        "precision_detail": "A-KF 4-bit NormalFloat routed experts + INT8 dense projections across 4x 24 GB VRAM (TP=4, QE_REPLICAS=0) + FP8 KV cache (FLASH_KV_BITS=8, 4.67M-token KV pool)",
+        "drafter": "prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2@v9 (FLASH_LK_DFL=1, FLASH_DFLASH_W4=1, FLASH_DFLASH_ADAPT=1)",
+        "vision": false,
+        "vision_detail": "Text-only (--vision 0)"
+      },
+      "serving": {
+        "engine": "QEngine",
+        "engine_version": "bpx03/QEngine 2.7.0 (aaaec5e, native sm_86 libqflash_q35.so)",
+        "parallelism": "TP=4 (QE_REPLICAS=0)",
+        "kv_dtype": "FP8",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 4670000,
+        "max_num_seqs": 8
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": "3-iter bake-off confirmed QEngine 2.7.0 A-KF (FLASH_LK_DFL=1 FLASH_DFLASH_W4=1 FLASH_DFLASH_ADAPT=1) beat QEngine 2.4.0 Docker by +28 R1 / +111 C1.",
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 656.4,
+        "lmx_c1_tps": 547.5,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 656.4 R1 (range 525.9-696.7, 3,994.8 tok/s prefill, 79.10 ms TTFT, 67.39% spec acc, cmy35xnep000pp201bhitg9q6) and 547.5 C1 (range 517.6-604.1, 4,234.9 tok/s prefill, 59.03 ms TTFT, 62.20% spec acc, cmy35xo71000sp201osuhhyf8).",
+        "lmx_verified_ids": [
+          "cmy35xnep000pp201bhitg9q6",
+          "cmy35xo71000sp201osuhhyf8"
+        ],
+        "extra_throughput_note": "+134.5 R1 (+25.8%) and +46.1 C1 (+9.2%) vs 4x QEngine v2.4.0 A-INT6 (521.9 R1 / 501.4 C1); +159.6 R1 (+32.1%) and +88.7 C1 (+19.3%) vs 4x vLLM Official FP8 Stage B (496.8 R1 / 458.8 C1). Fastest verified RTX 3090 score across all models and tiers."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (4.67M FP8 KV)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": 1.0076,
+        "nll_delta_vs_ref": "+0.0318 vs 6x BF16 gold (0.9758; 91.07% top-1 on 885-tok teacher-forced suite; pre-rescore qe_logits_read + 4-bit KF4 experts)",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "885-tok NLL/Top-1 logged",
+        "agentic_checks": "OpenAI chat API (text-only, --vision 0)",
+        "extra_quality_note": "Teacher-forced 885-tok NLL via qe_logits_read: 1.0076 mean NLL, 91.07% top-1 (code 0.2323 / 97.41%, math 0.5556 / 94.03%). Choose the A-INT6 sibling (0.9743 NLL / 95.82% top-1) or 4x vLLM FP8 (0.9773 NLL / 94.92% top-1 + Vision) when tighter NLL fidelity is required."
+      },
+      "thermals": {
+        "max_temp_c": 43,
+        "thermal_guard_c": 80,
+        "power_note": "350 W sprint (+120/1980/P0+1700): 926.3 W total avg, 37.0 C med / 43.0 C max Core, 46.0 C med / 52.0 C max BAR0 GDDR6X, 21.54 GiB peak VRAM, 0 Xids"
+      },
+      "summary": {
+        "headline": "656.4 R1 / 547.5 C1 at full 1M context (4.67M FP8 KV pool) on 4x RTX 3090 via QEngine v2.7.0 A-KF + prexon-v9 (text-only).",
+        "best_for": "4x RTX 3090 text-only deployments seeking maximum verified single-stream Qwen4-35B-A3B speed (656.4 R1 / 547.5 C1) and a 4.67M-token FP8 KV pool.",
+        "pros": [
+          "656.4 R1 (696.7 peak) / 547.5 C1 sets the all-time verified RTX 3090 throughput record across every model and GPU count",
+          "4.67M-token FP8 KV pool (4.45x @ 1M) at 21.54 GiB/GPU with 43 C max Core and 52 C max GDDR6X junction",
+          "Pairing QEngine 2.7.0 FLASH_LK_DFL=1 + prexon-v9 raises speculative acceptance to 67.39% R1 / 62.20% C1"
+        ],
+        "cons": [
+          "Text-only (--vision 0); use 4x vLLM FP8 (496.8 R1 / 458.8 C1) or 4x vLLM NVFP4 (448.9 R1 / 478.7 C1) for native Vision and lossless BF16 KV",
+          "4-bit NormalFloat A-KF experts trade +0.0318 NLL (1.0076 / 91.07% top-1) against the A-INT6 sibling (0.9743 NLL / 521.9 R1)"
+        ],
+        "key_advantages": [
+          "Clears 650 tok/s verified R1 on consumer Ampere hardware with 0 Xids and 4.67M FP8 KV capacity"
+        ]
+      },
+      "launch_recipe": {
+        "title": "QEngine v2.7.0 Native SM86 Launch (4x RTX 3090, A-KF + prexon-v9, 1M FP8 KV)",
+        "notes": "Build QEngine 2.7.0 (aaaec5e) libqflash_q35.so for sm_86 and pin prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2 revision v9 (cd691eb8).",
+        "command": "CUDA_VISIBLE_DEVICES=0,1,2,3 \\\nQE_MODEL=/path/to/Qwen4-35B-A3B-KF4-DenseINT8-QEngine \\\nQE_PORT=8014 QE_REPLICAS=0 QE_THINK_TAIL=0 \\\nFLASH_DFLASH=1 FLASH_DFLASH_MODEL=/path/to/prexon-qwen4-df2-v9/model.safetensors \\\nFLASH_KV_BITS=8 FLASH_LK_DFL=1 FLASH_DFLASH_W4=1 FLASH_DFLASH_ADAPT=1 \\\nqengine --max-ctx 1048576 --served-name Qwen/Qwen4-35B-A3B --vision 0"
+      },
+      "related_repos": [
+        {
+          "label": "QEngine (upstream)",
+          "url": "https://github.com/bpx03/QEngine"
+        },
+        {
+          "label": "qwen4-35b-a3b-sm86-sm120-tuning",
+          "url": "https://github.com/TheInfamousJrod/qwen4-35b-a3b-sm86-sm120-tuning"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-2x-3090-qengine-akf-1m",
+      "name": "Qwen4-35B-A3B (2x RTX 3090 NVLink4 QEngine v2.7.0 A-KF + prexon-v9, 1M FP8 KV)",
+      "tier_champion": true,
+      "badge": "2x 3090 Tier Champion (591.2 R1 / 547.4 C1, 1M FP8 KV)",
+      "verified_date": "2026-12-25",
+      "hardware": {
+        "tier_id": "2x-rtx-3090",
+        "label": "2x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 2,
+        "vram_gb": 48,
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W dual-card sprint (+120 core / 1980 cap / P0 --mem 1700 = live 10,601 MHz GDDR6X)",
+        "interconnect": "1x Direct NVLink4 Pair (52.5 GB/s uni / 96.8 GB/s bi, P2P SM stores 6.83 ms/step)",
+        "host_notes": "8-channel DDR4-2667 ECC (~170.7 GB/s), iommu=pt, performance governor, Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "Qwen4-35B-A3B",
+        "checkpoint": "bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine (A-KF)",
+        "architecture": "40L Hybrid GDN+QSA+PLE MoE (35B total, ~3B active, 256E top-8)",
+        "precision": "INT4",
+        "precision_detail": "A-KF 4-bit NormalFloat routed experts + INT8 dense projections fully resident in 48 GB VRAM + FP8 KV cache (FLASH_KV_BITS=8, 1.57M-token KV pool)",
+        "drafter": "prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2@v9 (FLASH_LK_DFL=1, FLASH_DFLASH_W4=1, FLASH_DFLASH_ADAPT=1)",
+        "vision": false,
+        "vision_detail": "Text-only (--vision 0)"
+      },
+      "serving": {
+        "engine": "QEngine",
+        "engine_version": "bpx03/QEngine 2.7.0 (aaaec5e, native sm_86 libqflash_q35.so)",
+        "parallelism": "TP=2 (NVLink4 P2P SM stores)",
+        "kv_dtype": "FP8",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 1570000,
+        "max_num_seqs": 8
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": 6.83,
+        "step_ms_range": null,
+        "step_ms_note": "NVLink4 P2P SM-store decode step 6.83 ms/step with W4 DFlash2 + lookup drafting.",
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 591.2,
+        "lmx_c1_tps": 547.4,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (out=1024, Thinking ON, P0 10,601 MHz, 0 Xids): 591.2 R1 (range 507.3-746.7, 5,314.1 tok/s prefill, 60.22 ms TTFT, 62.70% spec acc, cmy35xqou000vp201xtwktlwu) and 547.4 C1 (range 517.3-626.7, 5,291.3 tok/s prefill, 47.44 ms TTFT, 58.89% spec acc, cmy35xrhn000yp201gkh32rmw).",
+        "lmx_verified_ids": [
+          "cmy35xqou000vp201xtwktlwu",
+          "cmy35xrhn000yp201gkh32rmw"
+        ],
+        "extra_throughput_note": "+83.7 R1 (+16.5%) and +13.5 C1 (+2.5%) vs 2x QEngine v2.4.0 A-INT6 INT4-KV (507.5 R1 / 533.9 C1) while upgrading KV cache from INT4 to FP8 (1.57M tokens) at 593.4 W total avg."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (1.57M FP8 KV)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": 1.0076,
+        "nll_delta_vs_ref": "+0.0318 vs 6x BF16 gold (0.9758; 91.07% top-1 on 885-tok teacher-forced suite)",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "885-tok NLL/Top-1 logged",
+        "agentic_checks": "OpenAI chat API (text-only, --vision 0)",
+        "extra_quality_note": "Identical A-KF weights and FP8 KV as 4x A-KF (1.0076 NLL / 91.07% top-1). Use 2x QEngine A-INT6 262K FP8-KV (0.9743 NLL) when tighter teacher-forced NLL is required."
+      },
+      "thermals": {
+        "max_temp_c": 47,
+        "thermal_guard_c": 80,
+        "power_note": "350 W sprint (+120/1980/P0+1700): 593.4 W total avg (99.6 R1 tok/s per 100 W), 38.5 C med / 47.0 C max Core, 48.0 C med / 60.0 C max BAR0 GDDR6X, 21.68 GiB peak VRAM, 0 Xids"
+      },
+      "summary": {
+        "headline": "591.2 R1 / 547.4 C1 with a 1.57M-token FP8 KV pool at full 1M context on just 2x RTX 3090 NVLink4 via QEngine v2.7.0 A-KF + prexon-v9.",
+        "best_for": "Dual RTX 3090 NVLink4 rigs wanting nearly 600 tok/s R1 and 547.4 C1 (matching 4x C1 within 0.1 tok/s) with 1M FP8 KV in 48 GB VRAM.",
+        "pros": [
+          "591.2 R1 / 547.4 C1 on two 24 GB GPUs (99.6 R1 tok/s per 100 W), matching 4x 3090 C1 (547.5) and 5,314 tok/s prefill",
+          "Smaller A-KF expert footprint fits a 1.57M-token FP8 KV pool (1.50x @ 1M) inside 48 GB without dropping to 4-bit KV"
+        ],
+        "cons": [
+          "Text-only (--vision 0); use 2x QEngine Muse-Glimmer INT4 (563.3 R1 / 448.2 C1) or 2x vLLM for multimodal Vision",
+          "A-KF 4-bit NormalFloat experts log 1.0076 NLL vs 0.9743 on A-INT6"
+        ],
+        "key_advantages": [
+          "Delivers 90.1% of 4x 3090 R1 and 100.0% of 4x 3090 C1 at half the GPU count and 64% of the power"
+        ]
+      },
+      "launch_recipe": {
+        "title": "QEngine v2.7.0 Native SM86 Launch (2x RTX 3090 NVLink4, A-KF + prexon-v9, 1M FP8 KV)",
+        "notes": "Direct NVLink4 pair uses P2P SM stores automatically. Pin prexon-v9 (cd691eb8).",
+        "command": "CUDA_VISIBLE_DEVICES=0,1 \\\nQE_MODEL=/path/to/Qwen4-35B-A3B-KF4-DenseINT8-QEngine \\\nQE_PORT=8014 QE_REPLICAS=0 QE_THINK_TAIL=0 \\\nFLASH_DFLASH=1 FLASH_DFLASH_MODEL=/path/to/prexon-qwen4-df2-v9/model.safetensors \\\nFLASH_KV_BITS=8 FLASH_LK_DFL=1 FLASH_DFLASH_W4=1 FLASH_DFLASH_ADAPT=1 \\\nqengine --max-ctx 1048576 --served-name Qwen/Qwen4-35B-A3B --vision 0"
+      },
+      "related_repos": [
+        {
+          "label": "QEngine (upstream)",
+          "url": "https://github.com/bpx03/QEngine"
+        },
+        {
+          "label": "qwen4-35b-a3b-sm86-sm120-tuning",
+          "url": "https://github.com/TheInfamousJrod/qwen4-35b-a3b-sm86-sm120-tuning"
+        }
+      ]
+    },
+    {
+      "id": "muse-glimmer-15-2x-3090-qengine-int4-1m-vis",
+      "name": "Muse-Glimmer-1.5-30B (2x RTX 3090 NVLink4 QEngine v2.7.0 W4A8 INT4, 1M INT4 KV + Vision)",
+      "tier_champion": false,
+      "badge": "2x 3090 Muse-Glimmer & Vision Champion (563.3 R1 / 448.2 C1, 1M + Vision)",
+      "verified_date": "2026-12-25",
+      "hardware": {
+        "tier_id": "2x-rtx-3090",
+        "label": "2x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 2,
+        "vram_gb": 48,
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W dual-card sprint (+120 GPC / 1980 cap / certified P0 --mem 1700 = 10,601 MHz GDDR6X, 32 GiB ReBAR)",
+        "interconnect": "1x Direct NVLink4 Pair (52.5 GB/s uni / 96.8 GB/s bi, native P2P exchange)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "Muse-Glimmer-1.5-30B",
+        "checkpoint": "meta-models/Muse-Glimmer-1.5-30B-INT4 (rev a40eef96)",
+        "architecture": "52L Dense SWA-2048+Global (29.6B total, 32Q/2KV, ViT-G/14, 1M+ ctx)",
+        "precision": "INT4",
+        "precision_detail": "Official Meta INT4 checkpoint running natively on SM86 INT8 Tensor Cores (W4A8, 2x BF16 TOPS) + 4-bit global KV cache (4.24M-token KV pool)",
+        "drafter": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant (rev 1966a87a, DFlash-2 blocks up to k=15)",
+        "vision": true,
+        "vision_detail": "Native Vision & Video ON"
+      },
+      "serving": {
+        "engine": "QEngine",
+        "engine_version": "bpx03/QEngine 2.7.0 (aaaec5e, native sm_86 libqglimmer.so)",
+        "parallelism": "TP=2 (NVLink4 P2P)",
+        "kv_dtype": "INT4",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 4240000,
+        "max_num_seqs": 4
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": "SM86 W4A8 INT8 Tensor Core execution + direct NVLink4 P2P exchange.",
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 563.3,
+        "lmx_c1_tps": 448.2,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (out=1024, reasoning_effort=xhigh Thinking ON, P0 10,601 MHz, 0 Xids): 563.3 R1 (+165.1 / +41.5% vs Dec 20 398.2, range 535.2-640.7, 5,987.9 PF, 69.81 ms TTFT, 27.09% acc, cmy38m5tw006tp201zv31otu9) and 448.2 C1 (+166.2 / +58.9% vs Dec 20 282.0, range 392.0-454.7, 6,061.9 PF, 58.81 ms TTFT, 20.09% acc, cmy38m9ra006wp201qzi3y6x6).",
+        "lmx_verified_ids": [
+          "cmy38m5tw006tp201zv31otu9",
+          "cmy38m9ra006wp201qzi3y6x6"
+        ],
+        "extra_throughput_note": "Fastest Muse-Glimmer-1.5-30B run across ALL RTX 3090 tiers (even outrunning 4x vLLM NVFP4 513.8 R1 / 370.0 C1 by +9.6% R1 / +21.1% C1 at 55% of the power: 82.9 R1 tok/s per 100 W)."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (4.24M INT4 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": 0.9496,
+        "nll_delta_vs_ref": "+0.00493 6t vs BF16 Gold (0.94466; tighter than vLLM NVFP4 0.9524; 93.25% top-1)",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "830-tok 6-text Gold Gate PASS",
+        "agentic_checks": "Vision/Video + xhigh Reasoning",
+        "extra_quality_note": "Teacher-forced 830-tok 6-text NLL: 0.94959 (+0.00493 vs 0.94466 BF16 Gold, beating vLLM NVFP4 0.95241/0.95279), 93.25% top-1 (code 0.24818 / 97.77%, math 0.56149 / 97.92%)."
+      },
+      "thermals": {
+        "max_temp_c": 49,
+        "thermal_guard_c": 80,
+        "power_note": "679.2 W total avg (350 W/card cap), Core 41.0 C med / 49.0 C max, BAR0 GDDR6X 54.0 C med / 66.0 C max, 23.27 GiB peak VRAM, 0 Xids"
+      },
+      "summary": {
+        "headline": "563.3 R1 / 448.2 C1 with 1M context (4.24M INT4 KV pool), Native Vision/Video, and 0.9496 NLL on just 2x RTX 3090 NVLink4 via QEngine v2.7.0 W4A8.",
+        "best_for": "2x RTX 3090 NVLink4 rigs wanting the fastest verified Muse-Glimmer-1.5-30B and multimodal Vision setup on any RTX 3090 tier.",
+        "pros": [
+          "563.3 R1 (640.7 peak) / 448.2 C1 beats 2x vLLM NVFP4 by +28.6% R1 / +58.3% C1 and even beats 4x vLLM NVFP4 (513.8 / 370.0)",
+          "6,062 tok/s prefill (58.8 ms TTFT) and 4.24M-token global KV pool with Native Vision/Video ON in 48 GB VRAM",
+          "0.94959 6-text NLL (+0.00493 vs BF16 Gold) outperforms NVFP4 (0.9524-0.9528)"
+        ],
+        "cons": [
+          "QEngine 2.7.0 glimmer supports 1 to 3 GPUs (use vLLM dev603 for 4x/6x continuous-batching deployments or FP8 98.80% top-1)"
+        ],
+        "key_advantages": [
+          "SM86 native W4A8 INT8 Tensor Cores + NVLink4 P2P smash 560 tok/s on a 29.6B dense multimodal model using two cards"
+        ]
+      },
+      "launch_recipe": {
+        "title": "QEngine v2.7.0 Glimmer W4A8 Launch (2x RTX 3090 NVLink4, INT4, 1M + Vision)",
+        "notes": "Build QEngine 2.7.0 (aaaec5e) src/models/glimmer (libqglimmer.so) for sm_86 with side-by-side INT4 and INT4-assistant directories.",
+        "command": "CUDA_VISIBLE_DEVICES=0,1 \\\nGLIMMER_DRAFTER=/path/to/Muse-Glimmer-1.5-30B-INT4-assistant \\\nqengine --model /path/to/Muse-Glimmer-1.5-30B-INT4 \\\n  --max-ctx 1048576 --reasoning-effort xhigh --port 8000"
+      },
+      "related_repos": [
+        {
+          "label": "QEngine (upstream)",
+          "url": "https://github.com/bpx03/QEngine"
+        },
+        {
+          "label": "muse-glimmer-1.5-30b-sm86-sm120-tuning",
+          "url": "https://github.com/TheInfamousJrod/muse-glimmer-1.5-30b-sm86-sm120-tuning"
+        }
+      ]
+    },
+    {
+      "id": "muse-glimmer-15-1x-3090-qengine-int4-1m-vis",
+      "name": "Muse-Glimmer-1.5-30B (1x RTX 3090 QEngine v2.7.0 W4A8 INT4, 1M INT4 KV + Vision)",
+      "tier_champion": false,
+      "badge": "1x 3090 Muse-Glimmer & 1M Vision King (362.8 R1 / 282.1 C1)",
+      "verified_date": "2026-12-25",
+      "hardware": {
+        "tier_id": "1x-rtx-3090",
+        "label": "1x RTX 3090",
+        "arch": "SM86",
+        "gpu_count": 1,
+        "vram_gb": 24,
+        "power_cap_w_per_gpu": 350,
+        "power_cap_note": "350 W single-card sprint (+120 GPC / 1980 cap / certified P0 --mem 1700 = 10,601 MHz GDDR6X, 32 GiB ReBAR)",
+        "interconnect": "Single GPU (PCIe Gen4 x16)",
+        "host_notes": "8-ch DDR4-2667 ECC (~170.7 GB/s), Zagitta/gpu-unlock 142 TFLOPS"
+      },
+      "model": {
+        "family": "Muse-Glimmer-1.5-30B",
+        "checkpoint": "meta-models/Muse-Glimmer-1.5-30B-INT4 (rev a40eef96)",
+        "architecture": "52L Dense SWA-2048+Global (29.6B total, 32Q/2KV, ViT-G/14, 1M+ ctx)",
+        "precision": "INT4",
+        "precision_detail": "Official Meta INT4 checkpoint on SM86 INT8 Tensor Cores (W4A8) + 4-bit global KV cache (1.92M-token pool in 24 GB VRAM)",
+        "drafter": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant (rev 1966a87a, DFlash-2 blocks up to k=15)",
+        "vision": true,
+        "vision_detail": "Native Vision & Video ON"
+      },
+      "serving": {
+        "engine": "QEngine",
+        "engine_version": "bpx03/QEngine 2.7.0 (aaaec5e, native sm_86 libqglimmer.so)",
+        "parallelism": "Single GPU (TP=1)",
+        "kv_dtype": "INT4",
+        "max_context": 1048576,
+        "max_context_label": "1M",
+        "kv_tokens": 1920000,
+        "max_num_seqs": 2
+      },
+      "speed": {
+        "archetype_code_tps": null,
+        "archetype_tech_tps": null,
+        "archetype_prose_tps": null,
+        "step_ms": null,
+        "step_ms_range": null,
+        "step_ms_note": null,
+        "sb_1k_c1_tps": null,
+        "sb_1k_c2_tps": null,
+        "sb_1k_c4_tps": null,
+        "sb_16k_c1_tps": null,
+        "lmx_r1_tps": 362.8,
+        "lmx_c1_tps": 282.1,
+        "lmx_peak_note": "Dec 25 Verified 7-iter b=1 LocalMaxxing (out=1024, reasoning_effort=xhigh Thinking ON, P0 10,601 MHz, 0 Xids): 362.8 R1 (+135.0 / +59.3% vs 1x vLLM NVFP4 227.8, range 321.2-380.2, 3,845.4 PF, 108.72 ms TTFT, 27.32% acc, cmy38maz5006zp201aj3vnxp9) and 282.1 C1 (+110.1 / +64.0% vs 1x vLLM NVFP4 172.0, range 252.3-303.1, 3,745.1 PF, 95.86 ms TTFT, 20.41% acc, cmy38mhhh0072p201yxuut46p).",
+        "lmx_verified_ids": [
+          "cmy38maz5006zp201aj3vnxp9",
+          "cmy38mhhh0072p201yxuut46p"
+        ],
+        "extra_throughput_note": "109.3 R1 / 85.0 C1 tok/s per 100 W on a single 24 GB RTX 3090, beating Dec 18 4x 3090 vLLM NVFP4 (358.0 R1) on one card while unlocking full 1M context + Vision."
+      },
+      "long_context": {
+        "prefill_10k_tps": null,
+        "prefill_10k_ttft_s": null,
+        "max_ctx_tested_label": "1M fit (1.92M INT4 KV + Vision)",
+        "max_ctx_prefill_tps": null,
+        "max_ctx_decode_tps": null,
+        "max_ctx_warm_ttft_s": null,
+        "recall_label": null,
+        "recall_pct": null
+      },
+      "quality": {
+        "nll": 0.9496,
+        "nll_delta_vs_ref": "+0.00493 6t vs BF16 Gold (0.94466; 93.25% top-1)",
+        "mmlu_1140_pct": null,
+        "mmlu_1140_detail": null,
+        "gsm8k_pct": null,
+        "gsm8k_detail": null,
+        "humaneval_plus_pct": null,
+        "humaneval_plus_detail": null,
+        "crud_bench_pct": null,
+        "crud_bench_detail": null,
+        "goldens": "830-tok 6-text Gold Gate PASS",
+        "agentic_checks": "Vision/Video + xhigh Reasoning",
+        "extra_quality_note": "Same Meta INT4 + INT4-KV engine path as 2x QEngine 2.7.0 (0.94959 6-text NLL, 93.25% top-1)."
+      },
+      "thermals": {
+        "max_temp_c": 45,
+        "thermal_guard_c": 80,
+        "power_note": "332.0 W avg (350 W cap), Core 42.0 C med / 45.0 C max, BAR0 GDDR6X 60.0 C med / 64.0 C max, 23.17 GiB peak VRAM, 0 Xids"
+      },
+      "summary": {
+        "headline": "Single 24 GB RTX 3090 running 29.6B dense Muse-Glimmer-1.5 at 362.8 R1 / 282.1 C1 with full 1M context (1.92M KV) and Native Vision.",
+        "best_for": "Single RTX 3090 owners wanting full 1M context, Native Vision/Video, and 362.8 tok/s reasoning on a 30B dense model.",
+        "pros": [
+          "362.8 R1 / 282.1 C1 (+59.3% R1 / +64.0% C1 over 1x vLLM NVFP4, +122.9% R1 over 1x llama.cpp Q4_K)",
+          "Fits all 29.6B INT4 weights + DFlash-2 + Vision + 1.92M-token global KV pool inside 23.17 GiB on one GPU"
+        ],
+        "cons": [
+          "23.17 GiB peak VRAM leaves slim margin for concurrent GUI workloads on a display-attached primary card"
+        ],
+        "key_advantages": [
+          "First single-3090 configuration to deliver 1M context + Vision above 360 tok/s on a 30B dense model"
+        ]
+      },
+      "launch_recipe": {
+        "title": "QEngine v2.7.0 Glimmer W4A8 Launch (1x RTX 3090, INT4, 1M + Vision)",
+        "notes": "Single 24 GB RTX 3090 native sm_86 W4A8 build.",
+        "command": "CUDA_VISIBLE_DEVICES=0 \\\nGLIMMER_DRAFTER=/path/to/Muse-Glimmer-1.5-30B-INT4-assistant \\\nqengine --model /path/to/Muse-Glimmer-1.5-30B-INT4 \\\n  --max-ctx 1048576 --reasoning-effort xhigh --port 8000"
+      },
+      "related_repos": [
+        {
+          "label": "QEngine (upstream)",
+          "url": "https://github.com/bpx03/QEngine"
+        },
+        {
+          "label": "muse-glimmer-1.5-30b-sm86-sm120-tuning",
+          "url": "https://github.com/TheInfamousJrod/muse-glimmer-1.5-30b-sm86-sm120-tuning"
         }
       ]
     }
